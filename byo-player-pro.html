@@ -5315,7 +5315,8 @@ var Pin=(function(){
     function hideUnplayable(){ var s=Store.settings||{}; return APPLE_WEB && s.hideUnplayable!==false; }
     function playableHere(x){ return !(x && x.url && NO_PLAY_EXT.test(String(x.url))); }
     function playFilter(list){ return hideUnplayable() ? list.filter(playableHere) : list; }
-    function profFilter(list){ var out=playFilter(list);
+    function profFilter(list){ var out=list;
+        out=playFilter(out);
         if(activeIsKids()) out=out.filter(function(x){ return !!KIDS_SAFE_GENRES[x.genre]; });
         var hc=(Store.settings&&Store.settings.hiddenCats)||{};
         if(Object.keys(hc).length){ out=out.filter(function(x){ var k=itemKind(x); var key=(k==='movie'?'movies':(k==='series'?'series':'live'))+'::'+x.genre; return !hc[key]; }); }
@@ -5324,7 +5325,8 @@ var Pin=(function(){
         return out; }
     // Like profFilter but WITHOUT the optional language filter — used when the user is explicitly
     // searching, so an active search can surface channels of any language (kids safety still applies).
-    function profFilterSafe(list){ var out=playFilter(list);
+    function profFilterSafe(list){ var out=list;
+        out=playFilter(out);
         if(activeIsKids()) out=out.filter(function(x){ return !!KIDS_SAFE_GENRES[x.genre]; });
         return out; }
     function avatarColor(p){ return p.color||'#5b9dff'; }
@@ -5832,8 +5834,15 @@ var Pin=(function(){
     }
     function onDeviceRevoked(reason){ if(S.deviceHb){ clearInterval(S.deviceHb); S.deviceHb=null; }
         Store.device=null; Store.save();
-        setToast(reason==='removed'? tr('pair.deviceRemoved','This TV was removed from the account.') : tr('pair.deviceSignedOut','This TV was signed out.'));
-        // Return to pairing entry
+        var _revMsg=(reason==='removed'? tr('pair.deviceRemoved','This TV was removed from the account.') : tr('pair.deviceSignedOut','This TV was signed out.'));
+        // A TV that already has something to watch stays where it is. The old phone pairing going
+        // away has nothing to do with the playlist or the subscription, and throwing a working TV
+        // onto the QR screen reads as "you have been locked out". Only a TV with nothing loaded
+        // is sent to the pairing entry.
+        var hasContent=false;
+        try{ hasContent=!!((S.live&&S.live.length)||(S.movies&&S.movies.length)||(S.series&&S.series.length)); }catch(_e){}
+        if(hasContent) return;
+        setToast(_revMsg);
         openPairing('welcome');
     }
 
@@ -9202,7 +9211,7 @@ var Pin=(function(){
             if(!url){ setToast('No file to download for this one.'); return false; }
             if(/\.m3u8(\?|$)/i.test(url)){ setToast('This one is a live stream and cannot be downloaded.'); return false; }
             // No point filling the phone with a file it will not open afterwards.
-            if(containerBlocked(url)){ setToast(extOf(url).toUpperCase()+' will not play on this device, so there is nothing to gain by downloading it.'); return false; }
+            if((containerBlocked(url)||(IOS_NATIVE&&NO_PLAY_EXT.test(String(url))))){ setToast(extOf(url).toUpperCase()+' will not play on this device, so there is nothing to gain by downloading it.'); return false; }
             var dlid=idFor(kind,item.id), r='err', b=br();
             if(b){ try{ r=b.dlStart(dlid,url,title||''); }catch(_e){} }
             else r=WebDl.start(dlid,url,title||'');
@@ -11005,6 +11014,11 @@ var Pin=(function(){
         }
         // A container this device cannot open: try the provider's mp4 of the same title once,
         // since some Xtream panels remux on demand, then stop and offer a player that can.
+        // Inside the iPhone app: anything Safari cannot open goes to the native player instead.
+        if(IOS_NATIVE && url && NO_PLAY_EXT.test(String(url))){
+            S.lastPlay={url:url,title:title,sub:sub,opts:opts}; S.lastPlayUrl=url;
+            iosNativePlay(url,title,sub,opts); return;
+        }
         if(containerBlocked(url) && !opts._extSwapped){
             S.lastPlay={url:url,title:title,sub:sub,opts:opts}; S.lastPlayUrl=url;
             showView('player'); $('player-spinner').classList.remove('hidden');
@@ -11207,8 +11221,26 @@ var Pin=(function(){
        that: the video element simply reports an error and shows black. Several other old
        containers are in the same position. The Android build hands playback to ExoPlayer,
        which handles all of them, so this only applies in the browser on an Apple device. */
+    // The iPhone app is this same page inside a native shell that brings its own player
+    // (libVLC), so there the Safari limits do not apply and nothing needs hiding.
+    var IOS_NATIVE=(function(){ try{ return !!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.byoPlayer); }catch(_e){ return false; } })();
+    function iosNativePlay(url,title,sub,opts){
+        opts=opts||{};
+        try{ window.webkit.messageHandlers.byoPlayer.postMessage({ url:String(url), title:String(title||''), sub:String(sub||''),
+            key:String(opts.key||''), startAt:+(opts.startAt||0) }); }catch(_e){ setToast('Could not open the player.'); }
+    }
+    // The shell reports back when its player closes: where the viewer got to, and how long it is.
+    window.__byoIOSResult=function(key,pos,dur){
+        try{
+            if(key && dur>0){
+                if(pos/dur>0.93){ Store.clearResume(key); if(Store.markWatched) Store.markWatched(key); }
+                else if(pos>20) Store.setResume(key,{pos:pos,dur:dur,pct:pos/dur,at:Date.now()});
+            }
+        }catch(_e){}
+        try{ exitPlayer(); }catch(_x){}
+    };
     var APPLE_WEB=(function(){ try{
-        if(window.ByoAndroid) return false;                      // native player, no limits here
+        if(window.ByoAndroid||IOS_NATIVE) return false;                      // native player, no limits here
         var ua=navigator.userAgent||'', p=navigator.platform||'';
         return /iPad|iPhone|iPod/.test(p) || /iPad|iPhone|iPod/.test(ua)
             || (p==='MacIntel' && navigator.maxTouchPoints>1)     // iPadOS reports as a Mac
