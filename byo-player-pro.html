@@ -2334,6 +2334,7 @@ body { margin:0; background:var(--page-bg); color:var(--chrome-fg); font-family:
                             <p class="sec-sub" style="margin:22px 0 14px">Buffer size:</p>
                             <div class="chip-picker" id="stream-buffer"></div>
                             <div class="toggle-row" style="margin-top:24px"><button class="toggle" id="stream-hw" data-focusable="true" tabindex="0"><i></i></button><span class="t-label">Hardware decoding (recommended)</span></div>
+                            <div class="toggle-row"><button class="toggle" id="stream-hide4k" data-focusable="true" tabindex="0"><i></i></button><span class="t-label">Hide 4K channels, movies and series (anything labelled 4K, UHD or 2160)</span></div>
                             <div class="toggle-row hidden" id="stream-unplayable-row"><button class="toggle" id="stream-unplayable" data-focusable="true" tabindex="0"><i></i></button><span class="t-label">Hide titles this device cannot play (MKV, AVI)</span></div>
                             <h3 style="margin-top:34px"><span class="ic"><svg><use href="#i-reload"/></svg></span>Smart stream recovery</h3>
                             <p class="sec-sub">If a stream drops, BYO Player tries to reconnect and switch to a backup source for the same channel automatically, before asking you to do anything.</p>
@@ -5269,7 +5270,14 @@ var Pin=(function(){
        and switchable in Settings for anyone who wants the rest so they can hand them to VLC. */
     function hideUnplayable(){ var s=Store.settings||{}; return APPLE_WEB && s.hideUnplayable!==false; }
     function playableHere(x){ return !(x && x.url && NO_PLAY_EXT.test(String(x.url))); }
-    function playFilter(list){ return hideUnplayable() ? list.filter(playableHere) : list; }
+    /* Optional: hide 4K. A 4K stream needs fast internet and a TV that can decode it; on anything less it buffers or
+       stays black, and providers usually list the same channel in HD next to it. A playlist carries no resolution,
+       so this goes by the label: 4K, UHD or 2160 in the name or in the group name. The answer is remembered on the
+       item because these lists run to six figures and are filtered on every screen. */
+    var IS_4K=/(^|[^a-z0-9])(4k|uhd|2160p?)([^a-z0-9]|$)/i;
+    function is4K(x){ if(!x) return false; if(x._4k===undefined) x._4k=IS_4K.test((x.name||'')+' | '+(x.title||'')+' | '+(x.genre||'')); return x._4k; }
+    function hide4K(){ return !!(Store.settings&&Store.settings.hide4k); }
+    function playFilter(list){ var out=hideUnplayable() ? list.filter(playableHere) : list; if(hide4K()) out=out.filter(function(x){ return !is4K(x); }); return out; }
     function profFilter(list){ var out=list;
         out=playFilter(out);
         if(activeIsKids()) out=out.filter(function(x){ return !!KIDS_SAFE_GENRES[x.genre]; });
@@ -12188,6 +12196,7 @@ var Pin=(function(){
         fillChoice('stream-format',STREAM_FORMATS,s.streamFormat||'auto',function(id){ s.streamFormat=id; });
         fillChoice('stream-buffer',STREAM_BUFFERS,s.streamBuffer||'medium',function(id){ s.streamBuffer=id; });
         $('stream-hw').classList.toggle('on', s.hwDecode!==false);
+        var h4=$('stream-hide4k'); if(h4) h4.classList.toggle('on', !!s.hide4k);
         // Only worth offering where the limit is real: Safari cannot open these containers at all.
         var ur=$('stream-unplayable-row'); if(ur){ ur.classList.toggle('hidden', !APPLE_WEB);
             $('stream-unplayable').classList.toggle('on', s.hideUnplayable!==false); }
@@ -12616,6 +12625,7 @@ var Pin=(function(){
         $('skip-intro').addEventListener('click',function(){ skipIntro(); });
         wireParental(); wireAppearance(); wireStartup(); wireMetadata(); wireSettingsNav(); wireVpn(); wireLiveLazyLoad(); Pay.wire();
         $('stream-hw').addEventListener('click',function(){ Store.settings.hwDecode=!(Store.settings.hwDecode!==false); Store.save(); renderStream(); });
+        $('stream-hide4k').addEventListener('click',function(){ Store.settings.hide4k=!Store.settings.hide4k; Store.save(); renderStream(); try{ renderAll(); }catch(_r){} setToast(Store.settings.hide4k?'4K is hidden.':'4K is shown again.'); });
         $('stream-unplayable').addEventListener('click',function(){ Store.settings.hideUnplayable=!(Store.settings.hideUnplayable!==false); Store.save(); renderStream(); try{ renderAll(); }catch(_r){} });
         $('taste-save').addEventListener('click',saveTastePicker); $('taste-skip').addEventListener('click',closeTastePicker); wirePersonalise();
         var cmc=$('cm-cancel'); if(cmc) cmc.addEventListener('click',cancelConnect);
