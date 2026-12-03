@@ -2137,73 +2137,7 @@ body { margin:0; background:var(--page-bg); color:var(--chrome-fg); font-family:
                 </div>
             </section>
 
-            <!-- ============ Ethiopia subscription / telebirr payment ============ -->
-            <section id="view-ethpay" class="view">
-                <div class="scroll-body ethpay-wrap">
-                    <!-- STEP 1: plan picker -->
-                    <div id="ethpay-plans" class="ethpay-step">
-                        <div class="ethpay-head">
-                            <div class="ethpay-eyebrow">SUBSCRIPTION</div>
-                            <h1 class="ethpay-title">Unlock Movies, Live TV &amp; Series</h1>
-                            <p class="ethpay-sub">Choose a plan and pay with telebirr. Your TV unlocks the moment payment is confirmed.</p>
-                        </div>
-                        <div id="ethpay-plan-list" class="ethpay-plan-list"></div>
-                        <p id="ethpay-plans-msg" class="ethpay-msg hidden"></p>
-                    </div>
 
-                    <!-- STEP 2: enter phone -->
-                    <div id="ethpay-phone" class="ethpay-step hidden">
-                        <div class="ethpay-head">
-                            <div class="ethpay-eyebrow" id="ethpay-phone-plan">PLAN</div>
-                            <h1 class="ethpay-title">Which number will you pay from?</h1>
-                            <p class="ethpay-sub">Enter the telebirr phone number you'll send the payment from.</p>
-                        </div>
-                        <div class="ethpay-phone-box">
-                            <input id="ethpay-phone-input" class="ethpay-input" type="tel" inputmode="numeric"
-                                   placeholder="09XXXXXXXX" maxlength="13" data-focusable="true" tabindex="0" autocomplete="off"/>
-                        </div>
-                        <div class="ethpay-actions">
-                            <button class="s-btn" id="ethpay-phone-back" data-focusable="true" tabindex="0">Back</button>
-                            <button class="s-btn primary" id="ethpay-phone-next" data-focusable="true" tabindex="0">
-                                <span class="ic"><svg><use href="#i-chev-r"/></svg></span>Continue</button>
-                        </div>
-                        <p id="ethpay-phone-msg" class="ethpay-msg hidden"></p>
-                    </div>
-
-                    <!-- STEP 3: pay instructions + live status -->
-                    <div id="ethpay-pay" class="ethpay-step hidden">
-                        <div class="ethpay-head">
-                            <div class="ethpay-eyebrow">PAY WITH TELEBIRR</div>
-                            <h1 class="ethpay-title" id="ethpay-pay-title">Send <b>ETB 5</b></h1>
-                            <p class="ethpay-sub">Open telebirr on your phone and send the <b>exact</b> amount to the number below.</p>
-                        </div>
-                        <div class="ethpay-card">
-                            <div class="epc-row"><span class="epc-k">Amount (exact)</span><span class="epc-v" id="ethpay-amount">ETB 5</span></div>
-                            <div class="epc-row"><span class="epc-k">telebirr number</span><span class="epc-v" id="ethpay-number">09XXXXXXXX</span></div>
-                            <div class="epc-row"><span class="epc-k">Paying from</span><span class="epc-v" id="ethpay-from">09XXXXXXXX</span></div>
-                        </div>
-                        <div class="ethpay-status" id="ethpay-status">
-                            <div class="eps-spinner"></div>
-                            <div class="eps-text" id="ethpay-status-text">Waiting for your payment…</div>
-                            <div class="eps-timer" id="ethpay-timer">10:00</div>
-                        </div>
-                        <div class="ethpay-actions">
-                            <button class="s-btn" id="ethpay-pay-cancel" data-focusable="true" tabindex="0">Cancel</button>
-                        </div>
-                    </div>
-
-                    <!-- STEP 4: success -->
-                    <div id="ethpay-done" class="ethpay-step hidden">
-                        <div class="ethpay-done-ic"><span class="ic"><svg><use href="#i-check"/></svg></span></div>
-                        <h1 class="ethpay-title">You're all set!</h1>
-                        <p class="ethpay-sub" id="ethpay-done-sub">Movies, Live TV and Series are now unlocked.</p>
-                        <div class="ethpay-actions">
-                            <button class="s-btn primary" id="ethpay-done-go" data-focusable="true" tabindex="0">
-                                <span class="ic"><svg><use href="#i-play"/></svg></span>Start watching</button>
-                        </div>
-                    </div>
-                </div>
-            </section>
 
             <section id="view-movies" class="view">
                 <div class="filter-row">
@@ -2562,6 +2496,7 @@ body { margin:0; background:var(--page-bg); color:var(--chrome-fg); font-family:
                             <div class="toggle-row"><button class="toggle" id="su-resume" data-focusable="true" tabindex="0"><i></i></button><span class="t-label">Resume last channel on start</span></div>
                             <div class="toggle-row"><button class="toggle" id="su-hotel" data-focusable="true" tabindex="0"><i></i></button><span class="t-label">Hotel mode: show a welcome screen to the guest when the front desk checks them in (TV wakes up straight into this app)</span></div>
                             <div class="f-field" id="su-hotel-room-row" style="width:320px;max-width:100%;margin:0 0 12px 0"><label for="su-hotel-room">Hotel mode: this TV's room code (e.g. savanna-demo-101)</label><input id="su-hotel-room" style="width:100%" type="text" placeholder="savanna-demo-101" data-focusable="true" tabindex="0" autocomplete="off" autocapitalize="none"/></div>
+                            <div class="f-field" id="su-hotel-key-row" style="width:320px;max-width:100%;margin:0 0 12px 0"><label for="su-hotel-key">Hotel mode: TV key (leave empty and this TV gets its own; only needed if the hotel issued one for this room)</label><input id="su-hotel-key" style="width:100%" type="text" placeholder="set automatically" data-focusable="true" tabindex="0" autocomplete="off" autocapitalize="none"/></div>
                             <div class="f-field" id="su-hotel-chan-row" style="width:320px;max-width:100%;margin:0 0 12px 0"><label for="su-hotel-chan">Hotel mode: channel opened after welcome (name contains)</label><input id="su-hotel-chan" style="width:100%" type="text" placeholder="Sky" data-focusable="true" tabindex="0" autocomplete="off"/></div>
                             <div class="toggle-row"><button class="toggle" id="su-direct" data-focusable="true" tabindex="0"><i></i></button><span class="t-label">Play straight away when a channel, movie or series is opened (off: show its page first)</span></div>
                         </div>
@@ -4141,20 +4076,40 @@ var Net=(function(){
             delete s._seasonMap; delete s._logos; }
         return { live:live, movies:movies, series:sorder };
     }
-    // CORS proxies tried in order when a direct request fails (browser only; the TV/AVPlay
-    // fetches directly with no CORS wall, so proxies are never used there).
-    var PROXIES=[ function(u){ return 'https://corsproxy.io/?url='+encodeURIComponent(u); },
-                  function(u){ return 'https://api.allorigins.win/raw?url='+encodeURIComponent(u); },
-                  function(u){ return 'https://thingproxy.freeboard.io/fetch/'+u; } ];
+    /* When a direct request fails in a browser (an http provider on an https page, or no CORS
+       headers) the request has to go through a relay. The address carries the customer's provider
+       username and password, so where it goes matters:
+       1. our own relay at /relay on this site, which logs nothing;
+       2. public relays run by other people, only after the customer has agreed once, because
+          they see the whole address.
+       The installed TV apps fetch directly and never use a relay at all. */
+    var IS_NATIVE=!!(window.ByoAndroid||window.tizen||window.webapis);
+    var OWN_RELAY=(function(){ try{ return (/^https?:$/.test(location.protocol)&&/netlify\.app$|byoplayer/i.test(location.hostname)) ? (location.origin+'/relay?url=') : ''; }catch(e){ return ''; } })();
+    var PUBLIC_RELAYS=[ function(u){ return 'https://corsproxy.io/?url='+encodeURIComponent(u); },
+                        function(u){ return 'https://api.allorigins.win/raw?url='+encodeURIComponent(u); } ];
+    function publicRelayAllowed(){
+        try{ var v=localStorage.getItem('byo_relay_ok'); if(v==='1') return true; if(v==='0') return false; }catch(e){}
+        var yes=false;
+        try{ yes=window.confirm('Your provider blocks web browsers, so this list cannot be loaded directly.\n\nSend the link through a public relay instead? The relay is run by someone else and will see the link, including your provider username and password.\n\nChoose Cancel to keep it private. The TV app loads lists directly and never needs this.'); }catch(e){ yes=false; }
+        try{ localStorage.setItem('byo_relay_ok', yes?'1':'0'); }catch(e){}
+        return yes;
+    }
     function rawGet(url,ok,err){ var x=new XMLHttpRequest(); try{ x.open('GET',url,true); }catch(e){ err('bad-url'); return; }
         x.timeout=20000; x.onreadystatechange=function(){ if(x.readyState!==4) return; if(x.status>=200&&x.status<300) ok(x.responseText||''); else err('http-'+x.status); };
         x.ontimeout=function(){ err('timeout'); }; x.onerror=function(){ err('neterr'); }; x.send(); }
     function fetchText(url,ok,err,_tryProxies){
         rawGet(url, function(body){ ok(body); }, function(reason){
             // On failure, fall through the proxy list (unless disabled).
-            if(_tryProxies===false){ err(proxyErrText(reason)); return; }
-            var i=0; (function next(){ if(i>=PROXIES.length){ err('Could not load — the host blocks browser requests and no proxy succeeded. This works directly on the TV.'); return; }
-                var p=PROXIES[i++]; rawGet(p(url), function(body){ if(body&&body.length) ok(body); else next(); }, function(){ next(); }); })();
+            if(_tryProxies===false||IS_NATIVE){ err(proxyErrText(reason)); return; }
+            // build.py swaps this message for the real reason (window.__netErrText), so the wording here is only an anchor.
+            var fail=function(){ err('Could not load — the host blocks browser requests and no proxy succeeded. This works directly on the TV.'); };
+            var viaPublic=function(){
+                if(!publicRelayAllowed()){ fail(); return; }
+                var i=0; (function next(){ if(i>=PUBLIC_RELAYS.length){ fail(); return; }
+                    var p=PUBLIC_RELAYS[i++]; rawGet(p(url), function(body){ if(body&&body.length) ok(body); else next(); }, function(){ next(); }); })();
+            };
+            if(OWN_RELAY) rawGet(OWN_RELAY+encodeURIComponent(url), function(body){ if(body&&body.length) ok(body); else viaPublic(); }, viaPublic);
+            else viaPublic();
         });
     }
     function proxyErrText(reason){ if(reason==='timeout') return 'Request timed out.'; if(reason==='bad-url') return 'Invalid URL.'; if(String(reason).indexOf('http-')===0) return 'Server returned '+reason.slice(5)+'.'; return 'Network/CORS error.'; }
@@ -5731,10 +5686,10 @@ var Pin=(function(){
         return true; }
     function setPairStatus(cls, text){ var p=$('pair-status-pill'); p.className='pair-status-pill '+cls; $('pair-status-text').textContent=text; }
 
-    // Realtime subscription to this session's row + polling fallback.
+    // Ask the server for this session's status every 3 seconds. The TV used to subscribe to the
+    // row over Realtime as well, but that needed the pairing table to be readable by anyone with
+    // the public key, and the row carries the new device secret. The poll proves it holds the token.
     function watchPairing(){
-        PAIR.rt=Supa.realtime('pairing_sessions', 'id=eq.'+PAIR.sessionId, function(rec){ if(rec&&rec.status) onPairStatusChange(rec.status); });
-        // polling fallback every 3s in case realtime can't connect on this TV
         PAIR.poll=setInterval(function(){ Supa.rpc('byo_pair_status',{ p_token:PAIR.token }, function(err,res){ if(!err&&res&&res.status) onPairStatusChange(res.status); }); }, 3000);
     }
     function onPairStatusChange(status){
@@ -5744,12 +5699,22 @@ var Pin=(function(){
         else if(status==='expired'){ onPairExpired(); }
         else if(status==='cancelled'){ setPairStatus('waiting', tr('pair.cancelled','Pairing was cancelled.')); }
     }
-    function claimPairing(){
+    // Collect the device identity. The claim works once, so if its reply is lost the next try
+    // answers not_found. Retrying for ever left the TV on "Connecting this TV" with no way out,
+    // so give up after ten tries or on any refusal and offer a fresh code.
+    function claimPairing(n){
+        n=n||0;
         Supa.rpc('byo_pair_claim', { p_token: PAIR.token }, function(err,res){
-            if(err||!res){ setTimeout(claimPairing,1500); return; }
-            if(res.status&&res.status!=='paired'&&!res.ok){ return; }
-            if(res.ok&&res.payload){ finalizePairing(res.payload); }
+            if(PAIR.state!=='claiming') return;
+            if(err||!res){ if(n>=10){ pairClaimFailed(); return; } setTimeout(function(){ claimPairing(n+1); },1500); return; }
+            if(res.ok&&res.payload&&res.payload.deviceId){ finalizePairing(res.payload); return; }
+            pairClaimFailed();
         });
+    }
+    function pairClaimFailed(){
+        stopPairingWatch(); PAIR.state='failed';
+        setPairStatus('waiting', tr('pair.claimFailed','Could not finish pairing. Press the button for a new code and try again.'));
+        setTimeout(function(){ Nav.setFocus($('pair-regen')); },30);
     }
     function finalizePairing(payload){
         stopPairingWatch(); PAIR.state='done';
@@ -8139,7 +8104,7 @@ var Pin=(function(){
         // Hard guarantee: a content view is never shown with the profile picker (or its full-screen
         // backdrop) still behind it. Force the picker hidden and clear its hero image on every nav.
         try{ var pk=$('profile-picker'); if(pk && !pk.classList.contains('hidden')){ stopPickerHeroRotation(); pk.classList.add('hidden'); } var ph=$('pp-hero'); if(ph) ph.style.backgroundImage='none'; }catch(e){}
-        ['home','mytv','now','live','sports','sportdetail','guide','movies','series','detail','replay','dvr','history','settings','ask','search','player','multiview','mvplay','ethpay'].forEach(function(v){ var el=$('view-'+v); if(el) el.classList.toggle('active-view', v===name); });
+        ['home','mytv','now','live','sports','sportdetail','guide','movies','series','detail','replay','dvr','history','settings','ask','search','player','multiview','mvplay'].forEach(function(v){ var el=$('view-'+v); if(el) el.classList.toggle('active-view', v===name); });
         // Full-screen playback mode: drop the top nav chrome while a stream plays.
         var playing=(name==='player'||name==='mvplay'); var app=document.getElementById('app'); if(app) app.classList.toggle('playing', playing);
         var navName=(name==='detail')?S.prevView:name;
@@ -8157,218 +8122,21 @@ var Pin=(function(){
     function closeGuideMenu(){ var m=$('nav-guide-menu'); if(!m) return; m.classList.add('hidden'); var t=$('nav-guide-trigger'); if(t) t.setAttribute('aria-expanded','false'); }
     function toggleGuideMenu(){ if(guideMenuOpen()) closeGuideMenu(); else openGuideMenu(); }
     /* ======================================================================
-       ETHIOPIA SUBSCRIPTION / telebirr PAYMENT
-       When the device's region is Ethiopia, Movies / Live TV / Series are gated
-       behind an active subscription. Payment is confirmed server-side (the
-       collector phone reads the telebirr SMS and the backend matches it), so the
-       TV only ever trusts the backend's activation-status — never a local flag.
+       Pay: what is left of the first Ethiopia-only telebirr flow.
+       That flow talked to Edge Functions (activation-status, start-activation) that were never deployed, so every
+       call failed and, in Ethiopia, left padlocks on Movies / Live TV / Series. Subscriptions, the trial and the
+       payment wall all live in Billing now (mobile money through byo_pay_start, for every country). The small
+       surface below stays because the source and build.py still call these names; none of it talks to the network.
        ====================================================================== */
     var Pay=(function(){
-        var GATED={ movies:1, live:1, series:1 };     // sections requiring a subscription in ET
-        var base=BYO_BACKEND.url, key=BYO_BACKEND.anon;
-        var sub={ state:'unknown', unlocked:false, checkedAt:0 };
-        var statusTimer=null, countdownTimer=null, current=null, pendingGoto=null;
-
-        function gatedCountry(){ return (Store.settings&&Store.settings.region)==='ET'; }
-        function deviceId(){ return (Store.device&&Store.device.deviceId) || window.deviceId; }
-        function unlocked(){ return sub.unlocked===true; }
-
-        // Edge-function call: POST {base}/functions/v1/{fn}
-        function fn(name, body, cb){
-            try{
-                var x=new XMLHttpRequest(); x.open('POST', base+'/functions/v1/'+name, true);
-                x.setRequestHeader('Content-Type','application/json');
-                x.setRequestHeader('apikey', key); x.setRequestHeader('Authorization','Bearer '+key);
-                x.timeout=15000;
-                x.onreadystatechange=function(){ if(x.readyState!==4) return;
-                    if(x.status>=200&&x.status<300){ try{ cb(null, JSON.parse(x.responseText||'null')); }catch(e){ cb(null,null); } }
-                    else { cb('http-'+x.status, null); } };
-                x.ontimeout=function(){ cb('timeout',null); }; x.onerror=function(){ cb('neterr',null); };
-                x.send(JSON.stringify(body||{}));
-            }catch(e){ cb('exc',null); }
-        }
-
-        // Refresh the device's subscription state from the backend.
-        function refresh(cb){
-            if(!gatedCountry()){ sub.unlocked=true; sub.state='not-gated'; applyLocks(); if(cb) cb(); return; }
-            fn('activation-status',{ device_id:deviceId() },function(err,res){
-                if(!err&&res&&res.ok){ sub.state=res.state; sub.unlocked=(res.state==='active'); sub.checkedAt=Date.now(); }
-                applyLocks();
-                if(cb) cb();
-            });
-        }
-
-        // Show/hide the padlock on Movies/Live/Series nav items and refresh the Home banner,
-        // based on current country + subscription. Called after every state change.
-        function locked(){ return gatedCountry() && !unlocked(); }
-        function applyLocks(){
-            var on=locked();
-            ['movies','live','series'].forEach(function(v){
-                var item=document.querySelector('.nav-item[data-view="'+v+'"]'); if(!item) return;
-                item.classList.toggle('nav-locked', on);
-                var pip=item.querySelector('.nav-lock');
-                if(on && !pip){ pip=document.createElement('span'); pip.className='nav-lock'; pip.innerHTML=icon('i-lock'); item.appendChild(pip); }
-                else if(!on && pip){ pip.remove(); }
-            });
-            // If Home is on screen, refresh so the banner appears/disappears live.
-            if(document.getElementById('view-home') && document.getElementById('view-home').classList.contains('active-view')){
-                var b=document.getElementById('home-body'); var existing=b&&b.querySelector('.pay-banner');
-                if(on && !existing){ renderHome(); } else if(!on && existing){ renderHome(); }
-            }
-        }
-
-        // The Home "Subscribe to unlock" banner (returns null when not applicable).
-        function homeBanner(){
-            if(!locked()) return null;
-            var el=document.createElement('div'); el.className='pay-banner'; el.setAttribute('data-focusable','true'); el.tabIndex=0;
-            el.innerHTML='<div class="pb-ic">'+icon('i-lock')+'</div>'+
-                '<div class="pb-text"><div class="pb-title">Subscribe to unlock Movies, Live TV &amp; Series</div>'+
-                '<div class="pb-sub">Pay with telebirr from ETB 5 — your TV unlocks instantly.</div></div>'+
-                '<div class="pb-cta">'+icon('i-chev-r')+'</div>';
-            el.addEventListener('click',function(){ pendingGoto='home'; openFlow(); });
-            return el;
-        }
-
-        // ---- Gate check used by goTo ----
-        // Returns true if navigation to `name` is allowed; false if we intercepted
-        // it and opened the payment flow instead.
-        function allow(name){
-            if(!GATED[name]) return true;
-            if(!gatedCountry()) return true;
-            if(unlocked()) return true;
-            // Not unlocked (or unknown): open the paywall, remember where they wanted to go.
-            pendingGoto=name;
-            openFlow();
-            return false;
-        }
-
-        // ---- The 4-step flow ----
-        function showStep(id){ ['plans','phone','pay','done'].forEach(function(s){ var el=$('ethpay-'+s); if(el) el.classList.toggle('hidden', s!==id); }); }
-        function openFlow(){
-            stopStatusPoll(); stopCountdown(); current=null;
-            showStep('plans'); loadPlans();
-            showView('ethpay');
-            setTimeout(function(){ var f=$('ethpay-plan-list').querySelector('[data-focusable="true"]'); if(f) Nav.setFocus(f); },40);
-        }
-
-        function loadPlans(){
-            var list=$('ethpay-plan-list'); list.innerHTML='<div class="ethpay-msg">Loading plans…</div>';
-            // Public read of active plans straight from PostgREST.
-            try{
-                var x=new XMLHttpRequest();
-                x.open('GET', base+'/rest/v1/plans?select=code,name,price_etb,duration_days&active=eq.true&order=sort_order', true);
-                x.setRequestHeader('apikey', key); x.setRequestHeader('Authorization','Bearer '+key);
-                x.setRequestHeader('Accept-Profile','byo');
-                x.timeout=15000;
-                x.onreadystatechange=function(){ if(x.readyState!==4) return;
-                    if(x.status>=200&&x.status<300){ try{ renderPlans(JSON.parse(x.responseText||'[]')); }catch(e){ plansError(); } }
-                    else plansError(); };
-                x.ontimeout=plansError; x.onerror=plansError;
-                x.send();
-            }catch(e){ plansError(); }
-        }
-        function plansError(){ $('ethpay-plan-list').innerHTML='<div class="ethpay-msg err">Couldn\'t load plans. Check your connection and try again.</div>'; }
-        function renderPlans(plans){
-            var list=$('ethpay-plan-list'); list.innerHTML='';
-            if(!plans||!plans.length){ plansError(); return; }
-            plans.forEach(function(p){
-                var months=Math.round(p.duration_days/30);
-                var card=document.createElement('div'); card.className='ethpay-plan'; card.setAttribute('data-focusable','true'); card.tabIndex=0;
-                card.innerHTML='<div class="epp-name">'+esc(p.name)+'</div>'+
-                    '<div class="epp-price">ETB '+p.price_etb+'</div>'+
-                    '<div class="epp-dur">'+months+' month'+(months===1?'':'s')+' of access</div>';
-                card.addEventListener('click',function(){ choosePlan(p); });
-                list.appendChild(card);
-            });
-            setTimeout(function(){ var f=list.querySelector('[data-focusable="true"]'); if(f) Nav.setFocus(f); },30);
-        }
-
-        function choosePlan(p){
-            current={ plan:p };
-            $('ethpay-phone-plan').textContent=(p.name+' · ETB '+p.price_etb).toUpperCase();
-            $('ethpay-phone-input').value='';
-            showStep('phone');
-            setTimeout(function(){ Nav.setFocus($('ethpay-phone-input')); },40);
-        }
-
-        function submitPhone(){
-            var phone=($('ethpay-phone-input').value||'').trim();
-            var digits=phone.replace(/\D/g,'');
-            var msg=$('ethpay-phone-msg');
-            if(digits.length<9){ msg.textContent='Enter a valid telebirr phone number.'; msg.className='ethpay-msg err'; return; }
-            msg.classList.add('hidden');
-            fn('start-activation',{ device_id:deviceId(), plan_code:current.plan.code, phone:phone },function(err,res){
-                if(err||!res||!res.ok){ msg.textContent=(res&&res.error)||'Could not start. Try again.'; msg.className='ethpay-msg err'; return; }
-                current.pending=res;
-                $('ethpay-pay-title').innerHTML='Send <b>ETB '+res.amount+'</b>';
-                $('ethpay-amount').textContent='ETB '+res.amount;
-                $('ethpay-number').textContent=res.telebirr_number;
-                $('ethpay-from').textContent=phone;
-                showStep('pay');
-                startCountdown(res.expires_in_sec||600);
-                startStatusPoll();
-                setTimeout(function(){ Nav.setFocus($('ethpay-pay-cancel')); },40);
-            });
-        }
-
-        function startStatusPoll(){
-            stopStatusPoll();
-            statusTimer=setInterval(function(){
-                fn('activation-status',{ device_id:deviceId() },function(err,res){
-                    if(err||!res||!res.ok) return;
-                    sub.state=res.state; sub.unlocked=(res.state==='active');
-                    if(res.state==='active'){ onActivated(); return; }
-                    if(res.state==='partial'){
-                        var st=$('ethpay-status'); st.classList.add('is-partial');
-                        $('ethpay-status-text').innerHTML='Received <b>ETB '+res.paid+'</b>. Balance due <b>ETB '+res.balance_due+'</b> — send the rest to the same number.';
-                    }
-                    if(res.state==='expired'){ onExpired(); }
-                });
-            }, 4000);
-        }
-        function stopStatusPoll(){ if(statusTimer){ clearInterval(statusTimer); statusTimer=null; } }
-
-        function startCountdown(sec){
-            stopCountdown();
-            var left=sec;
-            function tick(){
-                var m=Math.floor(left/60), s=left%60;
-                var el=$('ethpay-timer'); if(el) el.textContent=m+':'+('0'+s).slice(-2);
-                if(left<=0){ stopCountdown(); return; }
-                left--;
-            }
-            tick(); countdownTimer=setInterval(tick,1000);
-        }
-        function stopCountdown(){ if(countdownTimer){ clearInterval(countdownTimer); countdownTimer=null; } }
-
-        function onActivated(){
-            stopStatusPoll(); stopCountdown();
-            sub.unlocked=true; sub.state='active';
-            applyLocks();   // remove padlocks + Home banner now that it's paid
-            showStep('done');
-            setTimeout(function(){ Nav.setFocus($('ethpay-done-go')); },40);
-        }
-        function onExpired(){
-            stopStatusPoll(); stopCountdown();
-            // Partially-paid records never expire server-side; this only fires for fully-unpaid.
-            $('ethpay-status-text').textContent='Time’s up — no payment received. Start again.';
-            $('ethpay-status').classList.remove('is-partial');
-        }
-
-        function finishToContent(){
-            var go=pendingGoto||'home'; pendingGoto=null; current=null;
-            goTo(go);
-        }
-        function cancel(){ stopStatusPoll(); stopCountdown(); current=null; var go=pendingGoto; pendingGoto=null; goTo(go==='live'||go==='movies'||go==='series'?'home':(go||'home')); }
-
-        function wire(){
-            $('ethpay-phone-next').addEventListener('click',submitPhone);
-            $('ethpay-phone-back').addEventListener('click',function(){ showStep('plans'); setTimeout(function(){ var f=$('ethpay-plan-list').querySelector('[data-focusable="true"]'); if(f) Nav.setFocus(f); },30); });
-            $('ethpay-pay-cancel').addEventListener('click',cancel);
-            $('ethpay-done-go').addEventListener('click',finishToContent);
-        }
-
-        return { wire:wire, refresh:refresh, allow:allow, unlocked:unlocked, gatedCountry:gatedCountry, openFlow:openFlow, homeBanner:homeBanner, applyLocks:applyLocks, _state:function(){ return sub; } };
+        var sub={ state:'not-gated', unlocked:true, checkedAt:0 };
+        // Clear any padlock an older version left on the nav.
+        function applyLocks(){ ['movies','live','series'].forEach(function(v){ var item=document.querySelector('.nav-item[data-view="'+v+'"]'); if(!item) return;
+            item.classList.remove('nav-locked'); var pip=item.querySelector('.nav-lock'); if(pip) pip.remove(); }); }
+        function refresh(cb){ applyLocks(); if(cb) cb(); }
+        function openFlow(){ try{ Billing.openWall('subscribe'); }catch(e){} }
+        return { wire:function(){}, refresh:refresh, allow:function(){ return true; }, unlocked:function(){ return true; }, gatedCountry:function(){ return false; },
+                 openFlow:openFlow, homeBanner:function(){ return null; }, applyLocks:applyLocks, _state:function(){ return sub; } };
     })();
 
     function goTo(name){
@@ -8740,7 +8508,7 @@ var Pin=(function(){
             S._heroUrl=m.url;
             // Kept playing (looped) for as long as Home stays open -- no rotation to interrupt it.
             if(heroPreviewAllowed()){ requestAnimationFrame(function(){ startHeroPreview(m.url); setTimeout(function(){ startHeroPreview(m.url); },120); }); } else stopHeroPreview(); }
-        el.querySelector('.h2-btn-play').addEventListener('click',function(){ stopHeroPreview(); playContent(Dl.fileFor('movie',m.id)||m.url,m.title,(m.genre||'')+(m.year?' \u00b7 '+m.year:''),{type:'movie',key:'movie:'+m.id,poster:m.logo||g(m.gi),from:'home'}); });
+        el.querySelector('.h2-btn-play').addEventListener('click',function(){ stopHeroPreview(); playContent(Dl.fileFor('movie',m)||m.url,m.title,(m.genre||'')+(m.year?' \u00b7 '+m.year:''),{type:'movie',key:'movie:'+m.id,poster:m.logo||g(m.gi),from:'home'}); });
         render();
         if(S._h2Rot){ clearInterval(S._h2Rot); S._h2Rot=null; }
         return el; }
@@ -8773,7 +8541,7 @@ var Pin=(function(){
             el.querySelector('.h2-feat-meta').innerHTML=meta.join('<span class="h2-sep">\u2022</span>');
             S._heroUrl=m.url;
             if(heroPreviewAllowed()){ requestAnimationFrame(function(){ startHeroPreview(m.url); setTimeout(function(){ startHeroPreview(m.url); },120); }); } else stopHeroPreview(); }
-        el.querySelector('.h2-btn-play').addEventListener('click',function(e){ e.stopPropagation(); stopHeroPreview(); playContent(Dl.fileFor('movie',m.id)||m.url,m.title,(m.genre||'')+(m.year?' \u00b7 '+m.year:''),{type:'movie',key:'movie:'+m.id,poster:m.logo||g(m.gi),from:'home'}); });
+        el.querySelector('.h2-btn-play').addEventListener('click',function(e){ e.stopPropagation(); stopHeroPreview(); playContent(Dl.fileFor('movie',m)||m.url,m.title,(m.genre||'')+(m.year?' \u00b7 '+m.year:''),{type:'movie',key:'movie:'+m.id,poster:m.logo||g(m.gi),from:'home'}); });
         el.addEventListener('click',function(e){ if(e.target.closest('.h2-btn')) return; stopHeroPreview(); h2Open(m); });
         render();
         if(S._h2Rot){ clearInterval(S._h2Rot); S._h2Rot=null; }
@@ -9181,7 +8949,32 @@ var Pin=(function(){
         function br(){ if(A===null){ try{ A=(window.ByoAndroid&&typeof window.ByoAndroid.dlSupported==='function'&&window.ByoAndroid.dlSupported())?window.ByoAndroid:false; }catch(_e){ A=false; } } return A; }
         function useWeb(){ return !br() && WebDl.can(); }
         function supported(){ return !!br() || WebDl.can(); }
-        function idFor(kind,id){ return (kind==='movie'?'mv_':'ep_')+String(id==null?'':id).replace(/[^A-Za-z0-9]/g,''); }
+        /* One key per provider and title. The old key was the id with every symbol stripped, so
+           '1231' and '123~1' (a combined library tags ids with ~) became the same download, and film
+           555 from one provider played the file saved for film 555 from another.
+           Now the key is a short hash of where the title comes from, then the id with each symbol
+           spelled out so two different ids can never meet. Only A-Z a-z 0-9 _ are used, because the
+           Android side keeps just those when it names the file. */
+        function legacyId(kind,id){ return (kind==='movie'?'mv_':'ep_')+String(id==null?'':id).replace(/[^A-Za-z0-9]/g,''); }
+        function srcOf(url){
+            var u=String(url||''), m=/^[a-z]+:\/\/([^\/?#]+)(\/[^?#]*)?/i.exec(u); if(!m) return 'local';
+            var x=/^\/(?:movie|series|live)\/([^\/]+)\//i.exec(m[2]||'');      // Xtream: the account is part of the path
+            return m[1].toLowerCase()+'|'+(x?x[1]:'');
+        }
+        function hash36(t){ var h=5381; for(var i=0;i<t.length;i++){ h=((h<<5)+h+t.charCodeAt(i))|0; } return (h>>>0).toString(36); }
+        function newId(kind,item){
+            return (kind==='movie'?'mv_':'ep_')+hash36(srcOf(item&&item.url))+'_'+
+                String(item&&item.id!=null?item.id:'').replace(/[^A-Za-z0-9]/g,function(c){ return '_'+c.charCodeAt(0).toString(16); });
+        }
+        // The id to use for an item. Something downloaded before this change keeps its old key, as long
+        // as the title it was saved for is exactly this one.
+        function idFor(kind,item){
+            if(item==null||typeof item!=='object') item={id:item};
+            var nid=newId(kind,item); if(rows[nid]) return nid;
+            var old=legacyId(kind,item.id), meta=(Store.downloads||{})[old];
+            if(rows[old]&&meta&&!meta.src&&meta.key===((kind==='movie'?'movie:':'ep:')+item.id)) return old;
+            return nid;
+        }
         function refresh(){
             var b=br();
             if(b){ var list=[]; try{ list=JSON.parse(b.dlList()||'[]')||[]; }catch(_e){ list=[]; }
@@ -9211,13 +9004,13 @@ var Pin=(function(){
             if(!url){ setToast('No file to download for this one.'); return false; }
             if(/\.m3u8(\?|$)/i.test(url)){ setToast('This one is a live stream and cannot be downloaded.'); return false; }
             // No point filling the phone with a file it will not open afterwards.
-            if((containerBlocked(url)||(IOS_NATIVE&&NO_PLAY_EXT.test(String(url))))){ setToast(extOf(url).toUpperCase()+' will not play on this device, so there is nothing to gain by downloading it.'); return false; }
-            var dlid=idFor(kind,item.id), r='err', b=br();
+            if(containerBlocked(url)){ setToast(extOf(url).toUpperCase()+' will not play on this device, so there is nothing to gain by downloading it.'); return false; }
+            var dlid=idFor(kind,{id:item.id,url:url}), r='err', b=br();
             if(b){ try{ r=b.dlStart(dlid,url,title||''); }catch(_e){} }
             else r=WebDl.start(dlid,url,title||'');
             if(r==='already'){ setToast('Already in Downloads.'); return false; }
             if(r!=='ok'){ setToast('Could not start that download.'); return false; }
-            Store.downloads[dlid]={ kind:kind, key:(kind==='movie'?'movie:':'ep:')+item.id, title:title||'', sub:sub||'', gi:(item.gi||0), at:Date.now() };
+            Store.downloads[dlid]={ kind:kind, key:(kind==='movie'?'movie:':'ep:')+item.id, src:srcOf(url), title:title||'', sub:sub||'', gi:(item.gi||0), at:Date.now() };
             Store.saveDownloads();
             setToast(b?'Downloading. It carries on if you leave this screen.':'Downloading. Keep the app open until it finishes.');
             refresh(); tick(); return true;
@@ -9234,7 +9027,12 @@ var Pin=(function(){
             if(!WebDl.can()) return;
             WebDl.measure();
             var paint=function(){ refresh(); if(curSection()==='downloads') renderDownloads(true); repaintDlButtons(); };
-            WebDl.init(paint, paint);
+            WebDl.init(function(){ paint();
+                // Opened with no connection: the only thing that can play is what was downloaded,
+                // so go straight there instead of leaving the person on a home screen of dead posters.
+                try{ if(navigator.onLine===false){ var any=false, all=rows; for(var k in all){ if(all[k].status==='done') any=true; }
+                    if(any) setTimeout(function(){ try{ goTo('downloads'); }catch(_g){} },1200); } }catch(_o){}
+            }, paint);
         }
         return { supported:supported, idFor:idFor, refresh:refresh, tick:tick, start:start, drop:drop, resume:resume, init:init,
             // True only where a download survives the app being closed. Changes what we promise.
@@ -9243,7 +9041,11 @@ var Pin=(function(){
             get:function(dlid){ return rows[dlid]||null; },
             freeMb:function(){ var b=br(); if(b){ try{ return b.dlFreeMb(); }catch(_e){ return -1; } } return useWeb()?WebDl.freeMb():-1; },
             // The local copy of a catalogue item, once it has finished. Null otherwise.
-            fileFor:function(kind,id){ var r=rows[idFor(kind,id)]; return (r&&r.status==='done'&&r.uri)?r.uri:null; } };
+            fileFor:function(kind,item){ if(!item) return null; var id=idFor(kind,item), r=rows[id], meta=(Store.downloads||{})[id];
+                if(!(r&&r.status==='done'&&r.uri)) return null;
+                // a newer entry must have been saved from this same provider
+                if(meta&&meta.src&&meta.src!==srcOf(item.url)) return null;
+                return r.uri; } };
     })();
 
     /* ---- Downloads in the browser (phone, tablet, installed web app) ----
@@ -9326,7 +9128,7 @@ var Pin=(function(){
                     if(!running[it.id]) return;
                     if(!b||!b.size) return finish(it);
                     var short=(b.size<(to-from+1));
-                    putChunk(it.id,it.chunks,b,function(ok){
+                    putChunk(it.id,it.chunks,b,function(ok){ if(!rows[it.id]||!running[it.id]) return;   /* deleted or paused while this piece was being written: do not bring the row back */ 
                         if(!ok) return fail(it,'no-space');
                         it.chunks++; it.got+=b.size; putItem(it); changed();
                         // Either we have the whole length, or a short piece says that was the end.
@@ -9346,12 +9148,12 @@ var Pin=(function(){
                 (function pump(){
                     rd.read().then(function(res){
                         if(!running[it.id]){ try{ rd.cancel(); }catch(_c){} return; }
-                        if(res.done){ if(n){ putChunk(it.id,it.chunks,new Blob(buf),function(ok){
+                        if(res.done){ if(n){ putChunk(it.id,it.chunks,new Blob(buf),function(ok){ if(!rows[it.id]||!running[it.id]) return;   /* deleted or paused while this piece was being written: do not bring the row back */ 
                                 if(!ok) return fail(it,'no-space'); it.chunks++; it.got+=n; finish(it); }); }
                             else finish(it); return; }
                         buf.push(res.value); n+=res.value.byteLength;
                         if(n>=CH){ var b=new Blob(buf); buf=[]; var sz=n; n=0;
-                            putChunk(it.id,it.chunks,b,function(ok){
+                            putChunk(it.id,it.chunks,b,function(ok){ if(!rows[it.id]||!running[it.id]) return;   /* deleted or paused while this piece was being written: do not bring the row back */ 
                                 if(!ok) return fail(it,'no-space');
                                 it.chunks++; it.got+=sz; putItem(it); changed(); pump(); });
                         } else pump();
@@ -9432,7 +9234,7 @@ var Pin=(function(){
     function downloadBtn(kind,item,url,title,sub){
         if(!Dl.supported()) return null;
         var b=document.createElement('button'); b.className='ghost-btn'; b.setAttribute('data-focusable','true'); b.tabIndex=0;
-        b.setAttribute('data-dlid',Dl.idFor(kind,item.id));
+        b.setAttribute('data-dlid',Dl.idFor(kind,{id:item.id,url:url}));
         paintDlButton(b);
         b.addEventListener('click',function(e){
             e.stopPropagation();
@@ -10136,9 +9938,9 @@ var Pin=(function(){
         var acts=$('detail-actions'); acts.innerHTML='';
         var play=document.createElement('button'); play.className='play-btn'; play.setAttribute('data-focusable','true'); play.tabIndex=0;
         play.innerHTML=icon('i-play')+(r?('Resume from '+fmtTime(r.pos)+' ('+Math.round((r.pct||0)*100)+'%)'):'Play');
-        play.addEventListener('click',function(){ playContent(Dl.fileFor('movie',m.id)||m.url,m.title,m.genre+' · '+m.year,{type:'movie',key:'movie:'+m.id,poster:g(m.gi),startAt:r?r.pos:0,from:'detail',embyId:m.embyId,embyContainer:m.embyContainer}); }); acts.appendChild(play);
+        play.addEventListener('click',function(){ playContent(Dl.fileFor('movie',m)||m.url,m.title,m.genre+' · '+m.year,{type:'movie',key:'movie:'+m.id,poster:g(m.gi),startAt:r?r.pos:0,from:'detail',embyId:m.embyId,embyContainer:m.embyContainer}); }); acts.appendChild(play);
         if(r){ var restart=document.createElement('button'); restart.className='ghost-btn'; restart.setAttribute('data-focusable','true'); restart.tabIndex=0; restart.innerHTML=icon('i-restart')+'Start over';
-            restart.addEventListener('click',function(){ Store.clearResume('movie:'+m.id); playContent(Dl.fileFor('movie',m.id)||m.url,m.title,m.genre+' · '+m.year,{type:'movie',key:'movie:'+m.id,poster:g(m.gi),startAt:0,from:'detail',embyId:m.embyId,embyContainer:m.embyContainer}); }); acts.appendChild(restart); }
+            restart.addEventListener('click',function(){ Store.clearResume('movie:'+m.id); playContent(Dl.fileFor('movie',m)||m.url,m.title,m.genre+' · '+m.year,{type:'movie',key:'movie:'+m.id,poster:g(m.gi),startAt:0,from:'detail',embyId:m.embyId,embyContainer:m.embyContainer}); }); acts.appendChild(restart); }
         acts.appendChild(favButton('movies',m.id,{id:m.id,title:m.title,genre:m.genre,year:m.year,rating:m.rating,gi:m.gi,url:m.url,plot:m.plot,order:m.order,dur:m.dur}));
         var mdl=downloadBtn('movie',m,m.url,m.title,[m.genre,m.year].filter(Boolean).join(' \u00b7 ')); if(mdl) acts.appendChild(mdl);
         acts.appendChild(feedbackBtns(m,'movie'));
@@ -10710,7 +10512,7 @@ var Pin=(function(){
     function buildItemActions(it,container,primaryFirst){
         function b(label,iconId,primary,fn){ var btn=document.createElement('button'); btn.className=primary?'play-btn':'ghost-btn'; btn.setAttribute('data-focusable','true'); btn.tabIndex=0; btn.innerHTML=icon(iconId)+esc(label); btn.addEventListener('click',fn); container.appendChild(btn); }
         if(it.type==='channel'){ b(tr('action.watchLive','Watch live'),'i-play',true,function(){ playLiveByChannel(it._ref); }); b(tr('action.openGuide','Open guide'),'i-guide',false,function(){ goTo('guide'); }); }
-        else if(it.type==='movie'){ b(tr('action.play','Play'),'i-play',true,function(){ var m=it._ref; playContent(Dl.fileFor('movie',m.id)||m.url,m.title,m.genre+' · '+m.year,{type:'movie',key:'movie:'+m.id,poster:g(m.gi),from:'search'}); }); b(tr('action.moreInfo','More info'),'i-info',false,function(){ openMovie(it._ref); }); }
+        else if(it.type==='movie'){ b(tr('action.play','Play'),'i-play',true,function(){ var m=it._ref; playContent(Dl.fileFor('movie',m)||m.url,m.title,m.genre+' · '+m.year,{type:'movie',key:'movie:'+m.id,poster:g(m.gi),from:'search'}); }); b(tr('action.moreInfo','More info'),'i-info',false,function(){ openMovie(it._ref); }); }
         else if(it.type==='series'){ b(tr('action.open','Open'),'i-play',true,function(){ openSeries(it._ref); }); }
         else if(it.type==='sportsEvent'){ if(it.isLive){ b(tr('action.watchLive','Watch live'),'i-play',true,function(){ openSearchItem(it); }); } else { b(tr('action.details','Details'),'i-info',true,function(){ openSearchItem(it); }); } }
     }
@@ -10818,7 +10620,7 @@ var Pin=(function(){
     function playEpisode(s,seasonIdx,epIdx){
         var ep=s.seasons[seasonIdx].episodes[epIdx]; if(!ep) return;
         var r=Store.getResume('ep:'+ep.id);
-        playContent(Dl.fileFor('episode',ep.id)||ep.url, s.title, 'S'+s.seasons[seasonIdx].n+' · '+ep.title,
+        playContent(Dl.fileFor('episode',ep)||ep.url, s.title, 'S'+s.seasons[seasonIdx].n+' · '+ep.title,
             {type:'episode',key:'ep:'+ep.id,poster:g(s.gi),startAt:r?r.pos:0,from:'detail',seriesId:s.id,seasonIdx:seasonIdx,epIdx:epIdx,
              embyId:ep.embyId,embyContainer:ep.embyContainer,
              nextEpisode:nextEpisodeOf(s,seasonIdx,epIdx)});
@@ -11775,7 +11577,7 @@ var Pin=(function(){
         else if(en.kind==='soon'){ acts.appendChild(acBtn('Set reminder','i-bell',true,function(){ if(!Store.hasReminder(en.channel.id,en.slot.title,+en.slot.start)){ Store.addReminder({channelId:en.channel.id,channelName:en.channel.name,title:en.slot.title,start:+en.slot.start,end:+en.slot.end,url:en.channel.url,order:en.channel.order||0,fired:false}); setToast('Reminder set.'); } else setToast('Already reminded.'); }));
             acts.appendChild(acBtn('Watch channel','i-live',false,function(){ playLiveByChannel(en.channel); })); }
         else if(en.kind==='resume'){ var r=en.data; acts.appendChild(acBtn('Continue','i-play',true,function(){ playContent(r.url,r.title,r.sub,{type:r.type,key:r._key,poster:r.poster,startAt:r.pos,from:'ask'}); })); }
-        else if(en.kind==='movie'){ var m=en.data; acts.appendChild(acBtn('Play','i-play',true,function(){ playContent(Dl.fileFor('movie',m.id)||m.url,m.title,m.genre+' · '+m.year,{type:'movie',key:'movie:'+m.id,poster:g(m.gi),from:'ask'}); }));
+        else if(en.kind==='movie'){ var m=en.data; acts.appendChild(acBtn('Play','i-play',true,function(){ playContent(Dl.fileFor('movie',m)||m.url,m.title,m.genre+' · '+m.year,{type:'movie',key:'movie:'+m.id,poster:g(m.gi),from:'ask'}); }));
             acts.appendChild(acBtn(Store.isFav('movies',m.id)?'In list':'My list','i-plus2',false,function(e2){ Store.toggleFav('movies',m.id,{id:m.id,title:m.title,genre:m.genre,year:m.year,rating:m.rating,gi:m.gi,url:m.url,plot:m.plot,order:m.order,dur:m.dur}); setToast(Store.isFav('movies',m.id)?'Added to My List.':'Removed.'); })); }
         else if(en.kind==='series'){ var s=en.data; acts.appendChild(acBtn('View','i-play',true,function(){ openSeries(s); }));
             acts.appendChild(acBtn(Store.isFav('series',s.id)?'In list':'My list','i-plus2',false,function(){ Store.toggleFav('series',s.id,{id:s.id,title:s.title,genre:s.genre,year:s.year,rating:s.rating,gi:s.gi,seasons:s.seasons,plot:s.plot,order:s.order,epCount:s.epCount}); setToast(Store.isFav('series',s.id)?'Added to My List.':'Removed.'); })); }
@@ -11834,17 +11636,40 @@ var Pin=(function(){
 
     /* ---- startup ---- */
     // Tell the Android app (its background service) which room this TV is and whether Hotel mode is on.
-    var _hwPoll=null, _hwPollRoom='';
-    // Samsung, LG and web builds have no background service: while the app is open they ask the same service every few seconds.
+    var _hwPoll=null, _hwPollRoom='', _hwFastUntil=0, _hwClaimed='';
+    // Each room's TV holds its own key, so nobody can take a guest's welcome or read the hotel's settings by guessing a room code.
+    // It is kept on this TV only, never in the settings that sync to the account.
+    function hotelTvKey(room){ try{ var o=JSON.parse(localStorage.getItem('byo_hotel_tv')||'null'); return (o&&o.key&&o.room===room)?String(o.key):''; }catch(e){ return ''; } }
+    function hotelSetTvKey(room,key){ try{ if(key) localStorage.setItem('byo_hotel_tv',JSON.stringify({room:room,key:key})); else localStorage.removeItem('byo_hotel_tv'); }catch(e){} }
+    // The key is only sent once this TV has one. A server that has not been updated yet would refuse a call carrying a field it does not know.
+    function hotelBody(room,o){ o=o||{}; o.p_room=room; var k=hotelTvKey(room); if(k) o.p_tv_key=k; return JSON.stringify(o); }
+    function hotelRpc(fn,body){ return fetch(BYO_BACKEND.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':BYO_BACKEND.anon,'Authorization':'Bearer '+BYO_BACKEND.anon,'Content-Type':'application/json'},body:body}).then(function(r){ return r.ok?r.json():null; }); }
+    // The server writes room codes one way (savanna-demo-A 12 becomes savanna-demo-a12). Keep what it says so the code shown in Settings is the one in use.
+    function hotelAdoptRoom(rc){ var s=Store.settings||{}; if(!rc||rc===s.hotelRoom) return false; var k=hotelTvKey(s.hotelRoom); s.hotelRoom=rc; if(k) hotelSetTvKey(rc,k); Store.save(); try{ renderStartup(); }catch(e){} return true; }
+    // A TV in a room with no key yet asks for one, once per start. After that the room only answers to this TV.
+    function hotelClaim(toast){ var s=Store.settings||{}; var room=String(s.hotelRoom||''); if(!(s.hotelMode&&room)||hotelTvKey(room)||_hwClaimed===room) return; _hwClaimed=room;
+        try{ hotelRpc('byo_hotel_claim_tv',JSON.stringify({p_room:room})).then(function(j){ if(!j||typeof j!=='object') return;
+            if(j.room){ _hwClaimed=j.room; }
+            if(j.ok&&j.tv_key){ hotelSetTvKey(j.room||room,j.tv_key); hotelAdoptRoom(j.room); hotelPush(); }
+            else { if(hotelAdoptRoom(j.room)) hotelPush(); if(toast&&(j.error==='claimed'||j.error==='closed')) setToast('Room '+(j.room||room)+' already has a TV key. Enter it under Hotel mode: TV key.'); } }).catch(function(){}); }catch(e){} }
+    // Hand the room, the key and the on/off switch to whatever does the checking: the Android background service, or the timer below.
+    function hotelPush(){ var s=Store.settings||{}; var room=String(s.hotelRoom||'');
+        if(window.ByoAndroid&&ByoAndroid.hotelConfigure){ try{ if(ByoAndroid.hotelSetTvKey) ByoAndroid.hotelSetTvKey(hotelTvKey(room)); }catch(e){} try{ return ByoAndroid.hotelConfigure(BYO_BACKEND.url,BYO_BACKEND.anon,room,!!s.hotelMode); }catch(e){ return 'error'; } }
+        hotelPollSync(); return ''; }
+    // Samsung, LG and web builds have no background service: while the app is open they ask the same service themselves.
+    // Asking every few seconds around the clock from every TV is a lot of traffic for nothing, so it is quick only for the
+    // first minutes after the app opens or Hotel mode is changed (when someone is likely testing), then once every 30 to 60 seconds.
     function hotelPollSync(){ var s=Store.settings||{}; var want=!!(s.hotelMode&&s.hotelRoom); var room=String(s.hotelRoom||'').toLowerCase().trim();
-        if(!want){ if(_hwPoll){ clearInterval(_hwPoll); _hwPoll=null; } _hwPollRoom=''; return; }
-        if(_hwPoll&&_hwPollRoom===room) return; if(_hwPoll) clearInterval(_hwPoll); _hwPollRoom=room;
-        var busy=false;
-        _hwPoll=setInterval(function(){ if(busy) return; busy=true;
-            try{ fetch(BYO_BACKEND.url+'/rest/v1/rpc/byo_hotel_poll',{method:'POST',headers:{'apikey':BYO_BACKEND.anon,'Authorization':'Bearer '+BYO_BACKEND.anon,'Content-Type':'application/json'},body:JSON.stringify({p_room:room})})
-                .then(function(r){ return r.ok?r.json():null; }).then(function(j){ busy=false; if(j&&typeof j==='object'&&j.name!=null){ try{ window.__byoWelcome(j.name||'Guest'); }catch(e){} } }).catch(function(){ busy=false; }); }catch(e){ busy=false; } },5000); }
-    function hotelSync(toast){ try{ var s=Store.settings||{}; if(!(window.ByoAndroid&&ByoAndroid.hotelConfigure)){ hotelPollSync(); if(toast) setToast(s.hotelMode?(s.hotelRoom?'Hotel mode on. The welcome appears while BYO Player is open on this TV.':'Hotel mode on. Now enter this TV\'s room code.'):'Hotel mode off.'); return; }
-        var r=ByoAndroid.hotelConfigure(BYO_BACKEND.url,BYO_BACKEND.anon,s.hotelRoom||'',!!s.hotelMode);
+        if(!want){ if(_hwPoll){ clearTimeout(_hwPoll); _hwPoll=null; } _hwPollRoom=''; return; }
+        _hwFastUntil=Date.now()+180000;
+        if(_hwPoll&&_hwPollRoom===room) return; if(_hwPoll) clearTimeout(_hwPoll); _hwPollRoom=room;
+        var next=function(){ _hwPoll=setTimeout(tick, Date.now()<_hwFastUntil?4000:(30000+Math.floor(Math.random()*30000))); };
+        var tick=function(){ if(_hwPollRoom!==room) return;
+            try{ hotelRpc('byo_hotel_poll',hotelBody(room)).then(function(j){ if(j&&typeof j==='object'&&j.error==='key'){ if(!window.__hwKeyWarned){ window.__hwKeyWarned=true; setToast('Hotel mode: this TV\'s key is no longer valid. Enter the new one in Settings.'); } }
+                    else if(j&&typeof j==='object'&&j.name!=null){ try{ window.__byoWelcome(j.name||'Guest'); }catch(e){} } next(); }).catch(function(){ next(); }); }catch(e){ next(); } };
+        next(); }
+    function hotelSync(toast){ try{ var s=Store.settings||{}; var r=hotelPush(); hotelClaim(toast);
+        if(!(window.ByoAndroid&&ByoAndroid.hotelConfigure)){ if(toast) setToast(s.hotelMode?(s.hotelRoom?'Hotel mode on. The welcome appears while BYO Player is open on this TV.':'Hotel mode on. Now enter this TV\'s room code.'):'Hotel mode off.'); return; }
         if(!toast) return;
         if(!s.hotelMode) setToast('Hotel mode off.');
         else if(!s.hotelRoom) setToast('Hotel mode on. Now enter this TV\'s room code.');
@@ -11872,10 +11697,10 @@ var Pin=(function(){
         dining:'', guide:'', checkout:'To check out, tap the button below and the front desk will prepare your bill.' };
     function hwCfgGet(){ try{ return JSON.parse(localStorage.getItem('byo_hotel_cfg')||'null')||{}; }catch(e){ return {}; } }
     function hwFetchCfg(room,cb){ if(!room){ cb(null); return; }
-        try{ fetch(BYO_BACKEND.url+'/rest/v1/rpc/byo_hotel_get_config',{method:'POST',headers:{'apikey':BYO_BACKEND.anon,'Authorization':'Bearer '+BYO_BACKEND.anon,'Content-Type':'application/json'},body:JSON.stringify({p_room:room})})
-            .then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(j&&typeof j==='object'){ try{ localStorage.setItem('byo_hotel_cfg',JSON.stringify(j)); }catch(e){} } cb(j&&typeof j==='object'?j:null); }).catch(function(){ cb(null); }); }catch(e){ cb(null); } }
-    function hwSendRequest(room,kind,note,done){ try{ fetch(BYO_BACKEND.url+'/rest/v1/rpc/byo_hotel_request',{method:'POST',headers:{'apikey':BYO_BACKEND.anon,'Authorization':'Bearer '+BYO_BACKEND.anon,'Content-Type':'application/json'},body:JSON.stringify({p_room:room,p_kind:kind,p_note:note||''})})
-            .then(function(r){ return r.ok?r.json():{ok:false}; }).then(function(j){ done(!!(j&&j.ok)); }).catch(function(){ done(false); }); }catch(e){ done(false); } }
+        try{ hotelRpc('byo_hotel_get_config',hotelBody(room))
+            .then(function(j){ if(j&&typeof j==='object'){ try{ localStorage.setItem('byo_hotel_cfg',JSON.stringify(j)); }catch(e){} if(j.room&&hotelAdoptRoom(j.room)) hotelPush(); } cb(j&&typeof j==='object'?j:null); }).catch(function(){ cb(null); }); }catch(e){ cb(null); } }
+    function hwSendRequest(room,kind,note,done){ try{ hotelRpc('byo_hotel_request',hotelBody(room,{p_kind:kind,p_note:note||''}))
+            .then(function(j){ done(!!(j&&j.ok)); }).catch(function(){ done(false); }); }catch(e){ done(false); } }
     var HW_ICONS={
         services:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 36h32"/><path d="M11 36c0-9 5-16 13-16s13 7 13 16"/><path d="M24 20v-5"/><path d="M20 15h8"/><path d="M5 42h38"/></svg>',
         dining:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5v14"/><path d="M8 5v10a5 5 0 0 0 10 0V5"/><path d="M13 20v23"/><path d="M33 43V5c-4 2-6 8-6 15 0 4 2 6 6 6"/><path d="M33 26v17"/></svg>',
@@ -11998,9 +11823,12 @@ var Pin=(function(){
         setTimeout(function(){ try{ Nav.setFocus(go); }catch(e){} go.focus(); },60);
         try{ showView('home'); }catch(e){}
     };
-    function renderStartup(){ var sh=$('su-hotel'); if(sh) sh.classList.toggle('on', !!(Store.settings||{}).hotelMode); var shr=$('su-hotel-room'); if(shr){ if(document.activeElement!==shr) shr.value=(Store.settings||{}).hotelRoom||''; $('su-hotel-room-row').style.display=(Store.settings||{}).hotelMode?'':'none'; var shc=$('su-hotel-chan'); if(shc){ if(document.activeElement!==shc) shc.value=(Store.settings||{}).hotelChannel||''; $('su-hotel-chan-row').style.display=(Store.settings||{}).hotelMode?'':'none'; } } $('su-resume').classList.toggle('on', !!(Store.cfg||{}).resumeLast); var sd=$('su-direct'); if(sd) sd.classList.toggle('on', directPlay()); }
+    function renderStartup(){ var sh=$('su-hotel'); if(sh) sh.classList.toggle('on', !!(Store.settings||{}).hotelMode); var shr=$('su-hotel-room'); if(shr){ if(document.activeElement!==shr) shr.value=(Store.settings||{}).hotelRoom||''; $('su-hotel-room-row').style.display=(Store.settings||{}).hotelMode?'':'none'; var shk=$('su-hotel-key'); if(shk){ var hk=hotelTvKey((Store.settings||{}).hotelRoom||''); if(document.activeElement!==shk){ shk.value=''; shk.placeholder=hk?('set, ends in '+hk.slice(-4)):'set automatically'; } $('su-hotel-key-row').style.display=(Store.settings||{}).hotelMode?'':'none'; } var shc=$('su-hotel-chan'); if(shc){ if(document.activeElement!==shc) shc.value=(Store.settings||{}).hotelChannel||''; $('su-hotel-chan-row').style.display=(Store.settings||{}).hotelMode?'':'none'; } } $('su-resume').classList.toggle('on', !!(Store.cfg||{}).resumeLast); var sd=$('su-direct'); if(sd) sd.classList.toggle('on', directPlay()); }
     function wireStartup(){ var sh=$('su-hotel'); if(sh) sh.addEventListener('click',function(){ Store.settings.hotelMode=!Store.settings.hotelMode; Store.save(); renderStartup(); hotelSync(true); });
         var shr=$('su-hotel-room'); if(shr){ var hsv=function(){ Store.settings.hotelRoom=String(shr.value||'').toLowerCase().replace(/[^a-z0-9-]/g,''); Store.save(); hotelSync(true); }; shr.addEventListener('change',hsv); shr.addEventListener('blur',hsv);
+            var shk=$('su-hotel-key'); if(shk){ var ksv=function(v){ v=String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,64); shk.value=''; if(!v||!Store.settings.hotelRoom) { renderStartup(); return; } hotelSetTvKey(Store.settings.hotelRoom,v); window.__hwKeyWarned=false; renderStartup(); hotelSync(false); setToast('TV key saved for room '+Store.settings.hotelRoom+'.'); };
+                shk.addEventListener('change',function(){ ksv(shk.value); });
+                shk.addEventListener('click',function(){ openFieldKeyboard(shk,{label:'TV key for this room (from the hotel)',returnFocus:shk,onDone:function(v){ ksv(v!=null?v:shk.value); }}); }); }
             var shc=$('su-hotel-chan'); if(shc){ shc.addEventListener('click',function(){ openFieldKeyboard(shc,{label:'Channel name (e.g. Sky)',returnFocus:shc,onDone:function(v){ Store.settings.hotelChannel=String(v||'').trim().slice(0,40); Store.save(); shc.value=Store.settings.hotelChannel; }}); }); }
             shr.addEventListener('click',function(){ openFieldKeyboard(shr,{label:'Room code (letters, numbers and - only)',returnFocus:shr,onDone:function(){ hsv(); shr.value=Store.settings.hotelRoom||''; }}); }); }
         $('su-resume').addEventListener('click',function(){ Store.cfg.resumeLast=!Store.cfg.resumeLast; Store.save(); renderStartup(); });
@@ -12265,7 +12093,8 @@ var Pin=(function(){
             // other devices on the account
             if(d.userId){ box.appendChild(Object.assign(document.createElement('div'),{className:'row-title',style:'font-size:22px;margin:26px 4px 14px'})).textContent=tr('devices.yourDevices','Your devices');
                 var list=document.createElement('div'); list.id='devices-list'; list.innerHTML='<div class="section-empty">'+icon('i-info')+tr('common.loading','Loading…')+'</div>'; box.appendChild(list);
-                Supa.rpc('byo_device_list',{ p_user_id:d.userId }, function(err,res){ renderDeviceList(list, Array.isArray(res)?res:[]); });
+                // The TV proves itself with its pairing secret. An account id alone is not a secret.
+                Supa.rpc('byo_device_list',{ p_user_id:d.userId, p_device_id:d.deviceId, p_secret:d.deviceSecret||'' }, function(err,res){ renderDeviceList(list, Array.isArray(res)?res:[]); });
             }
         } else {
             box.innerHTML='<div class="section-empty">'+icon('i-info')+tr('devices.none','No devices paired yet. Pair your phone to set up this TV quickly.')+'</div>';
@@ -12286,11 +12115,11 @@ var Pin=(function(){
     function renameThisTv(){ var d=Store.device; if(!d) return;
         var i=TV_NAME_PRESETS.indexOf(d.deviceName); var name=TV_NAME_PRESETS[(i+1)%TV_NAME_PRESETS.length];
         d.deviceName=name; Store.save();
-        if(d.userId) Supa.rpc('byo_device_rename',{ p_device_id:d.deviceId, p_user_id:d.userId, p_name:name }, function(){});
+        if(d.userId) Supa.rpc('byo_device_rename',{ p_device_id:d.deviceId, p_user_id:d.userId, p_name:name, p_secret:d.deviceSecret||'' }, function(){});
         renderDevices(); setToast(name); setTimeout(function(){ var b=$('devices-box').querySelector('.s-btn'); if(b) Nav.setFocus(b); },30);
     }
     function unlinkThisTv(){ var d=Store.device; if(!d) return;
-        if(d.deviceId&&d.userId) Supa.rpc('byo_device_remove',{ p_device_id:d.deviceId, p_user_id:d.userId }, function(){});
+        if(d.deviceId&&d.userId) Supa.rpc('byo_device_remove',{ p_device_id:d.deviceId, p_user_id:d.userId, p_secret:d.deviceSecret||'' }, function(){});
         if(S.deviceHb){ clearInterval(S.deviceHb); S.deviceHb=null; } if(S.remotePoll){ clearInterval(S.remotePoll); S.remotePoll=null; }
         Store.device=null; Store.save(); renderDevices(); setToast(tr('devices.unlinked','This TV has been unlinked.'));
     }
@@ -12897,7 +12726,7 @@ var Pin=(function(){
                 return;
             }
             if(k===Nav.KEY.ENTER){ var c=Nav.current; if(c&&c.tagName==='INPUT'&&(c.id==='am-name'||c.id==='mv-preset-name')){ openFieldKeyboard(c,{label:(c.id==='am-name'?'Profile name':'Preset name'),returnFocus:c}); e.preventDefault(); return; }
-                if(c&&(c.id==='su-hotel-room'||c.id==='su-hotel-chan')){ c.click(); e.preventDefault(); return; } }
+                if(c&&(c.id==='su-hotel-room'||c.id==='su-hotel-key'||c.id==='su-hotel-chan')){ c.click(); e.preventDefault(); return; } }
         }, true);
         document.addEventListener('keydown',function(e){ if(!$('view-mvplay').classList.contains('active-view')) return;
             if(tileMenuOpen()||!$('mv-picker').classList.contains('hidden')) return; // overlays use generic Nav

@@ -1066,8 +1066,13 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
     if(kind==='toggle'){ api('fleet.sales_save',{ id:id, active:!g.active }).then(function(r){ toast(r.ok?(g.name+(g.active?' is switched off.':' is switched on.')):(r.error||'Could not change'),!r.ok); loadSales(); }); return; }
     if(kind==='rate'){ var v=prompt('Commission for '+g.name+' in KSh per paid month, per customer:', g.rate!=null?g.rate:100); if(v===null) return; v=parseFloat(v); if(!(v>=0)){ toast('Enter a number, for example 100.',true); return; }
       api('fleet.sales_save',{ id:id, rate:v, active:g.active }).then(function(r){ toast(r.ok?('Commission for '+g.name+' is now '+kes(v)+' per paid month.'):(r.error||'Could not change'),!r.ok); loadSales(); loadCust(id); }); return; }
-    if(kind==='reset'){ if(g.phone){ if(!confirm('Reset '+g.name+' to the first password (the last 4 digits of '+g.phone+')? They will have to choose a new 4-digit PIN when they sign in.')) return;
-        api('fleet.sales_save',{ id:id, reset_default:true }).then(function(r){ toast(r.ok?'Reset. Their password is now the last 4 digits of their phone number.':(r.error||'Could not reset'),!r.ok); loadSales(); }); return; }
+    if(kind==='reset'){ if(g.phone){ if(!confirm('Reset '+g.name+'? You will get a one-time code to give them. It works for 24 hours, and they must choose a new 6-digit PIN when they sign in.')) return;
+        api('fleet.sales_save',{ id:id, reset_default:true }).then(function(r){
+          if(!r.ok){ toast(r.error||'Could not reset',true); loadSales(); return; }
+          // The code is shown here once and is not stored anywhere readable, so it has to be passed on now.
+          if(r.first_code){ window.prompt('One-time code for '+g.name+'. Give this to the salesperson now. It works for 24 hours and is not shown again.', r.first_code); toast('Reset. Give '+g.name+' the one-time code.'); }
+          else toast('Reset done, but no code came back. Run the latest database update, then reset again.',true);
+          loadSales(); }); return; }
       var pw=prompt('New password for '+g.name+' (8+ characters):'); if(!pw) return; api('fleet.sales_save',{ id:id, password:pw, active:g.active }).then(function(r){ toast(r.ok?'Password changed. Share it with them privately.':(r.error||'Could not change'),!r.ok); loadSales(); }); } }
 
   // ----- Workspace B: connection pool
@@ -1113,7 +1118,7 @@ document.addEventListener('change',function(e){ if(e.target&&e.target.id==='gate
   function paintOnb(){ var d=digitsOf($('dr-phone').value), hasPhone=d.length>=9, last4=d.slice(-4), code=$('dr-code').value.trim();
     $('dr-onb').innerHTML='<div class="t">What the salesperson gets</div>'+
       '<div class="li"><span>Sign-in page</span><span><b class="mono">'+SALES_URL+'</b></span></div>'+
-      (hasPhone||!$('dr-pw').value?'<div class="li"><span>Login</span><span>Their phone number'+(hasPhone?' <b>'+esc($('dr-phone').value.trim())+'</b>':'')+'</span></div><div class="li"><span>First password</span><span>The <b>last 4 digits</b> of the phone number'+(hasPhone?': <b class="mono" style="color:var(--acc)">'+esc(last4)+'</b>':'')+'. They must choose a new 4-digit PIN the first time they sign in.</span></div>'
+      (hasPhone||!$('dr-pw').value?'<div class="li"><span>Login</span><span>Their phone number'+(hasPhone?' <b>'+esc($('dr-phone').value.trim())+'</b>':'')+'</span></div><div class="li"><span>First sign-in</span><span>A <b>one-time code</b> that appears here after you press Create. Give it to the salesperson. It works for 24 hours, and they then choose their own 6-digit PIN.</span></div>'
         :'<div class="li"><span>Login</span><span>Their email and the password you set here.</span></div>')+
       '<div class="li"><span>Referral code</span><span>'+(code?('You are setting it: <b class="mono" style="color:var(--acc)">'+esc(code.toUpperCase())+'</b>.'):'Leave <b>Code</b> empty and they create their own unique code once in their app. After that it is permanently locked.')+'</span></div>'; }
   ['dr-phone','dr-pw','dr-code'].forEach(function(i){ $(i).addEventListener('input',paintOnb); });
@@ -1123,9 +1128,9 @@ document.addEventListener('change',function(e){ if(e.target&&e.target.id==='gate
     var btn=$('dr-go'); btn.disabled=true; m.textContent='Creating...';
     api('fleet.sales_save',{ name:nm, phone:ph, email:em, password:pw, rate:rate, code:$('dr-code').value }).then(function(r){ btn.disabled=false;
       if(!r.ok){ m.textContent=r.error||'Could not create'; m.style.color='var(--bad)'; return; }
-      m.textContent=''; var last4=digitsOf(ph).slice(-4);
-      var msg=ph?('Hi '+nm.split(' ')[0]+', your BYO Sales login is ready.\nSign in: '+SITE_URL+'/sales/\nPhone: '+ph+'\nFirst password: '+last4+' (you will then choose your own 4-digit PIN)'):('Hi '+nm.split(' ')[0]+', your BYO Sales login is ready.\nSign in: '+SITE_URL+'/sales/\nEmail: '+em);
-      $('dr-done').innerHTML='<div class="onb" style="border-color:#1d6a4e;background:#0b2a22"><div class="t" style="color:var(--ok)">Created</div><div>'+esc(nm)+' can sign in now. '+(r.code?'Their referral code is <b class="mono">'+esc(r.code)+'</b>.':'They will create their own referral code the first time they sign in.')+'</div><div><button class="btn sm" id="dr-cp">Copy login details</button> <button class="btn sm gh" id="dr-more">Add another</button></div></div>';
+      m.textContent=''; var first=r.first_code||'';
+      var msg=ph?('Hi '+nm.split(' ')[0]+', your BYO Sales login is ready.\nSign in: '+SITE_URL+'/sales/\nPhone: '+ph+'\nOne-time code: '+(first||'(ask support)')+' (works for 24 hours, you will then choose your own 6-digit PIN)'):('Hi '+nm.split(' ')[0]+', your BYO Sales login is ready.\nSign in: '+SITE_URL+'/sales/\nEmail: '+em);
+      $('dr-done').innerHTML='<div class="onb" style="border-color:#1d6a4e;background:#0b2a22"><div class="t" style="color:var(--ok)">Created</div><div>'+esc(nm)+' can sign in now. '+(ph?(first?'One-time code, give this to the salesperson: <b class="mono" style="color:var(--acc);font-size:20px">'+esc(first)+'</b>. It works for 24 hours and is not shown again. ':'No one-time code came back. Run the latest database update, then use Reset on this salesperson. '):'')+(r.code?'Their referral code is <b class="mono">'+esc(r.code)+'</b>.':'They will create their own referral code the first time they sign in.')+'</div><div><button class="btn sm" id="dr-cp">Copy login details</button> <button class="btn sm gh" id="dr-more">Add another</button></div></div>';
       $('dr-cp').onclick=function(){ clip(msg,this); }; $('dr-more').onclick=function(){ ['dr-name','dr-phone','dr-email','dr-pw','dr-code'].forEach(function(i){ $(i).value=''; }); $('dr-rate').value=100; $('dr-done').innerHTML=''; btn.style.display=''; paintOnb(); $('dr-name').focus(); };
       btn.style.display='none'; toast(nm+' was added.'); loadSales(); }); };
 

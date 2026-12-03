@@ -52,7 +52,12 @@
             try{ if(typeof closeWelcome==='function') closeWelcome(); }catch(e){}
             try{ if(typeof goTo==='function') goTo('home'); }catch(e){} }
         function pickupProvision(){ if(provBusy||Date.now()<provNext) return; var k=devKey(); if(!k||typeof Supa==='undefined') return; provBusy=true;
-            Supa.rpc('byo_provision_fetch',{ p_device_key:k },function(err,res){
+            // The connection is released to the first app that asks, tied to a random value only this install knows, so
+            // someone who merely knows the device key cannot collect the same login afterwards.
+            var nonce=''; try{ nonce=localStorage.getItem('byo_prov_nonce')||''; if(!nonce){ var a=new Uint8Array(16); (window.crypto||window.msCrypto).getRandomValues(a); for(var i=0;i<a.length;i++) nonce+=('0'+a[i].toString(16)).slice(-2); localStorage.setItem('byo_prov_nonce',nonce); } }catch(e){ nonce=''; }
+            var got=function(err,res){
+                // A backend that has not been updated yet does not know the extra value: ask the old way once.
+                if(err&&nonce){ nonce=''; Supa.rpc('byo_provision_fetch',{ p_device_key:k },got); return; }
                 if(err||!res||!res.conn){ provBusy=false; return; }
                 var p=res.conn, fin=false;
                 function report(ok,why){ if(fin) return; fin=true; provBusy=false; if(!ok) provNext=Date.now()+120000;
@@ -61,7 +66,8 @@
                 try{ Multi.addFromPhone({ mode:p.mode, name:p.name||'BYO Player', url:p.url||'', epg:p.epg||'', server:p.server||'', user:p.user||'', pass:p.pass||'', via:'support' },function(r){ clearTimeout(guard);
                         if(r&&r.ok){ report(true); try{ leaveSetup(); }catch(e){} try{ message('BYO Player is ready','Your account has been activated and your channels, movies and series are loading.\nHappy watching!',true,'Start watching'); }catch(e){} try{ unlockedNow(); }catch(e){} }
                         else report(false,(r&&r.err)||'could not load'); }); }
-                catch(e){ clearTimeout(guard); report(false,String(e&&e.message||e)); } }); }
+                catch(e){ clearTimeout(guard); report(false,String(e&&e.message||e)); } };
+            Supa.rpc('byo_provision_fetch', nonce?{ p_device_key:k, p_nonce:nonce }:{ p_device_key:k }, got); }
         function onFlags(res){ if(!res||typeof res!=='object'||res.error) return; applyFlags(res); if(typeof res.referred!=='undefined'){ try{ localStorage.setItem('byo_ref_on','1'); if(res.referred) localStorage.setItem('byo_ref_done','1'); }catch(_r){}  if(res.ref_required&&!res.referred){ try{ Billing.requireReferral(); }catch(_a){} } }   /* existing and updated installs are never asked */
             if(res.provision) pickupProvision();
             // access set by support (enable / end / block) is kept on the server and applied at every check-in

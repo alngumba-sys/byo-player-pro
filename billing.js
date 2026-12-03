@@ -68,7 +68,7 @@
             if(n>0&&L.started+(T+L.bonusDays)*D<Date.now()) L.bonusDays=(Date.now()-L.started)/D-T;
             L.bonusDays+=n; save(); try{ refreshBanner(); }catch(e){} }
         function subActive(){ var a=acc(); if(a&&(a.state==='ended'||a.state==='blocked')) return false; if(grantedUntil()) return true;
-            return !!(st.subUntil && +new Date(st.subUntil)>Date.now()) || (st.state==='active') || (window.Pay&&Pay._state&&Pay._state().unlocked===true&&Pay._state().state==='active'); }
+            return !!(st.subUntil && +new Date(st.subUntil)>Date.now()) || (st.state==='active'); }
         function inTrial(){ return !subActive() && Date.now()<trialEndsAt(); }
         function locked(){ return !subActive() && Date.now()>=trialEndsAt(); }
         function neverActive(){ var L=lic(); return !acc() && !(L.bonusDays>0) && !st.subUntil && trialEndsAt()<=L.started+60000; }
@@ -76,10 +76,11 @@
         function hoursLeft(){ return Math.max(0, Math.ceil((trialEndsAt()-Date.now())/3600000)); }
 
         // ---- talk to the backend ----
-        function apply(res){ if(!res||!res.ok) return; st.state=res.state||st.state; if(res.trial_ends_at) st.trialEndsAt=res.trial_ends_at; if(res.sub_expires_at!==undefined) st.subUntil=res.sub_expires_at;
-            if(res.plans&&res.plans.length){ st.plans=res.plans; st.currency=res.currency; } if(res.methods) st.methods=res.methods; st.checkedAt=Date.now(); save(); }
-        function sync(cb){ fn('device-start',{ device_id:deviceId(), country:country(), platform:(window.ByoAndroid?'android':'web'), trial_started_at:new Date(lic().started).toISOString() },function(err,res){ if(!err) apply(res); cb&&cb(err); }); }
-        function status(cb){ fn('billing-status',{ device_id:deviceId() },function(err,res){ if(!err) apply(res); cb&&cb(err,res); }); }
+        // The trial clock is kept on the device and access set by support or a payment arrives with the regular check-in
+        // (Support.checkin), so there is nothing to fetch here. These two used to call Edge Functions (device-start,
+        // billing-status) that were never deployed: every call was a failed request.
+        function sync(cb){ setTimeout(function(){ cb&&cb(null); },0); }
+        function status(cb){ try{ Support.checkin(); }catch(e){} setTimeout(function(){ cb&&cb(null,null); },2500); }
 
         // ---- first run: "Add your playlist" (paste a link, log in, or start with free channels) ----
         var addMode='m3u';
@@ -299,7 +300,7 @@
             var m=c.querySelector('.bl-methods');
             if(M.indexOf('mpesa')>-1) m.appendChild(btn('M-Pesa','bl-m mpesa',function(){ screenPick(wallEl()._why); }));
             if(M.indexOf('card')>-1) m.appendChild(btn('Debit / credit card','bl-m card',function(){ startCard(); }));
-            if(M.indexOf('telebirr')>-1) m.appendChild(btn('telebirr','bl-m telebirr',function(){ closeWall(); try{ Pay.openFlow(); }catch(e){} }));
+            if(M.indexOf('telebirr')>-1) m.appendChild(btn('telebirr','bl-m telebirr',function(){ screenPick(wallEl()._why); }));
             wireFoot(); focusFirst(); }
         // Paused by support: calm, clear, and two easy ways back
         function tvId(){ try{ return Support.tvId()||''; }catch(e){ return ''; } }

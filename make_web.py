@@ -5,6 +5,7 @@ It is the same page as the Android app (byo-android-tv/app/src/main/assets/index
 plus what a home-screen web app needs: a manifest, icons, iPhone meta tags, the phone layout switch and the
 "Add BYO Player to your Home Screen" sheet. Run build.py first, then this.
 """
+import re
 import json, os, shutil
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -208,7 +209,50 @@ html.web-back-on.web-back-idle #web-back{ opacity:0; pointer-events:none; }
 i = s.rfind('</body>')
 s = (s[:i] + SHEET + s[i:]) if i >= 0 else (s + SHEET)
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(s)
-open(os.path.join(OUT, 'sw.js'), 'w').write("// BYO Player: lets the browser install the app. Nothing is cached; every request goes to the network.\nself.addEventListener('install',function(){ self.skipWaiting(); });\nself.addEventListener('activate',function(e){ e.waitUntil(self.clients.claim()); });\nself.addEventListener('fetch',function(){});\n")
+# The service worker keeps a copy of the app shell so the home-screen app still opens with no connection.
+# Without it "watch offline" could never work: the films were on the phone, but Safari had nothing to open them with.
+# Only the shell is cached. Provider addresses, streams and the /relay path are never touched, and each version has
+# its own cache name so an update replaces the old shell instead of being served a stale one for ever.
+_ver = 'dev'
+try:
+    _m = re.search(r'versionName\s+"([^"]+)"', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'byo-android-tv', 'app', 'build.gradle'), encoding='utf-8').read())
+    if _m: _ver = _m.group(1)
+except Exception:
+    pass
+SW = """// BYO Player service worker, written by make_web.py. Do not edit by hand.
+var CACHE='byo-shell-__VER__';
+var SHELL=['./','index.html','hls.min.js','pwainstall.js','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png'];
+self.addEventListener('install',function(e){
+  e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(SHELL); }).then(function(){ return self.skipWaiting(); }));
+});
+self.addEventListener('activate',function(e){
+  e.waitUntil(caches.keys().then(function(keys){
+    return Promise.all(keys.map(function(k){ return (k.indexOf('byo-shell-')===0&&k!==CACHE)?caches.delete(k):null; }));
+  }).then(function(){ return self.clients.claim(); }));
+});
+// Is this one of the shell files, in this folder, on this site? Anything else is left alone.
+function shellKey(req){
+  if(req.method!=='GET') return null;
+  var u; try{ u=new URL(req.url); }catch(_e){ return null; }
+  if(u.origin!==self.location.origin) return null;
+  var scope=self.registration.scope, path=u.origin+u.pathname;
+  if(path.indexOf(scope)!==0) return null;
+  var rest=path.slice(scope.length);
+  if(rest===''||req.mode==='navigate') return 'index.html';
+  return SHELL.indexOf(rest)>=0?rest:null;
+}
+self.addEventListener('fetch',function(e){
+  var key=shellKey(e.request); if(!key) return;
+  // Network first, so an online phone always gets the newest app. The saved copy is the fallback.
+  e.respondWith(fetch(e.request).then(function(res){
+    if(res&&res.ok){ var copy=res.clone(); caches.open(CACHE).then(function(c){ c.put(key,copy); }); }
+    return res;
+  }).catch(function(){
+    return caches.open(CACHE).then(function(c){ return c.match(key); }).then(function(hit){ return hit||Response.error(); });
+  }));
+});
+""".replace('__VER__', _ver)
+open(os.path.join(OUT, 'sw.js'), 'w').write(SW)
 
 shutil.copy(os.path.join(ASSETS, 'hls.min.js'), os.path.join(OUT, 'hls.min.js'))
 shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pwaInstall.js'), os.path.join(OUT, 'pwainstall.js'))

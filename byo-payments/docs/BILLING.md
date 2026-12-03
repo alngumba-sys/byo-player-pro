@@ -12,7 +12,7 @@ BYO Player Pro sells the PLAYER, not content. Users always bring their own playl
    Ethiopia telebirr (existing flow), Kenya M-Pesa or card, everyone else card.
 
 ## Server pieces (Supabase, schema `byo`)
-- `migrations/0003_onboarding_billing.sql`: `app_config.trial_days` (3), `devices.trial_started_at`,
+- `migrations/legacy/0003_onboarding_billing.sql` (legacy): `app_config.trial_days` (3), `devices.trial_started_at`,
   `prices` (placeholder KES/USD), `payment_intents`, RPCs `device_start`, `billing_status`,
   `grant_subscription`, `complete_intent`.
 - Edge functions: `device-start`, `billing-status`, `mpesa-stk-push`, `card-checkout`, `payment-webhook`.

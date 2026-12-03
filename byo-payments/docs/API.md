@@ -91,7 +91,7 @@ Header: `x-api-key: <ADMIN_API_KEY>`. Body `{ "action": "...", ... }`.
 ```bash
 # one-time
 supabase link --project-ref <ref>
-supabase db push                              # applies 0001_schema.sql, 0002_functions.sql
+supabase db push                              # see supabase/migrations/legacy/README.md for the order; 0001 to 0005 are legacy
 supabase secrets set --env-file supabase/functions/.env
 supabase functions deploy ingest-sms start-activation activation-status admin
 ```

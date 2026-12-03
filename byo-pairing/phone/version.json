@@ -1,6 +1,6 @@
 {
-  "versionCode": 270,
-  "versionName": "3.37.85",
+  "versionCode": 271,
+  "versionName": "3.37.86",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "A working TV is no longer sent to the QR pairing screen. iPhone and iPad show only what they can play."
+  "notes": "Security and reliability update: safer pairing and hotel mode, offline start on iPhone, downloads no longer mix up titles."
 }

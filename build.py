@@ -228,11 +228,7 @@ _old="try{ x.setRequestHeader('X-Emby-Authorization', authHeader+(token?(', Toke
 assert _old in _e
 _e=_e.replace(_old, _old+" try{ x.setRequestHeader('Authorization', authHeader+(token?(', Token=\"'+token+'\"'):'')); }catch(e){}")
 s=s[:_i]+_e+s[_j:]
-# --- Ethiopia paywall: honour the local 30-day free trial (the License page promises it);
-#     the telebirr subscription is only required once the trial has ended.
-_a="function unlocked(){ return sub.unlocked===true; }"
-assert s.count(_a)==1
-s=s.replace(_a,"function unlocked(){ if(sub.unlocked===true) return true; try{ var L=ensureLicense(); if(L&&L.plan==='trial'&&trialDaysLeft()>0) return true; }catch(e){} return false; }")
+# (The Ethiopia paywall patch that stood here is gone with the old Pay flow: Pay no longer gates anything, Billing does.)
 
 # --- Android: let the in-app Exit actually close the app (window.close() is a no-op in WebView)
 _x="try{ window.close(); }catch(e){}"
@@ -295,14 +291,14 @@ s=s.replace(_pc, """    function playContent(url,title,sub,opts){ opts=opts||{};
                         var _u=_ep.url; if(S.emby&&_ep.embyId){ try{ _u=S.emby.streamUrlDirect(_ep.embyId,''); }catch(_e){} }
                         var _k='ep:'+_ep.id, _r=Store.getResume(_k), _sub='S'+_se.n+' · '+_ep.title;
                         eps.push({url:_u, title:nx.s.title||'', sub:_sub, startMs:(_r&&_r.pct<0.95)?Math.round(_r.pos*1000):0, key:_k, srcUrl:_ep.url, poster:opts.poster||'', seasonIdx:nx.seasonIdx, epIdx:nx.epIdx,
-                            meta:{ type:'episode', series:nx.s.title||'', epLabel:'Season '+_se.n+' \u00B7 Episode '+(_ep.n||(nx.epIdx+1))+(_ep.title&&!/^episode\s*\d+$/i.test(_ep.title)?(': '+_ep.title):''), plot:_ep.desc||nx.s.plot||'', poster:_ep.thumb||nx.s.logo||'' }});
+                            meta:{ type:'episode', series:nx.s.title||'', epLabel:'Season '+_se.n+' \u00B7 Episode '+(_ep.n||(nx.epIdx+1))+(_ep.title&&!/^episode\\s*\\d+$/i.test(_ep.title)?(': '+_ep.title):''), plot:_ep.desc||nx.s.plot||'', poster:_ep.thumb||nx.s.logo||'' }});
                         nx=nextEpisodeOf(nx.s,nx.seasonIdx,nx.epIdx); }
                     if(eps.length) P.episodes=eps.map(function(e){ return {url:e.url,title:e.title,sub:e.sub,startMs:e.startMs,meta:e.meta}; }); else eps=null; } }catch(_e){ eps=null; }
                 // Details for the pause screen in the TV player.
                 var __favCtx=null;
                 try{ var __m={}, __mv=null, __s=null; if(opts.type==='episode'){ __s=null; (S.series||[]).forEach(function(x){ if(x.id===opts.seriesId) __s=x; }); if(!__s&&opts.nextEpisode) __s=opts.nextEpisode.s;
                         if(__s){ var __se=__s.seasons&&__s.seasons[opts.seasonIdx||0], __ep=__se&&__se.episodes[opts.epIdx||0];
-                            __m={ type:'episode', series:__s.title||'', epLabel:(__se?('Season '+__se.n):'')+(__ep?(' \u00B7 Episode '+(__ep.n||((opts.epIdx||0)+1))+(__ep.title&&!/^episode\s*\d+$/i.test(__ep.title)?(': '+__ep.title):'')):''), plot:(__ep&&__ep.desc)||__s.plot||'', poster:(__ep&&__ep.thumb)||__s.logo||'' }; } }
+                            __m={ type:'episode', series:__s.title||'', epLabel:(__se?('Season '+__se.n):'')+(__ep?(' \u00B7 Episode '+(__ep.n||((opts.epIdx||0)+1))+(__ep.title&&!/^episode\\s*\\d+$/i.test(__ep.title)?(': '+__ep.title):'')):''), plot:(__ep&&__ep.desc)||__s.plot||'', poster:(__ep&&__ep.thumb)||__s.logo||'' }; } }
                     else if(opts.type==='movie'){ var __mid=String(opts.key||'').replace(/^movie:/,''), __mv=null; (S.movies||[]).forEach(function(x){ if(String(x.id)===__mid) __mv=x; });
                         if(__mv) __m={ type:'movie', plot:__mv.plot||__mv.desc||'', poster:__mv.logo||'', year:String(__mv.year||''), genre:String(__mv.genre||'') }; }
                     // Favourite button in the TV player: which title it applies to (the series for an episode).
@@ -314,7 +310,7 @@ s=s.replace(_pc, """    function playContent(url,title,sub,opts){ opts=opts||{};
                         __s.seasons.forEach(function(se,si){ (se&&se.episodes||[]).forEach(function(ep,ei){ if(!ep||!ep.url) return;
                             if(si===(opts.seasonIdx||0)&&ei===(opts.epIdx||0)) __cur=__all.length;
                             var k='ep:'+ep.id, rr=Store.getResume(k), w=Store.isWatched&&Store.isWatched(k)?1:(rr&&rr.pct?Math.min(0.99,rr.pct):0);
-                            __all.push({ s:se.n, n:ep.n||(ei+1), t:(ep.title&&!/^episode\s*\d+$/i.test(ep.title))?String(ep.title).slice(0,80):'', w:Math.round(w*100)/100 }); __map.push([si,ei]); }); });
+                            __all.push({ s:se.n, n:ep.n||(ei+1), t:(ep.title&&!/^episode\\s*\\d+$/i.test(ep.title))?String(ep.title).slice(0,80):'', w:Math.round(w*100)/100 }); __map.push([si,ei]); }); });
                         if(__cur>=0&&__all.length>1){ var __a=Math.max(0,Math.min(__cur-300,__all.length-600)), __b=Math.min(__all.length,__a+600);
                             __m.allEps=__all.slice(__a,__b); __m.curEp=__cur-__a; __m.seasonCount=__s.seasons.length; window.__byoEpPick={ sid:__s.id, s:__s, map:__map.slice(__a,__b) }; } else window.__byoEpPick=null; } else window.__byoEpPick=null; }catch(_ap){ window.__byoEpPick=null; }
                     if(__m.type) P.meta=__m; }catch(_e){}
@@ -324,9 +320,9 @@ s=s.replace(_pc, """    function playContent(url,title,sub,opts){ opts=opts||{};
                 // keep up, instead of pausing to buffer. Bitrates are estimates from the name tags.
                 try{ if(opts.type==='movie'&&__mv&&!S.emby&&!P.qualities){
                     function __est(nm){ var t=String(nm||''); var b=4.5e6;
-                        if(/\b(2160p?|4k|4kdv|4khdr|uhd)\b/i.test(t)) b=16e6; else if(/\b(1080p?|fhd|full\s?hd)\b/i.test(t)) b=6.5e6; else if(/\b(720p?|hd)\b/i.test(t)) b=3.5e6; else if(/\b(480p?|sd|cam|ts)\b/i.test(t)) b=1.5e6;
-                        if(/\b(hevc|x265|h\.?265)\b/i.test(t)) b=Math.round(b*0.6); return b; }
-                    function __lab(nm){ var t=String(nm||''); if(/\b(2160p?|4k|4kdv|4khdr|uhd)\b/i.test(t)) return '4K'; if(/\b(1080p?|fhd|full\s?hd)\b/i.test(t)) return '1080p'; if(/\b(720p?|hd)\b/i.test(t)) return 'HD'; if(/\b(480p?|sd)\b/i.test(t)) return 'SD'; return 'Lighter copy'; }
+                        if(/\b(2160p?|4k|4kdv|4khdr|uhd)\b/i.test(t)) b=16e6; else if(/\b(1080p?|fhd|full\\s?hd)\b/i.test(t)) b=6.5e6; else if(/\b(720p?|hd)\b/i.test(t)) b=3.5e6; else if(/\b(480p?|sd|cam|ts)\b/i.test(t)) b=1.5e6;
+                        if(/\b(hevc|x265|h\\.?265)\b/i.test(t)) b=Math.round(b*0.6); return b; }
+                    function __lab(nm){ var t=String(nm||''); if(/\b(2160p?|4k|4kdv|4khdr|uhd)\b/i.test(t)) return '4K'; if(/\b(1080p?|fhd|full\\s?hd)\b/i.test(t)) return '1080p'; if(/\b(720p?|hd)\b/i.test(t)) return 'HD'; if(/\b(480p?|sd)\b/i.test(t)) return 'SD'; return 'Lighter copy'; }
                     var __ob=__est(__mv.title); P.origBitrate=__ob;
                     var __alts=(__mv.sources||[]).filter(function(sx){ return sx&&sx.url&&sx.url!==url; }).map(function(sx){ return { label:__lab(sx.name), url:sx.url, bitrate:__est(sx.name) }; })
                         .filter(function(q){ return q.bitrate<__ob; }).sort(function(a,b){ return b.bitrate-a.bitrate; });
@@ -546,8 +542,8 @@ for _id,_url in [('m-url',1),('m-epg',1),('x-server',1),('x-user',0),('x-pass',0
     s=s.replace(_a, _a+'autocapitalize="off" autocorrect="off" spellcheck="false" '+('inputmode="url" ' if _url else ''))
 _rep("if(S.mode==='m3u'){ var url=$('m-url').value.trim();", "if(S.mode==='m3u'){ var url=window.__cleanUrl($('m-url').value); $('m-url').value=url; try{ $('m-epg').value=window.__cleanUrl($('m-epg').value); }catch(_e){}", 'm3uclean')
 _rep("var server=$('x-server').value.trim(), user=$('x-user').value.trim(), pass=$('x-pass').value.trim();",
-     "var server=window.__cleanUrl($('x-server').value), user=$('x-user').value.trim(), pass=$('x-pass').value.trim(); var _sx=window.__splitXtream(server); if(_sx){ server=_sx.server; if(!user) user=_sx.user; if(!pass) pass=_sx.pass; $('x-user').value=user; $('x-pass').value=pass; } else { server=server.replace(/\/+$/,''); } $('x-server').value=server;", 'xclean')
-_rep("var server=$('e-server').value.trim(), user=$('e-user').value.trim(), pass=$('e-pass').value;", "var server=window.__cleanUrl($('e-server').value).replace(/\/+$/,''), user=$('e-user').value.trim(), pass=$('e-pass').value; $('e-server').value=server;", 'eclean')
+     "var server=window.__cleanUrl($('x-server').value), user=$('x-user').value.trim(), pass=$('x-pass').value.trim(); var _sx=window.__splitXtream(server); if(_sx){ server=_sx.server; if(!user) user=_sx.user; if(!pass) pass=_sx.pass; $('x-user').value=user; $('x-pass').value=pass; } else { server=server.replace(/\\/+$/,''); } $('x-server').value=server;", 'xclean')
+_rep("var server=$('e-server').value.trim(), user=$('e-user').value.trim(), pass=$('e-pass').value;", "var server=window.__cleanUrl($('e-server').value).replace(/\\/+$/,''), user=$('e-user').value.trim(), pass=$('e-pass').value; $('e-server').value=server;", 'eclean')
 _rep("""        rawGet(url, function(body){ ok(body); }, function(reason){
             // On failure, fall through the proxy list (unless disabled).""",
 """        rawGet(url, function(body){ ok(body); }, function(reason){
@@ -940,7 +936,7 @@ _rep("    function paintDetailArt(x){\n        var pos=$('detail-poster');", "  
 # ================= Smart paste =================
 _SP=open('smartpaste.js',encoding='utf-8').read()
 _rep("\n    function renderPlaylists(){ if(Multi.render()) return;\n", "\n"+_SP+"\n    function renderPlaylists(){ if(Multi.render()) return;\n", 'smartpastemod')
-_rep(" if(!/^https?:\/\//i.test(url)){ setStatus('Enter a valid M3U URL (http/https).','err'); return; }", " if(/^pasted:\/\//.test($('m-url').value.trim())) url=$('m-url').value.trim(); else { url=window.__directLink(url); $('m-url').value=url; } if(!/^(https?|pasted):\/\//i.test(url)){ setStatus('Enter a valid M3U URL (http/https).','err'); return; } if(/^https?:/i.test(url)&&S.__spOk!==url){ var _spu=url; setStatus('Checking the link…','info'); return SmartPaste.maybeUpgrade(_spu,function(){ S.__spOk=_spu; connect(); }); } S.__spOk=null;", 'smartm3u')
+_rep(" if(!/^https?:\\/\\//i.test(url)){ setStatus('Enter a valid M3U URL (http/https).','err'); return; }", " if(/^pasted:\\/\\//.test($('m-url').value.trim())) url=$('m-url').value.trim(); else { url=window.__directLink(url); $('m-url').value=url; } if(!/^(https?|pasted):\\/\\//i.test(url)){ setStatus('Enter a valid M3U URL (http/https).','err'); return; } if(/^https?:/i.test(url)&&S.__spOk!==url){ var _spu=url; setStatus('Checking the link…','info'); return SmartPaste.maybeUpgrade(_spu,function(){ S.__spOk=_spu; connect(); }); } S.__spOk=null;", 'smartm3u')
 _rep("restoreConfig(); setTimeout(function(){ try{ Multi.boot(); }catch(_e){} },250);", "restoreConfig(); try{ SmartPaste.ui(); }catch(_e){} setTimeout(function(){ try{ Multi.boot(); }catch(_e){} },250);", 'smartpasteui')
 # ================= Extra stream settings (headers) from playlists =================
 _SO=open('streamopts.js',encoding='utf-8').read()

@@ -20,6 +20,8 @@ public class HotelService extends Service {
     private volatile boolean running = false;
     private Thread worker;
     private PowerManager.WakeLock cpuLock;
+    private volatile long fastUntil = 0;
+    private final java.util.Random rnd = new java.util.Random();
 
     static void apply(Context c) {
         try {
@@ -46,8 +48,9 @@ public class HotelService extends Service {
         try {
             if (cpuLock == null) { PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
                 cpuLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "byo:hotel-cpu"); cpuLock.setReferenceCounted(false); }
-            if (!cpuLock.isHeld()) cpuLock.acquire();
         } catch (Throwable ignored) {}
+        // Check quickly for a few minutes after Hotel mode is set or changed (someone is probably testing it).
+        fastUntil = android.os.SystemClock.elapsedRealtime() + 180000L;
         if (!running) { running = true; worker = new Thread(new Runnable() { public void run() { loop(); } }, "byo-hotel"); worker.setDaemon(true); worker.start(); }
         return START_STICKY;
     }
@@ -64,29 +67,42 @@ public class HotelService extends Service {
                 SharedPreferences sp = getSharedPreferences(PREFS, MODE_PRIVATE);
                 String url = sp.getString("url", ""), key = sp.getString("key", ""), room = sp.getString("room", "");
                 if (!sp.getBoolean("enabled", false) || room.isEmpty() || url.isEmpty()) { stopSelf(); return; }
-                String name = poll(url, key, room);
+                // The processor is kept awake only for the length of one check, not around the clock.
+                String name;
+                try { if (cpuLock != null) cpuLock.acquire(10000); } catch (Throwable ignored) {}
+                try { name = poll(url, key, room, sp.getString("tvkey", "")); }
+                finally { try { if (cpuLock != null && cpuLock.isHeld()) cpuLock.release(); } catch (Throwable ignored) {} }
                 if (name != null) welcome(name);
             } catch (Throwable ignored) {}
-            try { Thread.sleep(4000); } catch (InterruptedException e) { return; }
+            // Every 4 seconds from every TV all day is heavy on the service for no gain: a guest takes minutes to
+            // reach the room. So: quick while being set up, otherwise every 30 to 60 seconds, spread out at random
+            // so a whole hotel does not ask in the same instant.
+            long wait = android.os.SystemClock.elapsedRealtime() < fastUntil ? 4000L : 30000L + rnd.nextInt(30000);
+            try { Thread.sleep(wait); } catch (InterruptedException e) { return; }
         }
     }
 
     /** Returns the guest name when a welcome is waiting, else null. */
-    private String poll(String url, String key, String room) {
+    private String poll(String url, String key, String room, String tvKey) {
         java.net.HttpURLConnection c = null;
         try {
             c = (java.net.HttpURLConnection) new java.net.URL(url + "/rest/v1/rpc/byo_hotel_poll").openConnection();
             c.setRequestMethod("POST"); c.setDoOutput(true); c.setConnectTimeout(8000); c.setReadTimeout(8000);
             c.setRequestProperty("apikey", key); c.setRequestProperty("Authorization", "Bearer " + key);
             c.setRequestProperty("Content-Type", "application/json");
-            byte[] body = new org.json.JSONObject().put("p_room", room).toString().getBytes("UTF-8");
+            org.json.JSONObject jo = new org.json.JSONObject().put("p_room", room);
+            // Sent only when this TV has a key: a service that has not been updated would refuse the unknown field.
+            if (tvKey != null && !tvKey.isEmpty()) jo.put("p_tv_key", tvKey);
+            byte[] body = jo.toString().getBytes("UTF-8");
             c.getOutputStream().write(body);
             if (c.getResponseCode() / 100 != 2) return null;
             java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] b = new byte[2048]; int n;
             java.io.InputStream in = c.getInputStream(); while ((n = in.read(b)) > 0) bo.write(b, 0, n);
             String s = bo.toString("UTF-8").trim();
             if (s.isEmpty() || s.equals("null")) return null;
-            return new org.json.JSONObject(s).optString("name", "");
+            org.json.JSONObject r = new org.json.JSONObject(s);
+            if (r.has("error") || !r.has("name")) return null;   // refused (wrong key): not a guest
+            return r.optString("name", "");
         } catch (Throwable t) { return null; }
         finally { if (c != null) try { c.disconnect(); } catch (Throwable ignored) {} }
     }

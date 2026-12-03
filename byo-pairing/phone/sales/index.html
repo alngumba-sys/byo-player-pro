@@ -97,9 +97,9 @@ html,body{background:#060c18}
   <div class="err" id="err"></div><button id="go" style="width:100%">Sign in</button>
 </section>
 <section id="chg" class="login card hide">
-  <h1>Choose your 4-digit PIN</h1><p class="mut">For your safety, replace the first password you were given with a PIN of 4 digits. You will use it every time you sign in.</p>
-  <label class="mut">New PIN (4 digits)</label><input id="np1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" style="letter-spacing:8px;font-size:22px;text-align:center">
-  <label class="mut">Repeat new PIN</label><input id="np2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" style="letter-spacing:8px;font-size:22px;text-align:center">
+  <h1>Choose your 6-digit PIN</h1><p class="mut">For your safety, replace the one-time code you were given with a PIN of 6 digits. You will use it every time you sign in.</p>
+  <label class="mut">New PIN (6 digits)</label><input id="np1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" style="letter-spacing:8px;font-size:22px;text-align:center">
+  <label class="mut">Repeat new PIN</label><input id="np2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" style="letter-spacing:8px;font-size:22px;text-align:center">
   <div class="err" id="cerr"></div><button id="cgo2" style="width:100%">Save and continue</button>
 </section>
 <section id="app" class="hide">
@@ -305,7 +305,7 @@ var firstPw='';
 $('go').onclick=function(){ var b=$('go'); b.disabled=true; $('err').textContent=''; var pwv=$('pw').value; rpc('byo_sales_login',{p_email:$('em').value,p_password:pwv}).then(function(j){ b.disabled=false;
     if(j&&j.ok){ tok=j.token; $('pw').value=''; if(j.must_change){ firstPw=pwv; show('chg'); } else { ls('bs_tok',tok); start(); } }
     else $('err').textContent=(j&&j.error)||'Could not sign in.'; }); };
-$('cgo2').onclick=function(){ var a=$('np1').value, c=$('np2').value, e=$('cerr'); e.textContent=''; if(!/^[0-9]{4}$/.test(a)){ e.textContent='The PIN must be exactly 4 digits (numbers only).'; return; } if(a!==c){ e.textContent='The two PINs are not the same.'; return; } if(a===firstPw){ e.textContent='Choose a different PIN from the one you were given.'; return; }
+$('cgo2').onclick=function(){ var a=$('np1').value, c=$('np2').value, e=$('cerr'); e.textContent=''; if(!/^[0-9]{6}$/.test(a)){ e.textContent='The PIN must be exactly 6 digits (numbers only).'; return; } if(a!==c){ e.textContent='The two PINs are not the same.'; return; } if(a===firstPw){ e.textContent='Choose a different PIN from the one you were given.'; return; }
   $('cgo2').disabled=true; rpc('byo_sales_change_password',{p_token:tok,p_old:firstPw,p_new:a}).then(function(j){ $('cgo2').disabled=false; if(j&&j.ok){ firstPw=''; ls('bs_tok',tok); $('np1').value=$('np2').value=''; start(); } else e.textContent=(j&&j.error)||'Could not save.'; }); };
 ['np1','np2'].forEach(function(i){ $(i).addEventListener('input',function(){ var v=this.value.replace(/\D/g,'').slice(0,4); if(this.value!==v) this.value=v; }); $(i).addEventListener('keydown',function(e){ if(e.key==='Enter') $('cgo2').click(); }); });
 $('pw').addEventListener('keydown',function(e){ if(e.key==='Enter') $('go').click(); });

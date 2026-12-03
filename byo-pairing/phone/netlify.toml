@@ -1,2 +1,10 @@
 [build]
   publish = "."
+
+# The Android app has one file name, tv3247.apk. Old links and Downloader bookmarks to /tv.apk land on it
+# instead of on an out-of-date copy.
+[[redirects]]
+  from = "/tv.apk"
+  to = "/tv3247.apk"
+  status = 302
+  force = true

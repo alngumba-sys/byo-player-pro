@@ -246,12 +246,17 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);                 // localStorage used by the app
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false); // allow autoplay of streams
+        // The page reads files this app saved itself (cached playlists, downloads) through file:// links, so file
+        // access stays on. Nothing in the app uses content:// links, so that door is closed.
         s.setAllowFileAccess(true);
-        s.setAllowContentAccess(true);
+        s.setAllowContentAccess(false);
         // The app is loaded from file:///android_asset. Let its XHR/fetch (hls.js manifests and
         // segments, M3U/Xtream/Emby APIs) reach any http(s) server without CORS headers — the
         // same open posture as the Samsung TV build. Without this, hls.js can't fetch streams
         // from servers that don't send Access-Control-Allow-Origin.
+        // That openness is only safe because the one page ever shown is the bundled one: shouldOverrideUrlLoading
+        // below refuses to take the WebView anywhere else, so no outside page can reach these rights or the
+        // ByoAndroid bridge.
         s.setAllowFileAccessFromFileURLs(true);
         s.setAllowUniversalAccessFromFileURLs(true);
         // Use the WebView's own pixel size as the layout viewport (= the real
@@ -283,10 +288,16 @@ public class MainActivity extends Activity {
 
         // Keep navigation inside the WebView.
         webView.setWebViewClient(new WebViewClient() {
+            // The WebView only ever shows the bundled app. A link, redirect or script that tries to take the whole
+            // screen to another address is refused: a page from the internet loaded here would inherit the bridge
+            // to native code and the open file access above.
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return false; // load everything in-app
+                try { if (!request.isForMainFrame()) return false; return !isBundledPage(request.getUrl() == null ? "" : request.getUrl().toString()); }
+                catch (Throwable t) { return true; }
             }
+            @Override @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView view, String url) { return !isBundledPage(url); }
             @Override
             public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
                 if (view != webView) return true;
@@ -344,6 +355,10 @@ public class MainActivity extends Activity {
         // Bridge so the web app's own "Exit" button can close the Android app.
         webView.addJavascriptInterface(new Object() {
             // Hotel mode: the page tells us the Supabase address, the room code and whether Hotel mode is on.
+            // The room's own key, which the hotel service sends with every check. Empty clears it.
+            @android.webkit.JavascriptInterface public void hotelSetTvKey(String tvKey) {
+                try { String k = tvKey == null ? "" : tvKey.replaceAll("[^A-Za-z0-9]", "");
+                    getSharedPreferences(HotelService.PREFS, MODE_PRIVATE).edit().putString("tvkey", k).apply(); } catch (Throwable ignored) {} }
             @android.webkit.JavascriptInterface public String hotelConfigure(String url, String key, String room, boolean on) {
                 try {
                     String r = room == null ? "" : room.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9-]", "");
@@ -1246,7 +1261,24 @@ public class MainActivity extends Activity {
         final String js = "window.__byoUpdate&&window.__byoUpdate('" + state + "'," + pct + "," + got + "," + total + ")";
         runOnUiThread(new Runnable() { public void run() { try { if (webView != null) webView.evaluateJavascript(js, null); } catch (Exception ignored) {} } });
     }
+    /** True only for the app's own bundled page. */
+    static boolean isBundledPage(String url) {
+        return url != null && url.startsWith("file:///android_asset/");
+    }
+
+    /** App updates are only ever fetched over https from the app's own site or its GitHub repository. */
+    static boolean isTrustedUpdateUrl(String url) {
+        try {
+            java.net.URL u = new java.net.URL(url);
+            if (!"https".equalsIgnoreCase(u.getProtocol())) return false;
+            String h = u.getHost() == null ? "" : u.getHost().toLowerCase(java.util.Locale.ROOT);
+            return h.equals("byoplayer-pair.netlify.app") || h.equals("github.com");
+        } catch (Throwable t) { return false; }
+    }
+
     private void doDownloadInstall(String url) {
+        // The address comes from the page. Anything that is not one of ours is not downloaded, let alone installed.
+        if (!isTrustedUpdateUrl(url)) { reportUpdate("error", 0); return; }
         try {
             reportUpdate("downloading", 0);
             java.io.File dir = new java.io.File(getExternalCacheDir() != null ? getExternalCacheDir() : getCacheDir(), "updates");
