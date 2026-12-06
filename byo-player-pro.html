@@ -558,6 +558,43 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   .stage.ui-c .uc-nl .poster-card.focused { box-shadow:none !important; transform:none !important; }
   .stage.ui-c .uc-nl .poster-card.focused .poster { box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent) !important; }
 }
+.uc-vc, .uc-vs, .uc-vi-b { display:none; }
+@media (min-width:1100px) and (min-height:500px) {
+  /* Movies and Series lists, placed as in the mockup: genres in a full height left column, then title row, info panel, six posters a row. */
+  #stage.ui-c #view-movies.active-view, #stage.ui-c #view-series.active-view { display:grid !important; grid-template-columns:231px minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr); column-gap:40px; padding:0 72px 0 !important; box-sizing:border-box; }
+  #stage.ui-c #view-movies .uc-side, #stage.ui-c #view-series .uc-side { position:static !important; grid-column:1; grid-row:1 / span 3; width:auto !important; box-sizing:border-box; padding:40px 24px 30px 0; border-right:1px solid #30343c; gap:0; overflow-y:auto; }
+  #stage.ui-c #view-movies .uc-side::before, #stage.ui-c #view-series .uc-side::before { content:'GENRES'; flex:0 0 auto; font-size:20px; font-weight:600; letter-spacing:.12em; color:var(--fg-dim); padding:0 22px 16px; }
+  #stage.ui-c .uc-side .uc-g { height:auto !important; min-height:60px; padding:12px 22px !important; border-radius:10px !important; font-size:24px !important; font-weight:500 !important; line-height:1.25; text-align:left; white-space:normal; }
+  #stage.ui-c .uc-side .uc-g.on { background:var(--accent) !important; color:#1d1300 !important; font-weight:700 !important; }
+  #stage.ui-c .uc-side .uc-g.focused { box-shadow:inset 0 0 0 3px var(--accent) !important; }
+  #stage.ui-c #view-movies .filter-row, #stage.ui-c #view-series .filter-row { grid-column:2; grid-row:1; display:flex !important; align-items:center !important; gap:12px !important; margin:0 !important; padding:34px 0 22px !important; min-height:0; }
+  #stage.ui-c #view-movies .filter-row > .count-tag, #stage.ui-c #view-series .filter-row > .count-tag { display:none !important; }
+  #stage.ui-c #view-movies .filter-row > .uc-vh, #stage.ui-c #view-series .filter-row > .uc-vh { font-size:50px !important; order:1; margin:0 !important; }
+  #stage.ui-c #view-movies .filter-row > .uc-vc, #stage.ui-c #view-series .filter-row > .uc-vc { display:block !important; order:2; font-size:23px; color:var(--fg-dim); margin:14px auto 0 8px; }
+  #stage.ui-c #view-movies .filter-row > .uc-vs, #stage.ui-c #view-series .filter-row > .uc-vs, #stage.ui-c #view-movies .filter-row > .sort-btn, #stage.ui-c #view-series .filter-row > .sort-btn { display:inline-flex !important; align-items:center; height:52px !important; padding:0 22px !important; border:0 !important; border-radius:8px !important; background:#22252b !important; color:#f5f5f3 !important; font:inherit; font-size:23px !important; font-weight:700 !important; box-shadow:none !important; cursor:pointer; }
+  #stage.ui-c #view-movies .filter-row > .uc-vs, #stage.ui-c #view-series .filter-row > .uc-vs { order:3; } #stage.ui-c #view-movies .filter-row > .sort-btn, #stage.ui-c #view-series .filter-row > .sort-btn { order:4; }
+  #stage.ui-c #view-movies .filter-row .sort-btn .ic, #stage.ui-c #view-series .filter-row .sort-btn .ic { display:none !important; }
+  #stage.ui-c #view-movies .filter-row .sort-btn .sort-val, #stage.ui-c #view-series .filter-row .sort-btn .sort-val { color:inherit !important; font-weight:inherit !important; margin-left:6px; }
+  #stage.ui-c #view-movies .filter-row > .focused, #stage.ui-c #view-series .filter-row > .focused { background:var(--accent) !important; color:#1d1300 !important; }
+  #stage.ui-c #view-movies .uc-vinfo, #stage.ui-c #view-series .uc-vinfo { position:static !important; grid-column:2; grid-row:2; height:auto !important; min-height:182px; display:flex !important; flex-direction:row !important; align-items:center; gap:40px; box-sizing:border-box; padding:26px 30px !important; border-radius:20px !important; background:#22252b !important; margin:0 0 26px; }
+  #stage.ui-c .uc-vinfo .uc-vi-tx { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+  #stage.ui-c .uc-vinfo .uc-vi-t { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:38px !important; font-weight:700 !important; letter-spacing:-.02em; }
+  #stage.ui-c .uc-vinfo .uc-vi-m { font-size:22px !important; }
+  #stage.ui-c .uc-vinfo .uc-vi-p { font-size:22px !important; line-height:1.4 !important; max-height:62px !important; }
+  #stage.ui-c .uc-vinfo .uc-vi-b { display:flex; flex-direction:column; gap:10px; flex:0 0 260px; }
+  #stage.ui-c .uc-vb { height:60px; border:0; border-radius:10px; background:transparent; color:#f5f5f3; font:inherit; font-size:24px; font-weight:700; text-align:left; padding:0 30px; cursor:pointer; }
+  #stage.ui-c .uc-vb.prim { background:var(--accent); color:#1d1300; }
+  #stage.ui-c .uc-vb.focused { box-shadow:0 0 0 4px #22252b, 0 0 0 7px var(--accent); }
+  #stage.ui-c .uc-vb.focused:not(.prim) { background:#30343c; }
+  #stage.ui-c #view-movies .scroll-body, #stage.ui-c #view-series .scroll-body { grid-column:2; grid-row:3; margin:0 !important; padding:6px 6px 40px !important; min-height:0; overflow-y:auto; }
+  #stage.ui-c #movies-grid, #stage.ui-c #series-grid { grid-template-columns:repeat(6,minmax(0,1fr)) !important; gap:26px 22px !important; }
+  #stage.ui-c #movies-grid .poster-card, #stage.ui-c #series-grid .poster-card { width:auto !important; min-width:0; background:none !important; box-shadow:none !important; transform:none !important; border:0 !important; padding:0 !important; }
+  #stage.ui-c #movies-grid .poster-card .poster, #stage.ui-c #series-grid .poster-card .poster { height:0 !important; padding-bottom:146% !important; border-radius:14px !important; background-color:#22252b; position:relative; }
+  #stage.ui-c #movies-grid .poster-card .badge, #stage.ui-c #movies-grid .poster-card .cnt-badge, #stage.ui-c #movies-grid .poster-card .new-badge, #stage.ui-c #movies-grid .poster-card .p-sub, #stage.ui-c #series-grid .poster-card .badge, #stage.ui-c #series-grid .poster-card .cnt-badge, #stage.ui-c #series-grid .poster-card .new-badge, #stage.ui-c #series-grid .poster-card .p-sub { display:none !important; }
+  #stage.ui-c #movies-grid .poster-card .p-title, #stage.ui-c #series-grid .poster-card .p-title { font-size:22px !important; font-weight:400 !important; color:var(--fg-dim); margin-top:12px; }
+  #stage.ui-c #movies-grid .poster-card.focused .poster, #stage.ui-c #series-grid .poster-card.focused .poster { box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent) !important; }
+  #stage.ui-c #movies-grid .poster-card.focused .p-title, #stage.ui-c #series-grid .poster-card.focused .p-title { color:#f5f5f3; font-weight:700 !important; }
+}
 .uc-load { display:none; }
 .stage.ui-c .uc-load { display:flex; gap:56px; align-items:center; margin:8px 4px 34px; padding:8px 0 30px; border-bottom:1px solid var(--uc-line,#30343c); }
 .stage.ui-c .uc-ld-l { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:18px; }
@@ -8725,7 +8762,7 @@ var Pin=(function(){
     var _uicMP=moviePoster; moviePoster=function(m,rank){ var c=_uicMP(m,rank); c.__it=m; return c; };
     var _uicSP=seriesPoster; seriesPoster=function(x,rank){ var c=_uicSP(x,rank); c.__it=x; return c; };
     var _uicGen={};   // genre lists are costly to work out on a library of 100,000 titles: once per library, not per redraw
-    function uicVodInfo(kind,card){ var box=$('uc-vinfo-'+kind); if(!box) return; var it=card&&card.__it;
+    function uicVodInfo(kind,card){ var bx0=$('uc-vinfo-'+kind); if(!bx0) return; var it=card&&card.__it; bx0.__it=it||null; var box=bx0.querySelector('.uc-vi-tx')||bx0;
         if(!it){ box.innerHTML='<div class="uc-vi-p">Move to a title to see what it is about.</div>'; return; }
         var meta=[it.year, (it.rating&&it.rating!=='\u2013'&&+it.rating>0)?(it.rating+' / 10'):'', (it.genre&&!/^Cat /.test(it.genre))?it.genre:'', (kind==='series'&&it.seasons&&it.seasons.length)?(it.seasons.length+' season'+(it.seasons.length===1?'':'s')):''].filter(Boolean).join(' \u00B7 ');
         box.innerHTML='<div class="uc-vi-t">'+esc(it.title||'')+'</div>'+(meta?'<div class="uc-vi-m">'+esc(meta)+'</div>':'')+
@@ -8737,6 +8774,13 @@ var Pin=(function(){
         var side=$('uc-side-'+kind), box=$('uc-vinfo-'+kind);
         if(!side){ side=document.createElement('div'); side.id='uc-side-'+kind; side.className='uc-side'; v.appendChild(side);
             box=document.createElement('div'); box.id='uc-vinfo-'+kind; box.className='uc-vinfo'; v.appendChild(box);
+            box.innerHTML='<div class="uc-vi-tx"></div><div class="uc-vi-b"></div>';
+            (function(bx){ var bb=bx.querySelector('.uc-vi-b'); function mk(label,prim,fn){ var b=document.createElement('button'); b.className='uc-vb'+(prim?' prim':''); b.setAttribute('data-focusable','true'); b.tabIndex=0; b.textContent=label; b.addEventListener('click',fn); bb.appendChild(b); }
+                function open(){ var it=bx.__it; if(!it) return false; if(isM) openMovie(it); else openSeries(it); return true; }
+                mk(isM?'Play':'Episodes',true,function(){ if(open()&&isM) setTimeout(function(){ try{ var pb=$('detail-actions').querySelector('.play-btn'); if(pb) pb.click(); }catch(_e){} },120); });
+                mk('Details',false,function(){ open(); }); })(box);
+            var fr0=v.querySelector('.filter-row'); if(fr0&&!fr0.querySelector('.uc-vc')){ var vc=document.createElement('span'); vc.className='uc-vc'; fr0.appendChild(vc);
+                var sb0=document.createElement('button'); sb0.className='uc-vs'; sb0.setAttribute('data-focusable','true'); sb0.tabIndex=0; sb0.textContent='Search'; sb0.addEventListener('click',function(){ goTo('search'); }); fr0.appendChild(sb0); }
             var pick=function(ev){ var t=ev.target&&ev.target.closest?ev.target.closest('.poster-card'):null; if(t) uicVodInfo(kind,t); };
             grid.addEventListener('navfocus',pick); grid.addEventListener('mouseover',pick); }
         var lib=isM?S.movies:S.series, g=_uicGen[kind];
@@ -8747,6 +8791,7 @@ var Pin=(function(){
             b.addEventListener('click',function(){ if(isM){ S.moviesGroupBy='genre'; S.moviesGenre=val; renderCatBar('movies'); renderMovies(); } else { S.seriesGroupBy='genre'; S.seriesGenre=val; renderCatBar('series'); renderSeries(); }
                 setTimeout(function(){ var on=side.querySelector('.uc-g.on'); if(on) Nav.setFocus(on); },40); });
             side.appendChild(b); });
+        try{ var vc2=v.querySelector('.uc-vc'), n0=profFilter(lib||[]).length; if(vc2) vc2.textContent=String(n0).replace(/\B(?=(\d{3})+(?!\d))/g,',')+' title'+(n0===1?'':'s'); }catch(_c){}
         uicVodInfo(kind, grid.querySelector('.poster-card.focused')||grid.querySelector('.poster-card')); }
     var _uicRM=renderMovies; renderMovies=function(){ var r=_uicRM.apply(this,arguments); if(uiC()){ try{ uicVod('movies'); }catch(_u){} } return r; };
     var _uicRS=renderSeries; renderSeries=function(){ var r=_uicRS.apply(this,arguments); if(uiC()){ try{ uicVod('series'); }catch(_u){} } return r; };

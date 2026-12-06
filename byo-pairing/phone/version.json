@@ -1,6 +1,6 @@
 {
-  "versionCode": 293,
-  "versionName": "3.37.109",
+  "versionCode": 294,
+  "versionName": "3.37.110",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "New look preview: Home rebuilt to the mockup. Left: greeting, clock, Resume live TV, Continue, Finish the movie, My list. Right: On now, Tonight in sport, New in your library."
+  "notes": "New look preview: Movies and Series lists placed as in the mockup. Genres in a left column, title with count, Search and Sort on the right, info panel with Play, six posters a row."
 }
