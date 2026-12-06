@@ -643,6 +643,40 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   #stage.ui-c .uli-b.wide { flex:1 1 100%; height:60px; background:transparent; border:1px solid #30343c; font-size:22px; }
   #stage.ui-c .uli-b.focused { box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); }
 }
+.uc-spc { display:none; }
+@media (min-width:1100px) and (min-height:500px) {
+  /* Sports, placed as in the mockup: title and chips on one row, up next and today's list on the left, competitions on the right. */
+  #stage.ui-c #view-sports .sports-header { padding:36px 72px 26px !important; align-items:center !important; gap:16px; background:none !important; border:0 !important; height:auto !important; }
+  #stage.ui-c #view-sports .sports-title { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:56px !important; font-weight:700; letter-spacing:-.03em; line-height:1; }
+  #stage.ui-c #view-sports .sports-title .ic, #stage.ui-c #view-sports .sports-title svg, #stage.ui-c #view-sports #sports-live-shortcut, #stage.ui-c #view-sports #sports-filters { display:none !important; }
+  #stage.ui-c #view-sports .uc-spc { display:flex; gap:14px; margin-left:auto; }
+  #stage.ui-c .uc-spch { height:54px; padding:0 26px; border:0; border-radius:10px; background:#22252b; color:#f5f5f3; font:inherit; font-size:25px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  #stage.ui-c .uc-spch.on { background:var(--accent); color:#1d1300; }
+  #stage.ui-c .uc-spch.focused { box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); }
+  #stage.ui-c #view-sports .sports-body { padding-left:72px !important; padding-right:72px !important; }
+  #stage.ui-c .uc-sp { display:grid !important; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:32px !important; margin:0 0 40px !important; align-items:start !important; }
+  #stage.ui-c .uc-sp-l, #stage.ui-c .uc-sp-r { display:flex; flex-direction:column; gap:12px; min-width:0; }
+  #stage.ui-c .uc-sp-hero { flex:0 0 auto !important; flex-direction:row !important; align-items:center; gap:40px !important; padding:40px 42px !important; border-radius:22px; border:2px solid var(--accent); background:#22252b; margin-bottom:10px; }
+  #stage.ui-c .uc-sp-a { flex:0 0 auto; display:flex; flex-direction:column; gap:10px; }
+  #stage.ui-c .uc-sp-hero .uc-sp-k { font-size:20px; }
+  #stage.ui-c .uc-sp-hero .uc-sp-time { font-size:96px !important; color:var(--accent); }
+  #stage.ui-c .uc-sp-hero .uc-sp-comp { font-size:23px; }
+  #stage.ui-c .uc-sp-hero .uc-sp-teams { flex:1; min-width:0; gap:18px; }
+  #stage.ui-c .uc-sp-hero .uc-sp-team { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:42px !important; }
+  #stage.ui-c .uc-sp-hero .uc-sp-watch { flex:0 1 270px; align-self:center !important; margin:0 !important; font-size:24px; line-height:1.2; padding:16px 26px; }
+  #stage.ui-c .uc-sp-hero.focused { box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); }
+  #stage.ui-c .uc-sp .uc-sp-lh { padding:8px 0 2px !important; font-size:20px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--fg-dim); margin:0 !important; }
+  #stage.ui-c .uc-sp .uc-sp-row { display:flex; align-items:center; gap:0; min-height:72px; box-sizing:border-box; padding:0 26px !important; border-radius:12px; background:#22252b; }
+  #stage.ui-c .uc-sp .uc-sp-rt { flex:0 0 120px; font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:28px !important; font-weight:700; color:var(--accent) !important; }
+  #stage.ui-c .uc-sp .uc-sp-rn { flex:1; min-width:0; font-size:27px !important; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #stage.ui-c .uc-sp .uc-sp-rn i { font-style:normal; font-weight:400; color:var(--fg-dim); }
+  #stage.ui-c .uc-sp .uc-sp-rs { flex:0 1 auto; max-width:44%; margin-left:20px; font-size:21px !important; color:var(--fg-dim) !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:right; }
+  #stage.ui-c .uc-sp .uc-sp-row.focused, #stage.ui-c .uc-sp-crow.focused { background:#22252b !important; color:#f5f5f3 !important; box-shadow:inset 0 0 0 3px var(--accent) !important; }
+  #stage.ui-c .uc-sp-crow { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:68px; box-sizing:border-box; padding:0 24px; border-radius:12px; background:#22252b; cursor:pointer; }
+  #stage.ui-c .uc-sp-crow b { font-size:27px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #stage.ui-c .uc-sp-crow span { font-size:21px; color:var(--fg-dim); }
+  #stage.ui-c .uc-sp-more { padding:14px 24px; font-size:23px; color:var(--fg-dim); border-radius:10px; cursor:pointer; }
+  #stage.ui-c .uc-sp-more.focused { color:#1d1300; background:var(--accent); }
+}
 .uc-load { display:none; }
 .stage.ui-c .uc-load { display:flex; gap:56px; align-items:center; margin:8px 4px 34px; padding:8px 0 30px; border-bottom:1px solid var(--uc-line,#30343c); }
 .stage.ui-c .uc-ld-l { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:18px; }
@@ -8855,40 +8889,46 @@ var Pin=(function(){
     // Home is drawn by renderHome (which build.py also patches), so the strip is added after it has run rather than inside it.
     // Sports landing (new look): what is on now or next, big, with the rest of today beside it. The rows of
     // competitions and channels stay underneath as they are.
-    function uicSports(){ var body=$('sports-body'); if(!body) return; var old=body.querySelector('.uc-sp'); if(old) old.remove();
+    var _uicSpFocus=null;
+    function uicSportsChips(){ var hd=document.querySelector('#view-sports .sports-header'), fr=$('sports-filters'); if(!hd||!fr) return; var box=hd.querySelector('.uc-spc'); if(!box){ box=document.createElement('div'); box.className='uc-spc'; hd.appendChild(box); } box.innerHTML='';
+        var btns=Array.prototype.slice.call(fr.querySelectorAll('.sport-filter')); function txt(b){ return (b.textContent||'').replace(/[^A-Za-z0-9 ]/g,'').trim(); }
+        function chip(label,on,fn){ var c=document.createElement('button'); c.className='uc-spch'+(on?' on':''); c.setAttribute('data-focusable','true'); c.tabIndex=0; c.textContent=label; c.addEventListener('click',function(){ _uicSpFocus=label.split(':')[0]; fn(); }); box.appendChild(c); return c; }
+        var map=[['All','Today'],['Live','Live now'],['Upcoming','Upcoming'],['My Teams','My teams']], used=[];
+        map.forEach(function(m){ var o=btns.filter(function(b){ return txt(b)===m[0]; })[0]; if(!o) return; used.push(o); chip(m[1], o.classList.contains('active-filter'), function(){ o.click(); }); });
+        var sports=btns.filter(function(b){ return used.indexOf(b)<0&&txt(b)!=='My Sports'; }), cur=sports.filter(function(b){ return b.classList.contains('active-filter'); })[0];
+        if(sports.length) chip('Sport: '+(cur?txt(cur):'All'), !!cur, function(){ var i=cur?sports.indexOf(cur):-1, nx=sports[i+1]; if(nx) nx.click(); else if(used[0]) used[0].click(); });
+        if(_uicSpFocus){ var want=_uicSpFocus; _uicSpFocus=null; var f=Array.prototype.filter.call(box.children,function(c){ return c.textContent.split(':')[0]===want; })[0]; if(f) setTimeout(function(){ try{ Nav.setFocus(f); }catch(_e){} },40); } }
+    function uicSports(){ var body=$('sports-body'); if(!body) return; try{ uicSportsChips(); }catch(_c){} var old=body.querySelector('.uc-sp'); if(old) old.remove();
         if(sportsSub!=='All'||sportsSeason||!sportsPresent()) return;
         var live=filteredEvents(liveSportEvents()), up=filteredEvents(upcomingSportEvents()), all=live.concat(up); if(!all.length) return;
-        var e=all[0], rest=all.slice(1,6), isLive=evStatus(e)==='live';
+        var e=all[0], rest=all.slice(1,4), isLive=evStatus(e)==='live';
         function clock(ev){ var ft=String(fmtEvTime(ev.start)), m=ft.match(/\d{1,2}[:.]\d{2}(\s?[ap]m)?/i); return m?m[0]:ft; }
         function chan(ev){ var c=primaryChannel(ev); return c?uicChan(c.name).name:''; }
+        function names(ev){ return (ev.home&&ev.away)?(esc(ev.home)+' <i>v</i> '+esc(ev.away)):esc(ev.title||''); }
         var mins=Math.round((+e.start-Date.now())/60000);
         var kick=isLive?'Live now':(mins>0&&mins<180?('Up next. In '+(mins<60?(mins+' min'):(Math.floor(mins/60)+' h '+(mins%60)+' min'))):'Up next');
-        var wrap=document.createElement('div'); wrap.className='uc-sp';
+        var wrap=document.createElement('div'); wrap.className='uc-sp'; var L=document.createElement('div'); L.className='uc-sp-l'; var R=document.createElement('div'); R.className='uc-sp-r'; wrap.appendChild(L); wrap.appendChild(R);
         var hero=document.createElement('div'); hero.className='uc-sp-hero'; hero.setAttribute('data-focusable','true'); hero.tabIndex=0;
         var teams=(e.home&&e.away)
             ? '<div class="uc-sp-team">'+teamAvatarHTML(e.home,e.homeT,'sp-av uc-sp-av')+'<span>'+esc(e.home)+'</span></div><div class="uc-sp-team">'+teamAvatarHTML(e.away,e.awayT,'sp-av sp-av-away uc-sp-av')+'<span>'+esc(e.away)+'</span></div>'
             : '<div class="uc-sp-team"><span>'+esc(e.title||'')+'</span></div>';
         var ch=chan(e);
-        hero.innerHTML='<div class="uc-sp-k">'+esc(kick)+'</div><div class="uc-sp-top"><div class="uc-sp-time">'+esc(isLive?(e.minute||'Live'):clock(e))+'</div><div class="uc-sp-comp">'+esc(e.competition||e.sport||'')+'</div></div>'+
+        hero.innerHTML='<div class="uc-sp-a"><div class="uc-sp-k">'+esc(kick)+'</div><div class="uc-sp-time">'+esc(isLive?(e.minute||'Live'):clock(e))+'</div><div class="uc-sp-comp">'+esc(e.competition||e.sport||'')+'</div></div>'+
             '<div class="uc-sp-teams">'+teams+'</div>'+(ch?'<div class="uc-sp-watch">Watch on '+esc(ch)+'</div>':'');
-        hero.addEventListener('click',function(){ openSportEvent(e); }); wrap.appendChild(hero);
-        var fin=[]; try{ var d0=new Date(); d0.setHours(0,0,0,0); fin=filteredEvents(allSportEvents().filter(function(x){ return evStatus(x)==='finished'&&+x.start>=+d0; })).slice(0,2); }catch(_f){}
-        if(rest.length||fin.length){ var list=document.createElement('div'); list.className='uc-sp-list'; list.innerHTML='<div class="uc-sp-lh">'+(live.length>1?'Also on':'Later today')+'</div>';
-            rest.forEach(function(ev){ var r=document.createElement('div'); r.className='uc-sp-row'; r.setAttribute('data-focusable','true'); r.tabIndex=0; var c2=chan(ev);
-                r.innerHTML='<div class="uc-sp-rt">'+esc(evStatus(ev)==='live'?'Live':clock(ev))+'</div><div class="uc-sp-rm"><div class="uc-sp-rn">'+esc((ev.home&&ev.away)?(ev.home+' v '+ev.away):(ev.title||''))+'</div>'+
-                    '<div class="uc-sp-rs">'+esc((ev.competition||ev.sport||'')+(c2?'. '+c2:''))+'</div></div>';
-                r.addEventListener('click',function(){ openSportEvent(ev); }); list.appendChild(r); });
-            if(fin.length){ var fh=document.createElement('div'); fh.className='uc-sp-lh'; fh.textContent='Finished today'; list.appendChild(fh);
-                fin.forEach(function(ev){ var r=document.createElement('div'); r.className='uc-sp-row'; r.setAttribute('data-focusable','true'); r.tabIndex=0;
-                    r.innerHTML='<div class="uc-sp-rt">FT</div><div class="uc-sp-rm"><div class="uc-sp-rn">'+esc((ev.home&&ev.away)?(ev.home+' v '+ev.away):(ev.title||''))+'</div><div class="uc-sp-rs">'+esc(ev.competition||ev.sport||'')+'</div></div>';
-                    r.addEventListener('click',function(){ openSportEvent(ev); }); list.appendChild(r); }); }
-            wrap.appendChild(list); }
-        var comps=[]; try{ comps=seasonsInPlay(sportsFilter).slice(0,6); }catch(_c){}
-        if(comps.length){ var col=document.createElement('div'); col.className='uc-sp-list uc-sp-cc'; col.innerHTML='<div class="uc-sp-lh">Competitions</div>';
-            comps.forEach(function(sn){ var r=document.createElement('div'); r.className='uc-sp-row'; r.setAttribute('data-focusable','true'); r.tabIndex=0;
-                r.innerHTML='<div class="uc-sp-rm"><div class="uc-sp-rn">'+esc(sn.n)+'</div><div class="uc-sp-rs">'+esc(sn.sport||'')+'</div></div>';
-                r.addEventListener('click',function(){ sportsSeason=sn.k; renderSportsBody(); setTimeout(function(){ var f=$('sports-body').querySelector('.ls-match, .spchan-card, .ssn-back'); if(f) Nav.setFocus(f); },30); }); col.appendChild(r); });
-            wrap.appendChild(col); }
+        hero.addEventListener('click',function(){ openSportEvent(e); }); L.appendChild(hero);
+        function row(ev,t,sub){ var r=document.createElement('div'); r.className='uc-sp-row'; r.setAttribute('data-focusable','true'); r.tabIndex=0;
+            r.innerHTML='<div class="uc-sp-rt">'+esc(t)+'</div><div class="uc-sp-rn">'+names(ev)+'</div><div class="uc-sp-rs">'+esc(sub)+'</div>'; r.addEventListener('click',function(){ openSportEvent(ev); }); L.appendChild(r); }
+        function lh(t){ var h=document.createElement('div'); h.className='uc-sp-lh'; h.textContent=t; return h; }
+        if(rest.length){ L.appendChild(lh(live.length>1?'Also on':'Later today')); rest.forEach(function(ev){ var c2=chan(ev); row(ev, evStatus(ev)==='live'?'Live':clock(ev), (ev.competition||ev.sport||'')+(c2?'. '+c2:'')); }); }
+        var fin=[]; try{ var d0=new Date(); d0.setHours(0,0,0,0); fin=filteredEvents(allSportEvents().filter(function(x){ return evStatus(x)==='finished'&&+x.start>=+d0; })).slice(0,1); }catch(_f){}
+        if(fin.length){ L.appendChild(lh('Finished today')); fin.forEach(function(ev){ row(ev,'FT',ev.competition||ev.sport||''); }); }
+        var comps=[]; try{ comps=seasonsInPlay(sportsFilter).slice(0,5); }catch(_c){}
+        if(comps.length){ R.appendChild(lh('Competitions'));
+            comps.forEach(function(sn){ var r=document.createElement('div'); r.className='uc-sp-crow'; r.setAttribute('data-focusable','true'); r.tabIndex=0;
+                r.innerHTML='<b>'+esc(sn.n)+'</b><span>'+esc(sn.sport||'')+'</span>';
+                r.addEventListener('click',function(){ sportsSeason=sn.k; renderSportsBody(); setTimeout(function(){ var f=$('sports-body').querySelector('.ls-match, .spchan-card, .ssn-back'); if(f) Nav.setFocus(f); },30); }); R.appendChild(r); });
+            var more=document.createElement('div'); more.className='uc-sp-more'; more.setAttribute('data-focusable','true'); more.tabIndex=0; more.textContent='All competitions and sports';
+            more.addEventListener('click',function(){ var nx=wrap.nextElementSibling; while(nx&&nx.offsetParent===null) nx=nx.nextElementSibling; if(nx){ try{ nx.scrollIntoView({block:'start',behavior:'smooth'}); }catch(_e){} var f=nx.querySelector('[data-focusable="true"]'); if(f) Nav.setFocus(f); } }); R.appendChild(more); }
         var oh=body.querySelector('.sports-hero'); if(oh) oh.style.display='none';
         body.insertBefore(wrap, body.firstChild); }
     var _uicRSB=renderSportsBody; renderSportsBody=function(){ var r=_uicRSB.apply(this,arguments); if(uiC()){ try{ uicSports(); }catch(_u){} } return r; };
