@@ -125,6 +125,20 @@ html.android-app .wz-top .settings-shortcut .ic svg { width:20px !important; hei
 }
 @media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --page-bg:#e7ebf1; --chrome-fg:#33404f; color-scheme:light; } }
 :root[data-theme="light"]{ --page-bg:#e7ebf1; --chrome-fg:#33404f; color-scheme:light; }
+/* ---- New look (preview): the graphite and amber palette from the approved redesign ("Option C").
+   Off unless switched on in Settings > Appearance, so it can be tried on one TV without changing anyone else's.
+   This first step is colour only: the new screen layouts come in later releases and hang off the same switch.
+   The "Who is watching" screen is left exactly as it is, on purpose. */
+.stage.ui-c { --bg:#17191d; --bg-2:#1b1d22; --bg-panel:#22252b; --bg-elev:#2a2e35; --bg-elev2:#30343c;
+    --fg:#f5f5f3; --fg-dim:#b3b6bc; --accent:#ffb020; --accent-2:#ffb020; --gold:#ffb020; --focus-ring:#ffb020;
+    background:#17191d; }
+.stage.ui-c #view-live, .stage.ui-c .cat-picker { background:#17191d; }
+.stage.ui-c .topbar { background:#17191d; border-bottom:1px solid #30343c; }
+.stage.ui-c .nav-item.active-nav::after { box-shadow:none; }
+.stage.ui-c .nav-item.active-nav.focused { color:#1d1300; box-shadow:none; }
+.stage.ui-c .splash { background:#17191d; }
+.stage.ui-c .home-coldstart, .stage.ui-c .conn-phone { background:#22252b; border-color:#30343c; }
+.stage.ui-c .cat-tile.sel-tile, .stage.ui-c .taste-chip.on { background:#30343c; }
 
 * { box-sizing:border-box; }
 html, body { height:100%; }
@@ -2384,6 +2398,7 @@ body { margin:0; background:var(--page-bg); color:var(--chrome-fg); font-family:
                                 <button class="seg-btn" data-mode="light" data-focusable="true" tabindex="0">Light</button>
                                 <button class="seg-btn" data-mode="auto" data-focusable="true" tabindex="0">Auto</button>
                             </div>
+                            <div class="toggle-row" style="margin-top:26px"><button class="toggle" id="look-c" data-focusable="true" tabindex="0"><i></i></button><span class="t-label">New look (preview): graphite and amber. Colours only for now; the new screens follow.</span></div>
                         </div>
 
                         <div class="set-page" data-page="language">
@@ -11286,6 +11301,7 @@ var Pin=(function(){
         var rootEl=document.documentElement; rootEl.style.setProperty('--accent',acc[0]); rootEl.style.setProperty('--accent-2',acc[1]);
         var mode=resolveMode(t.mode); var stage=document.getElementById('stage');
         if(mode==='light') stage.setAttribute('data-mode','light'); else stage.removeAttribute('data-mode');
+        stage.classList.toggle('ui-c', t.look==='c'&&mode!=='light');   // the new palette is a dark design; Light mode keeps today's look
         applyBrand(t.appName||'BYO Player');
     }
     function applyBrand(name){ name=String(name||'BYO Player').trim()||'BYO Player';
@@ -11303,10 +11319,12 @@ var Pin=(function(){
             chip.style.background=(t.accent===k)?ACCENTS[k][0]:''; if(t.accent===k) chip.style.color='#04101f';
             chip.addEventListener('click',function(){ Store.theme.accent=k; Store.save(); applyTheme(); renderAppearance(); }); ap.appendChild(chip); });
         Array.prototype.forEach.call(document.querySelectorAll('#mode-seg .seg-btn'),function(b){ b.classList.toggle('seg-on', b.dataset.mode===(t.mode||'dark')); });
+        var lk=$('look-c'); if(lk) lk.classList.toggle('on', t.look==='c');
     }
     function wireAppearance(){
         $('brand-name').addEventListener('input',function(){ Store.theme.appName=this.value.trim()||'BYO Player'; Store.save(); applyBrand(Store.theme.appName); });
         Array.prototype.forEach.call(document.querySelectorAll('#mode-seg .seg-btn'),function(b){ b.addEventListener('click',function(){ Store.theme.mode=b.dataset.mode; Store.save(); applyTheme(); renderAppearance(); }); });
+        $('look-c').addEventListener('click',function(){ Store.theme.look=(Store.theme.look==='c')?'':'c'; Store.save(); applyTheme(); renderAppearance(); setToast(Store.theme.look==='c'?'New look is on.':'New look is off.'); });
     }
 
     /* ============================================================

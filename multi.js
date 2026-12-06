@@ -196,6 +196,21 @@
                 var x=new XMLHttpRequest(); try{ x.open('GET',path,true); }catch(e){ return bad('read'); }
                 x.onload=function(){ var j=null; try{ j=JSON.parse(x.responseText); }catch(e){} x=null; if(j) ok(j); else bad('json'); };
                 x.onerror=function(){ bad('read'); }; x.send(); }, maxMB*1048576)) Net.fetchJSON(url,ok,bad); }
+        // A reload brings the live channels first; this connection's movies and series follow some seconds later.
+        // Until they arrive, the titles it supplied last time stay in the library (and in the saved copy), so
+        // Movies and Series do not empty out on every refresh. If the new lists never arrive, the old ones remain.
+        function holdVod(src, out){
+            if(S._libHead||out.movies.length||out.series.length) return;
+            var k=src.key, own=function(x){ return x&&x._src&&x._src.key===k; };
+            var m=(S.movies||[]).filter(own), se=(S.series||[]).filter(own);
+            if(!m.length&&!se.length) return;
+            out.movies=m; out.series=se; out._held={ movies:m.length>0, series:se.length>0 };
+            crumb(src.name+': keeping '+m.length+' movies and '+se.length+' series on screen while the new lists load'); }
+        // The old titles are let go just before the new list is read into memory, never earlier and never later:
+        // a TV with little memory cannot hold two copies of a 95,000-title list at once.
+        function dropHeld(src, out, kind){
+            if(!(out._held&&out._held[kind])) return; out._held[kind]=false; out[kind]=[];
+            var k=src.key; S[kind]=(S[kind]||[]).filter(function(x){ return !(x&&x._src&&x._src.key===k); }); }
         function vodLater(pl, src, out, idx){
             vodViaXtream(pl, src, out, idx, function(){ phase(src.key,null);
                 if(!(out.movies.length||out.series.length)) return;
@@ -210,7 +225,7 @@
                     if(n<60) setTimeout(function(){ tryApply(n+1); }, 5000); })(0); }); }
         // Provider list (Xtream JSON) in the Android app: downloaded natively, made compact natively (short keys, no
         // plots, newest titles first when it is over budget), then read into the page.
-        function listViaNative(url, kind, budgetMB, src, ok, bad, fullName){
+        function listViaNative(url, kind, budgetMB, src, ok, bad, fullName, pre){
             if(!(AB&&AB.slimXtream&&window.__nativeFetch)) return Net.fetchJSON(url,function(a){ ok(a,''); },bad);
             var MB=1048576;
             if(!window.__nativeFetch(url,function(st,detail,path){
@@ -221,7 +236,7 @@
                     function num(k){ return +((String(d2).match(new RegExp(k+':(\\d+)'))||[])[1])||0; }
                     var note=num('kept')<num('total')?(' (newest '+num('kept')+' of '+num('total')+')'):'';
                     crumb(src.name+' '+kind+': '+num('kept')+' of '+num('total')+', '+(num('size')/MB).toFixed(1)+' MB');
-                    phase(src.key,'read');
+                    phase(src.key,'read'); if(pre){ try{ pre(); }catch(e){} }
                     var x=new XMLHttpRequest(); try{ x.open('GET',p2,true); }catch(e){ return bad('read'); }
                     x.onload=function(){ var a=null; try{ a=JSON.parse(x.responseText); }catch(e){} x=null; if(Array.isArray(a)) ok(a,note,{kept:num('kept'),total:num('total')}); else bad('json'); };
                     x.onerror=function(){ bad('read'); }; x.send(); };
@@ -409,10 +424,10 @@
             var P=PARTIAL[src.key]={ api:api, src:src, idx:idx, out:out, lim:lim, cats:null, movies:null, series:null };
             listViaNative(api.vodStreams, 'movie', lim, src, function(arr,note,meta){ mv=tagItems(arr.map(function(o0,i){ return mapX('movies',api,o0,i); }), idx, src); arr=null;
                     if(meta&&meta.kept<meta.total) P.movies={ full:fullNameOf(src,'movies'), kept:meta.kept, total:meta.total, done:{}, searched:{} }; one(); },
-                function(e){ crumb(src.name+': movies not loaded ('+e+')'); one(); }, fullNameOf(src,'movies'));
+                function(e){ crumb(src.name+': movies not loaded ('+e+')'); one(); }, fullNameOf(src,'movies'), function(){ dropHeld(src,out,'movies'); });
             listViaNative(api.seriesList, 'series', lim, src, function(arr,note,meta){ se=tagItems(arr.map(function(o0,i){ return mapX('series',api,o0,i); }), idx, src); arr=null;
                     if(meta&&meta.kept<meta.total) P.series={ full:fullNameOf(src,'series'), kept:meta.kept, total:meta.total, done:{}, searched:{} }; one(); },
-                function(e){ crumb(src.name+': series not loaded ('+e+')'); one(); }, fullNameOf(src,'series'));
+                function(e){ crumb(src.name+': series not loaded ('+e+')'); one(); }, fullNameOf(src,'series'), function(){ dropHeld(src,out,'series'); });
         }
         // An M3U link from an Xtream panel (get.php?username=..&password=..) in the Android app: load it through the
         // provider's lists instead of the playlist file (which can be hundreds of MB). Live channels first; movies and
@@ -426,7 +441,7 @@
             function one(){ if(--left) return;
                 if(!live){ crumb(src.name+': provider lists did not answer ('+failed+'), using the playlist file'); src.api=null; return fallback(); }
                 if(xcats) catApply(live,xcats.live);
-                out.live=live; out.ok=true; end();
+                out.live=live; out.ok=true; holdVod(src,out); end();
                 setTimeout(function(){ vodLater(pl, src, out, idx); }, 2000); }
             xtreamCats(api, function(m){ xcats=m; one(); });
             listViaNative(api.liveStreams, 'live', xLimits()*2, src, function(arr){
@@ -458,9 +473,10 @@
                     out.movies=tagItems(cls.movies||[], idx, src);
                     out.series=tagItems(cls.series||[], idx, src);
                     if(idx) out.series.forEach(function(s){ (s.seasons||[]).forEach(function(se){ (se.episodes||[]).forEach(function(ep){ ep.id=String(ep.id)+'~'+idx; }); }); });
+                    var _later=!!(out_trim[src.key]&&window.__splitXtream&&window.__splitXtream(pl.url||'')); if(_later) holdVod(src,out);
                     out.ok=true; txt=null; end();
                     // Live channels are ready now; movies and series are added in the background when they arrive.
-                    if(out_trim[src.key]&&window.__splitXtream&&window.__splitXtream(pl.url||'')) setTimeout(function(){ vodLater(pl, src, out, idx); }, 3000);
+                    if(_later) setTimeout(function(){ vodLater(pl, src, out, idx); }, 3000);
                 },function(err){ out.err=String(err||'Could not load'); end(); }); }
             if(pl.mode==='plex'){
                 Plex.loadAll(pl.pass, function(e, r){ if(e){ out.err=e; return end(); }

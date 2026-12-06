@@ -1,6 +1,6 @@
 {
-  "versionCode": 272,
-  "versionName": "3.37.87",
+  "versionCode": 273,
+  "versionName": "3.37.88",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "New: Hide 4K switch in Settings, Streaming. Hides channels, movies and series labelled 4K or UHD."
+  "notes": "Movies and series no longer disappear while the playlist refreshes."
 }
