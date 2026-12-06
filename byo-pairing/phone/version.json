@@ -1,6 +1,6 @@
 {
-  "versionCode": 296,
-  "versionName": "3.37.112",
+  "versionCode": 297,
+  "versionName": "3.37.113",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "New look preview: Sports placed as in the mockup. Title with Today, Live now, Upcoming, My teams and Sport chips; up next card and today's list on the left; competitions on the right."
+  "notes": "New look preview: Settings placed as in the mockup. Four summary cards on top, a plain grouped menu on the left, and each choice as a row with its options on the right."
 }

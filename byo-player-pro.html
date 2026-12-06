@@ -677,6 +677,40 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   #stage.ui-c .uc-sp-more { padding:14px 24px; font-size:23px; color:var(--fg-dim); border-radius:10px; cursor:pointer; }
   #stage.ui-c .uc-sp-more.focused { color:#1d1300; background:var(--accent); }
 }
+.uc-sc { display:none; }
+@media (min-width:1100px) and (min-height:500px) {
+  /* Settings, placed as in the mockup. */
+  #stage.ui-c #view-settings { padding:0 72px 0 !important; }
+  #stage.ui-c #view-settings .settings-layout { gap:48px !important; height:100%; align-items:stretch; }
+  #stage.ui-c #settings-nav { flex:0 0 330px !important; width:330px !important; box-sizing:border-box; margin:0 0 0 -20px !important; padding:34px 28px 30px 0 !important; border-right:1px solid #30343c; background:none !important; border-radius:0 !important; gap:0 !important; overflow-y:auto; }
+  #stage.ui-c #settings-nav .set-group-h { font-size:20px !important; font-weight:600 !important; letter-spacing:.12em !important; text-transform:uppercase; color:var(--fg-dim) !important; padding:0 0 0 20px !important; margin:18px 0 8px !important; height:auto !important; line-height:1.25; }
+  #stage.ui-c #settings-nav .set-group-h:first-child { margin-top:0 !important; }
+  #stage.ui-c #settings-nav .set-tab { height:43px !important; min-height:0 !important; padding:0 20px !important; margin:0 !important; width:100% !important; box-sizing:border-box; border-radius:8px !important; background:transparent !important; border:0 !important; box-shadow:none !important; font-size:24px !important; font-weight:500 !important; color:#f5f5f3 !important; justify-content:flex-start; transform:none !important; }
+  #stage.ui-c #settings-nav .set-tab .ic { display:none !important; }
+  #stage.ui-c #settings-nav .set-tab.active-set { background:var(--accent) !important; color:#1d1300 !important; font-weight:700 !important; }
+  #stage.ui-c #settings-nav .set-tab.focused:not(.active-set) { box-shadow:inset 0 0 0 3px var(--accent) !important; }
+  #stage.ui-c #settings-panel { flex:1; min-width:0; padding:32px 4px 40px 0 !important; overflow-y:auto; background:none !important; }
+  #stage.ui-c .uc-sc { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-bottom:28px; }
+  #stage.ui-c .uc-scc { background:#22252b; border-radius:16px; padding:18px 24px 22px; min-height:100px; display:flex; flex-direction:column; gap:6px; }
+  #stage.ui-c .uc-scc span { font-size:21px; color:var(--fg-dim); }
+  #stage.ui-c .uc-scc b { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:30px; line-height:1.25; font-weight:700; }
+  #stage.ui-c .uc-scc b.on { color:var(--accent); }
+  #stage.ui-c #settings-panel .set-page { padding:0 !important; }
+  #stage.ui-c #settings-panel .set-page > h3:first-child { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:52px !important; font-weight:700; letter-spacing:-.03em; line-height:1.1; margin:0 0 8px !important; }
+  #stage.ui-c #settings-panel .set-page h3 .ic { display:none !important; }
+  #stage.ui-c #settings-panel .set-page > h3:not(:first-child) { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:32px !important; margin:30px 0 8px !important; }
+  #stage.ui-c #settings-panel .set-page > p.sec-sub { font-size:23px !important; color:var(--fg-dim); margin:0 0 18px !important; }
+  #stage.ui-c .uc-srow, #stage.ui-c #settings-panel .toggle-row { display:flex !important; flex-direction:row !important; align-items:center; justify-content:space-between; gap:24px; min-height:96px; box-sizing:border-box; padding:16px 26px !important; margin:0 0 12px !important; border-radius:16px !important; background:#22252b !important; }
+  #stage.ui-c .uc-srow .uc-srl { margin:0 !important; font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:27px !important; font-weight:700; color:#f5f5f3 !important; flex:0 0 auto; }
+  #stage.ui-c .uc-srow .chip-picker { margin:0 !important; gap:8px !important; flex-wrap:wrap; justify-content:flex-end; }
+  #stage.ui-c #settings-panel .pick-chip { height:48px !important; padding:0 22px !important; border-radius:8px !important; background:#17191d !important; border:0 !important; color:#f5f5f3 !important; font-size:23px !important; font-weight:700 !important; display:inline-flex; align-items:center; box-shadow:none !important; transform:none !important; }
+  #stage.ui-c #settings-panel .pick-chip.picked { background:var(--accent) !important; color:#1d1300 !important; }
+  #stage.ui-c #settings-panel .pick-chip.focused { box-shadow:0 0 0 3px #22252b, 0 0 0 6px var(--accent) !important; }
+  #stage.ui-c #settings-panel .toggle-row { flex-direction:row-reverse !important; }
+  #stage.ui-c #settings-panel .toggle-row .t-label { flex:1; font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:27px !important; font-weight:700; display:flex; flex-direction:column; gap:2px; }
+  #stage.ui-c #settings-panel .toggle-row .t-label b { font-weight:700; }
+  #stage.ui-c #settings-panel .toggle-row .t-label span { font-family:Inter,system-ui,sans-serif; font-size:21px; font-weight:400; color:var(--fg-dim); }
+}
 .uc-load { display:none; }
 .stage.ui-c .uc-load { display:flex; gap:56px; align-items:center; margin:8px 4px 34px; padding:8px 0 30px; border-bottom:1px solid var(--uc-line,#30343c); }
 .stage.ui-c .uc-ld-l { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:18px; }
@@ -9092,7 +9126,24 @@ var Pin=(function(){
             var bk=hero.querySelector('.uc-back'); if(!bk){ bk=document.createElement('div'); bk.className='uc-back'; hero.insertBefore(bk, hero.firstChild); } bk.textContent='Back to '+from;
             if(po&&it&&it.logo&&!po.querySelector('img')&&!(po.style.backgroundImage&&po.style.backgroundImage.indexOf('url(')>=0)){ po.style.backgroundImage='url("'+String(it.logo).replace(/"/g,'%22')+'")'; po.style.backgroundSize='cover'; po.style.backgroundPosition='center'; var ic=po.querySelector('.ic'); if(ic) ic.style.display='none'; }
             uicDetailPass(); }catch(_d){} }
-    var _uicSV=showView; showView=function(name){ try{ if(name==='detail'){ var v=$('view-detail'), t=uiC()&&S.currentDetail?S.currentDetail.type:''; v.classList.toggle('uc-d-movie',t==='movie'); v.classList.toggle('uc-d-series',t==='series'); } }catch(_e){} return _uicSV.apply(this,arguments); };
+    // Settings (new look), as in the mockup: four summary cards on top, a plain grouped menu, and each choice as a
+    // row with its name on the left and the options on the right.
+    function uicSettings(){ if(!uiC()) return; var v=$('view-settings'), panel=$('settings-panel'), nav=$('settings-nav'); if(!v||!panel) return;
+        function num(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+        var sc=panel.querySelector('.uc-sc'); if(!sc){ sc=document.createElement('div'); sc.className='uc-sc'; panel.insertBefore(sc, panel.firstChild); }
+        var c=Store.cfg||{}, md=c.mode||'', kind={m3u:'M3U playlist',xtream:'Xtream login',emby:'Emby',jellyfin:'Jellyfin',multi:'Playlists'}[md]||'', nL=(S.live||[]).length, nM=(S.movies||[]).length, nS=(S.series||[]).length, conn=(nL+nM+nS)>0;
+        var sub='Not available', ms=null; try{ if(typeof Billing!=='undefined'&&Billing.leftMs){ ms=Billing.leftMs(); if(ms!=null&&isFinite(ms)){ var u=new Date(Date.now()+ms), MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; sub=ms>0?('Active until '+u.getDate()+' '+MO[u.getMonth()]):'Ended'; } else if(ms===null) sub='Active'; } }catch(_b){}
+        var ver=''; try{ ver=(document.querySelector('.wz-ver-static').textContent||'').replace(/^v/,''); }catch(_v){}
+        function card(k,val,amber){ return '<div class="uc-scc"><span>'+esc(k)+'</span><b'+(amber?' class="on"':'')+'>'+esc(val)+'</b></div>'; }
+        sc.innerHTML=card('Connection', (kind||(conn?'Playlist':'Not set up'))+'. '+(conn?'Connected':'Not connected'), conn)+card('Library', num(nL)+' channels. '+num(nM)+' movies')+card('Subscription', sub)+card('App', ver||'BYO Player');
+        if(nav) Array.prototype.forEach.call(nav.querySelectorAll('.set-tab, .set-group-h'),function(el){ (function fix(n){ Array.prototype.forEach.call(n.childNodes,function(t){ if(t.nodeType===3){ if(t.nodeValue.indexOf(' & ')>=0) t.nodeValue=t.nodeValue.replace(/ & R/g,' and r').replace(/ & T/g,' and t').replace(/ & /g,' and '); } else if(t.nodeType===1&&!t.classList.contains('ic')) fix(t); }); })(el); });
+        var pg=panel.querySelector('.set-page.active-page'); if(!pg) return;
+        Array.prototype.forEach.call(pg.querySelectorAll('p.sec-sub'),function(lb){ var pk=lb.nextElementSibling; if(!pk||!pk.classList.contains('chip-picker')||lb.parentNode.classList.contains('uc-srow')) return;
+            var row=document.createElement('div'); row.className='uc-srow'; lb.parentNode.insertBefore(row, lb); lb.textContent=(lb.textContent||'').replace(/:\s*$/,''); lb.classList.add('uc-srl'); row.appendChild(lb); row.appendChild(pk); });
+        Array.prototype.forEach.call(pg.querySelectorAll('.toggle-row .t-label'),function(tl){ if(tl.__u||tl.children.length) return; var m=(tl.textContent||'').match(/^(.*?)\s*\((.+)\)\s*$/); tl.__u=1; if(!m) return;
+            tl.innerHTML='<b></b><span></span>'; tl.firstChild.textContent=m[1]; tl.lastChild.textContent=m[2].charAt(0).toUpperCase()+m[2].slice(1); }); }
+    var _uicSSP=showSetPage; showSetPage=function(){ var r=_uicSSP.apply(this,arguments); try{ uicSettings(); }catch(_u){} return r; };
+    var _uicSV=showView; showView=function(name){ try{ if(name==='settings') setTimeout(function(){ try{ uicSettings(); }catch(_u){} },0); }catch(_e0){} try{ if(name==='detail'){ var v=$('view-detail'), t=uiC()&&S.currentDetail?S.currentDetail.type:''; v.classList.toggle('uc-d-movie',t==='movie'); v.classList.toggle('uc-d-series',t==='series'); } }catch(_e){} return _uicSV.apply(this,arguments); };
     var _uicOM=openMovie; openMovie=function(m){ var r=_uicOM.apply(this,arguments); uicDetail(m,'Movies'); return r; };
     var _uicOS=openSeries; openSeries=function(x){ var r=_uicOS.apply(this,arguments); uicDetail(x,'Series'); return r; };
     // Search start screen (new look): the question as the page title, recent searches, big Browse tiles, and
