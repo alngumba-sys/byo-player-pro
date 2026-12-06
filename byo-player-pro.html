@@ -288,6 +288,47 @@ body.ui-c-on #refov #refin { border-color:#ffb020 !important; background:#17191d
 body.ui-c-on #refov #refok { background:#ffb020 !important; color:#1d1300 !important; }
 body.ui-c-on #refov #refno { background:#30343c !important; color:#f5f5f3 !important; }
 body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
+.stage.ui-c .uc-sp-cc { flex:.7 1 0; }
+.stage.ui-c .uc-sp-list .uc-sp-lh:not(:first-child) { margin-top:14px; }
+.stage.ui-c .uc-gi { flex-direction:row; align-items:center; gap:28px; }
+.stage.ui-c .uc-gi-tx { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.stage.ui-c .uc-gi-b { display:flex; gap:12px; flex:0 0 auto; }
+.stage.ui-c .uc-gi-b .s-btn { font-size:22px !important; font-weight:700; padding:13px 24px; border-radius:12px; }
+.uc-pbar, .uc-zap, .uc-pclock, .uc-you { display:none; }
+.stage.ui-c .uc-you { display:flex; gap:18px; flex-wrap:wrap; margin:0 4px 30px; }
+.stage.ui-c .uc-you .uc-yt { flex:1 1 300px; }
+.stage.ui-c .uc-you .uc-yt-sub { flex:1 1 100%; border:1px solid var(--accent); }
+.stage.ui-c .uc-you .uc-yt-sub .uc-qt-k { color:var(--accent); }
+.stage.ui-c #mytv-body .mytv-actions { display:none; }
+@media (min-width:940px) and (min-height:500px) {
+  .stage.ui-c .player-overlay.uc-live { background:none; }
+  .stage.ui-c .player-overlay.uc-live .overlay-top > :not(.np-sport) { display:none; }
+  .stage.ui-c .player-overlay.uc-live .uc-pbar { display:flex; flex-direction:column; gap:16px; position:absolute; left:0; right:0; bottom:0; box-sizing:border-box; padding:30px 72px 252px; background:rgba(23,25,29,.96); }
+  .stage.ui-c .uc-pb-top { display:flex; align-items:center; gap:28px; }
+  .stage.ui-c .uc-pb-logo { width:120px; height:82px; border-radius:12px; background:#30343c; object-fit:contain; flex:0 0 auto; box-sizing:border-box; padding:8px; }
+  .stage.ui-c .uc-pb-ph { display:flex; align-items:center; justify-content:center; font-size:40px; font-weight:700; color:var(--fg-dim); }
+  .stage.ui-c .uc-pb-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+  .stage.ui-c .uc-pb-row { display:flex; align-items:baseline; gap:16px; min-width:0; }
+  .stage.ui-c .uc-pb-name { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:44px; line-height:1.1; font-weight:700; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stage.ui-c .uc-pb-meta { font-size:22px; color:var(--fg-dim); white-space:nowrap; }
+  .stage.ui-c .uc-pb-now { font-size:26px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stage.ui-c .uc-pb-now b { color:var(--accent); font-weight:700; } .stage.ui-c .uc-pb-now span { color:var(--fg-dim); }
+  .stage.ui-c .uc-pb-next { font-size:22px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stage.ui-c .uc-pb-left { flex:0 0 auto; text-align:right; } .stage.ui-c .uc-pb-left div { font-size:40px; font-weight:700; color:var(--accent); line-height:1.1; } .stage.ui-c .uc-pb-left span { font-size:20px; color:var(--fg-dim); }
+  .stage.ui-c .uc-pb-bar { height:8px; border-radius:4px; background:#30343c; overflow:hidden; } .stage.ui-c .uc-pb-bar i { display:block; height:8px; border-radius:4px; background:var(--accent); }
+  .stage.ui-c .uc-pb-conn .np-conn { margin-top:0 !important; }
+  .stage.ui-c .player-overlay.uc-live ~ .transport { background:none; }
+  .stage.ui-c .player-overlay.uc-live .uc-zap { display:flex; flex-direction:column; gap:4px; position:absolute; left:72px; top:40px; width:460px; box-sizing:border-box; padding:16px; border-radius:18px; background:rgba(23,25,29,.94); }
+  .stage.ui-c .uc-zap-h { font-size:19px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--fg-dim); padding:6px 18px 10px; }
+  .stage.ui-c .uc-zap-r { display:flex; align-items:center; gap:16px; padding:12px 18px; border-radius:12px; }
+  .stage.ui-c .uc-zap-r.on { background:var(--accent); color:#1d1300; }
+  .stage.ui-c .uc-zap-n { flex:0 0 58px; font-size:22px; font-weight:700; color:var(--fg-dim); font-variant-numeric:tabular-nums; }
+  .stage.ui-c .uc-zap-m { min-width:0; } .stage.ui-c .uc-zap-t { font-size:24px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stage.ui-c .uc-zap-s { font-size:19px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stage.ui-c .uc-zap-r.on .uc-zap-n, .stage.ui-c .uc-zap-r.on .uc-zap-s { color:#1d1300; }
+  .stage.ui-c .player-overlay.uc-live .uc-pclock { display:block; position:absolute; right:72px; top:40px; font-size:34px; font-weight:700; padding:12px 22px; border-radius:12px; background:rgba(23,25,29,.94); font-variant-numeric:tabular-nums; }
+  .stage.ui-c .player-overlay.uc-live .np-sport { position:absolute; left:560px; top:40px; margin:0; }
+}
 .uc-load { display:none; }
 .stage.ui-c .uc-load { display:flex; gap:56px; align-items:center; margin:8px 4px 34px; padding:8px 0 30px; border-bottom:1px solid var(--uc-line,#30343c); }
 .stage.ui-c .uc-ld-l { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:18px; }
@@ -8473,12 +8514,23 @@ var Pin=(function(){
         hero.innerHTML='<div class="uc-sp-k">'+esc(kick)+'</div><div class="uc-sp-top"><div class="uc-sp-time">'+esc(isLive?(e.minute||'Live'):clock(e))+'</div><div class="uc-sp-comp">'+esc(e.competition||e.sport||'')+'</div></div>'+
             '<div class="uc-sp-teams">'+teams+'</div>'+(ch?'<div class="uc-sp-watch">Watch on '+esc(ch)+'</div>':'');
         hero.addEventListener('click',function(){ openSportEvent(e); }); wrap.appendChild(hero);
-        if(rest.length){ var list=document.createElement('div'); list.className='uc-sp-list'; list.innerHTML='<div class="uc-sp-lh">'+(live.length>1?'Also on':'Later')+'</div>';
+        var fin=[]; try{ var d0=new Date(); d0.setHours(0,0,0,0); fin=filteredEvents(allSportEvents().filter(function(x){ return evStatus(x)==='finished'&&+x.start>=+d0; })).slice(0,2); }catch(_f){}
+        if(rest.length||fin.length){ var list=document.createElement('div'); list.className='uc-sp-list'; list.innerHTML='<div class="uc-sp-lh">'+(live.length>1?'Also on':'Later today')+'</div>';
             rest.forEach(function(ev){ var r=document.createElement('div'); r.className='uc-sp-row'; r.setAttribute('data-focusable','true'); r.tabIndex=0; var c2=chan(ev);
                 r.innerHTML='<div class="uc-sp-rt">'+esc(evStatus(ev)==='live'?'Live':clock(ev))+'</div><div class="uc-sp-rm"><div class="uc-sp-rn">'+esc((ev.home&&ev.away)?(ev.home+' v '+ev.away):(ev.title||''))+'</div>'+
                     '<div class="uc-sp-rs">'+esc((ev.competition||ev.sport||'')+(c2?'. '+c2:''))+'</div></div>';
                 r.addEventListener('click',function(){ openSportEvent(ev); }); list.appendChild(r); });
+            if(fin.length){ var fh=document.createElement('div'); fh.className='uc-sp-lh'; fh.textContent='Finished today'; list.appendChild(fh);
+                fin.forEach(function(ev){ var r=document.createElement('div'); r.className='uc-sp-row'; r.setAttribute('data-focusable','true'); r.tabIndex=0;
+                    r.innerHTML='<div class="uc-sp-rt">FT</div><div class="uc-sp-rm"><div class="uc-sp-rn">'+esc((ev.home&&ev.away)?(ev.home+' v '+ev.away):(ev.title||''))+'</div><div class="uc-sp-rs">'+esc(ev.competition||ev.sport||'')+'</div></div>';
+                    r.addEventListener('click',function(){ openSportEvent(ev); }); list.appendChild(r); }); }
             wrap.appendChild(list); }
+        var comps=[]; try{ comps=seasonsInPlay(sportsFilter).slice(0,6); }catch(_c){}
+        if(comps.length){ var col=document.createElement('div'); col.className='uc-sp-list uc-sp-cc'; col.innerHTML='<div class="uc-sp-lh">Competitions</div>';
+            comps.forEach(function(sn){ var r=document.createElement('div'); r.className='uc-sp-row'; r.setAttribute('data-focusable','true'); r.tabIndex=0;
+                r.innerHTML='<div class="uc-sp-rm"><div class="uc-sp-rn">'+esc(sn.n)+'</div><div class="uc-sp-rs">'+esc(sn.sport||'')+'</div></div>';
+                r.addEventListener('click',function(){ sportsSeason=sn.k; renderSportsBody(); setTimeout(function(){ var f=$('sports-body').querySelector('.ls-match, .spchan-card, .ssn-back'); if(f) Nav.setFocus(f); },30); }); col.appendChild(r); });
+            wrap.appendChild(col); }
         var oh=body.querySelector('.sports-hero'); if(oh) oh.style.display='none';
         body.insertBefore(wrap, body.firstChild); }
     var _uicRSB=renderSportsBody; renderSportsBody=function(){ var r=_uicRSB.apply(this,arguments); if(uiC()){ try{ uicSports(); }catch(_u){} } return r; };
@@ -8487,17 +8539,68 @@ var Pin=(function(){
     function uicGuideInit(){ var gv=$('view-guide'), rows=$('guide-rows'); if(!gv||!rows||gv.__uc) return; gv.__uc=true;
         var info=document.createElement('div'); info.className='uc-gi';
         info.innerHTML='<div class="uc-gi-k">TV Guide</div><div class="uc-gi-t">Pick a programme</div><div class="uc-gi-s">Move through the guide to see what is on and when.</div>';
+        var tx=document.createElement('div'); tx.className='uc-gi-tx'; while(info.firstChild) tx.appendChild(info.firstChild); info.appendChild(tx);
+        var bt=document.createElement('div'); bt.className='uc-gi-b'; info.appendChild(bt);
+        function gbtn(label,prim,fn){ var b=document.createElement('button'); b.className='s-btn'+(prim?' primary':''); b.setAttribute('data-focusable','true'); b.tabIndex=0; b.textContent=label; b.addEventListener('click',fn); bt.appendChild(b); return b; }
+        var cur=null, bW=gbtn('Watch',true,function(){ if(!cur||!cur.isConnected) return; var live=cur.classList.contains('live-prog')||cur.classList.contains('guide-chan'); if(live) cur.click(); else { var cc=cur.closest('.guide-row'); cc=cc&&cc.querySelector('.guide-chan'); if(cc) cc.click(); } }),
+            bR=gbtn('Remind me',false,function(){ if(cur&&cur.isConnected) cur.click(); });
+        bW.classList.add('hidden'); bR.classList.add('hidden');
         gv.insertBefore(info, gv.querySelector('.guide'));
-        var K=info.children[0], T=info.children[1], U=info.children[2];
+        var K=tx.children[0], T=tx.children[1], U=tx.children[2];
         function pick(ev){ if(!uiC()) return; var t=ev.target&&ev.target.closest?ev.target.closest('.guide-prog, .guide-chan'):null; if(!t) return;
             var row=t.closest('.guide-row'), nm=row&&row.querySelector('.g-name'), ch=nm?uicChan(nm.textContent).name:'';
-            if(t.classList.contains('guide-chan')){ K.textContent='Channel'; T.textContent=ch; U.textContent='Press OK to watch this channel.'; return; }
+            cur=t; bW.classList.remove('hidden');
+            if(t.classList.contains('guide-chan')){ bR.classList.add('hidden'); bW.textContent='Watch'; K.textContent='Channel'; T.textContent=ch; U.textContent='Press OK to watch this channel.'; return; }
             var ti=t.querySelector('.gp-title'), tm=t.querySelector('.gp-time'), when='';
             if(tm){ var c=tm.cloneNode(true), x=c.querySelectorAll('.gp-sport, .gp-badge'); for(var i=0;i<x.length;i++) x[i].remove(); when=c.textContent.replace(/\s*[\u2013-]\s*/,' to ').trim(); }
             var live=t.classList.contains('live-prog'), past=t.classList.contains('past');
+            bW.textContent=live?'Watch':'Watch channel'; bR.classList.toggle('hidden',live||past); bR.textContent=t.querySelector('.gp-bell')?'Remove reminder':'Remind me';
             K.textContent=(live?'On now. ':(past?'Earlier. ':'Coming up. '))+ch; T.textContent=ti?ti.textContent:''; U.textContent=when; }
         rows.addEventListener('navfocus',pick); rows.addEventListener('mouseover',pick); }
     var _uicRG=renderGuide; renderGuide=function(){ var r=_uicRG.apply(this,arguments); if(uiC()){ try{ uicGuideInit(); }catch(_u){} } return r; };
+    // Live player (new look): channel, now and next in a bar along the bottom, the channels either side of this one
+    // top left, the time top right. Up and down still change channel as before.
+    function uicPlayer(){ var ov=$('player-overlay'); if(!ov) return; var bar=$('uc-pbar'), zap=$('uc-zap'), ck=$('uc-pclock'), conn=$('np-conn'), top=ov.querySelector('.overlay-top');
+        var on=uiC()&&S.playerType==='live'; ov.classList.toggle('uc-live',on);
+        if(!on){ if(conn&&top&&conn.parentNode!==top) top.appendChild(conn); return; }
+        if(!bar){ bar=document.createElement('div'); bar.id='uc-pbar'; bar.className='uc-pbar'; ov.appendChild(bar);
+            zap=document.createElement('div'); zap.id='uc-zap'; zap.className='uc-zap'; ov.appendChild(zap);
+            ck=document.createElement('div'); ck.id='uc-pclock'; ck.className='uc-pclock'; ov.appendChild(ck); }
+        var list=S.liveView||[], i=S.currentLiveIndex, c=(S.playerFrom==='live'&&list[i])?list[i]:null, o=S.playOpts||{}, ep=o.epg||null;
+        var name=uicChan($('now-playing').textContent||'').name, logo=c&&c.logo;
+        function span(t){ var m=String(t||'').match(/(\d{1,2})[:.](\d{2})\D+(\d{1,2})[:.](\d{2})/); if(!m) return null; var a=(+m[1])*60+(+m[2]), b=(+m[3])*60+(+m[4]); if(b<=a) b+=1440; return { len:b-a, txt:m[1]+':'+m[2]+' to '+m[3]+':'+m[4] }; }
+        var sp=ep?span(ep.nowTime):null, left=(sp&&ep.pct!=null)?Math.max(1,Math.round(sp.len*(100-ep.pct)/100)):0;
+        if(conn&&conn.parentNode) conn.parentNode.removeChild(conn);   // keep the signal line alive while the bar is redrawn
+        bar.innerHTML='<div class="uc-pb-top">'+(logo?'<img class="uc-pb-logo" src="'+esc(logo)+'" alt="" onerror="this.style.display=\'none\'"/>':'<div class="uc-pb-logo uc-pb-ph">'+esc(name.charAt(0))+'</div>')+
+            '<div class="uc-pb-main"><div class="uc-pb-row"><div class="uc-pb-name">'+esc(name)+'</div><div class="uc-pb-meta">'+(c?(i+1)+'. ':'')+esc(uicChan($('np-sub').textContent||'').name)+'</div></div>'+
+            (ep?('<div class="uc-pb-now"><b>Now</b> '+esc(ep.now||'')+' <span>'+esc(sp?sp.txt:(ep.nowTime||''))+'</span></div><div class="uc-pb-next"><b>Next</b> '+esc(ep.next||'')+' '+esc(String(ep.nextTime||'').split(/\s*[\u2013-]\s*/)[0])+'</div>'):'<div class="uc-pb-next">No programme information for this channel.</div>')+'</div>'+
+            (left?'<div class="uc-pb-left"><div>'+left+' min</div><span>left</span></div>':'')+'</div>'+(ep?'<div class="uc-pb-bar"><i style="width:'+(+ep.pct||0)+'%"></i></div>':'')+'<div class="uc-pb-conn"></div>';
+        if(conn) bar.querySelector('.uc-pb-conn').appendChild(conn);
+        if(c&&list.length>1){ var h='<div class="uc-zap-h">Channels. Up and down to zap</div>';
+            for(var d=-2; d<=2; d++){ var j=((i+d)%list.length+list.length)%list.length, x=list[j]; if(list.length<6&&d!==0&&j===i) continue;
+                h+='<div class="uc-zap-r'+(d===0?' on':'')+'"><div class="uc-zap-n">'+(j+1)+'</div><div class="uc-zap-m"><div class="uc-zap-t">'+esc(uicChan(x.name).name)+'</div><div class="uc-zap-s">'+esc(x.genre||'')+'</div></div></div>'; }
+            zap.innerHTML=h; zap.style.display=''; } else zap.style.display='none';
+        try{ ck.textContent=TimeService.fmtTime(Date.now()); }catch(_t){ ck.textContent=''; } }
+    var _uicFO=flashOverlay; flashOverlay=function(){ try{ uicPlayer(); }catch(_u){} return _uicFO.apply(this,arguments); };
+    // You (new look): the personal tiles on top of My TV. Subscription, saved titles, favourite channels, teams,
+    // downloads and history, each opening the screen that already exists for it.
+    function uicYou(){ var body=$('mytv-body'); if(!body) return; var old=body.querySelector('.uc-you'); if(old) old.remove();
+        function cnt(o){ return o?(Array.isArray(o)?o.length:Object.keys(o).length):0; }
+        function sec(id){ return function(){ var el=document.getElementById('mytv-sec-'+id); if(el&&el.scrollIntoView){ el.scrollIntoView({block:'start',behavior:'smooth'}); var f=el.querySelector('[data-focusable="true"]'); if(f) Nav.setFocus(f); } }; }
+        var wrap=document.createElement('div'); wrap.className='uc-you';
+        function tile(k,t,sub,go,wide){ var el=document.createElement('div'); el.className='uc-qt uc-yt'+(wide?' uc-yt-sub':''); el.setAttribute('data-focusable','true'); el.tabIndex=0;
+            el.innerHTML='<div class="uc-qt-k">'+esc(k)+'</div><div class="uc-qt-t">'+esc(t)+'</div><div class="uc-qt-s">'+esc(sub)+'</div>'; el.addEventListener('click',go); wrap.appendChild(el); }
+        var ms=null, hasB=(typeof Billing!=='undefined'&&Billing&&Billing.leftMs); try{ if(hasB) ms=Billing.leftMs(); }catch(_b){}
+        if(hasB&&ms!=null&&isFinite(ms)){ var dy=Math.max(0,Math.ceil(ms/86400000)), until=new Date(Date.now()+ms), MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            tile('Subscription', ms>0?('Active until '+until.getDate()+' '+MO[until.getMonth()]):'Ended', ms>0?(dy+' day'+(dy===1?'':'s')+' left. Press OK to renew'):'Press OK to renew', function(){ try{ Billing.openWall('renew'); }catch(_e){} }, true); }
+        var nW=cnt(Store.watchlist), nF=cnt((Store.favs||{}).live), nD=cnt(Store.downloads), nH=cnt(Store.history);
+        tile('My list', nW+' title'+(nW===1?'':'s'), 'Movies and series you saved', sec('watchlist'));
+        tile('Favourite channels', nF+' channel'+(nF===1?'':'s'), 'Shown first in Live TV', sec('favourites'));
+        tile('My teams', 'Teams you follow', 'Their matches appear on Home', function(){ sportsSub='My Teams'; sportsSeason=null; goTo('sports'); });
+        tile('Downloads', nD+' title'+(nD===1?'':'s'), 'Watch without internet', function(){ goTo('downloads'); });
+        tile('Watch history', nH+' title'+(nH===1?'':'s'), 'Continue watching and what you finished', function(){ goTo('history'); });
+        var head=body.querySelector('.mytv-head'); if(head&&head.nextSibling) body.insertBefore(wrap, head.nextSibling); else body.insertBefore(wrap, body.firstChild); }
+    var _uicRMT=renderMyTV; renderMyTV=function(){ var r=_uicRMT.apply(this,arguments); if(uiC()){ try{ uicYou(); }catch(_u){} } return r; };
     // Stream problem panel (new look): same message and buttons, with the channel or title named on top.
     var _uicSPE=showPlayerError; showPlayerError=function(info){ var r=_uicSPE.apply(this,arguments);
         try{ var bx=$('player-msg'); bx.removeAttribute('data-k');
