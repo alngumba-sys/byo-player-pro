@@ -204,11 +204,31 @@ html.android-app .wz-top .settings-shortcut .ic svg { width:20px !important; hei
 .stage.ui-c .uc-qt-s { font-size:20px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .stage.ui-c .uc-qt.focused { background:var(--accent); color:#1d1300; box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); }
 .stage.ui-c .uc-qt.focused .uc-qt-k, .stage.ui-c .uc-qt.focused .uc-qt-s { color:#1d1300; }
+/* New look, TV Guide: shorter rows so ten channels fit, and the highlighted programme filled in the accent colour. */
+.stage.ui-c .guide-row { height:74px; }
+.stage.ui-c .guide-prog { top:6px; bottom:6px; padding:8px 14px; }
+.stage.ui-c .guide-prog.live-prog { background:#2b2f37; border-color:transparent; }
+.stage.ui-c .guide-prog.sport-prog, .stage.ui-c .guide-prog.sport-prog.live-prog { border-color:transparent; }
+.stage.ui-c .guide-prog.focused { background:var(--accent); border-color:var(--accent); box-shadow:none; color:#1d1300; }
+.stage.ui-c .guide-prog.focused .gp-time, .stage.ui-c .guide-prog.focused .gp-sport, .stage.ui-c .guide-prog.focused .gp-badge, .stage.ui-c .guide-prog.focused .gp-bell { color:#1d1300; }
+/* New look, Movies and Series: genres down the left and, above the grid, a panel describing the highlighted title. */
+.uc-side, .uc-vinfo { display:none; }
 /* New look, Live TV: groups down the left, channels as one list in the middle, and details of the highlighted
    channel on the right. Only on screens with room for three columns (TVs, tablets, laptops); phones keep their layout. */
 #uc-live-info { display:none; }
 .stage.ui-c .live-card { background:var(--bg-panel); border-color:transparent; }
 @media (min-width:940px) and (min-height:500px) {
+  .stage.ui-c #view-movies, .stage.ui-c #view-series { position:relative !important; }
+  .stage.ui-c #view-movies .scroll-body, .stage.ui-c #view-series .scroll-body { margin-left:380px !important; margin-top:206px !important; }
+  .stage.ui-c .uc-side { display:flex; position:absolute; left:66px; top:120px; bottom:24px; width:340px; flex-direction:column; gap:4px; overflow-y:auto; padding:4px; box-sizing:border-box; scrollbar-width:none; }
+  .stage.ui-c .uc-side::-webkit-scrollbar { display:none; }
+  .stage.ui-c .uc-g { flex:0 0 auto; height:52px; padding:0 20px; border:none; border-radius:12px; background:transparent; color:var(--fg); font:inherit; font-size:23px; text-align:left; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stage.ui-c .uc-g.on { background:var(--accent); color:#1d1300; font-weight:800; }
+  .stage.ui-c .uc-g.focused { box-shadow:0 0 0 3px var(--accent); }
+  .stage.ui-c .uc-vinfo { display:flex; position:absolute; left:446px; right:66px; top:120px; height:186px; box-sizing:border-box; padding:20px 28px; border-radius:18px; background:var(--bg-panel); flex-direction:column; justify-content:center; gap:6px; overflow:hidden; }
+  .stage.ui-c .uc-vi-t { font-size:36px; line-height:1.25; flex:0 0 auto; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stage.ui-c .uc-vi-m { font-size:21px; font-weight:700; color:var(--accent); }
+  .stage.ui-c .uc-vi-p { flex:0 0 auto; max-height:56px; font-size:20px; line-height:1.4; color:var(--fg-dim); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .stage.ui-c #view-live { position:relative !important; }
   .stage.ui-c #view-live .scroll-body { margin-left:380px !important; margin-right:600px !important; }
   .stage.ui-c #view-live #live-genre-btn { display:none !important; }
@@ -8231,6 +8251,33 @@ var Pin=(function(){
             var pick=function(ev){ var t=ev.target&&ev.target.closest?ev.target.closest('.live-card'):null; if(t) uicLiveShow(t); };
             grid.addEventListener('navfocus',pick); grid.addEventListener('mouseover',pick); }
         uicLiveShow(grid.querySelector('.live-card.focused')||grid.querySelector('.live-card')); }
+    // Movies and Series: a genre list down the side and a panel for the highlighted title. Each poster remembers its
+    // title so the panel can describe it; picking a genre uses the same state the "Choose genre" picker sets.
+    var _uicMP=moviePoster; moviePoster=function(m,rank){ var c=_uicMP(m,rank); c.__it=m; return c; };
+    var _uicSP=seriesPoster; seriesPoster=function(x,rank){ var c=_uicSP(x,rank); c.__it=x; return c; };
+    var _uicGen={};   // genre lists are costly to work out on a library of 100,000 titles: once per library, not per redraw
+    function uicVodInfo(kind,card){ var box=$('uc-vinfo-'+kind); if(!box) return; var it=card&&card.__it;
+        if(!it){ box.innerHTML='<div class="uc-vi-p">Move to a title to see what it is about.</div>'; return; }
+        var meta=[it.year, (it.rating&&it.rating!=='\u2013'&&+it.rating>0)?(it.rating+' / 10'):'', (it.genre&&!/^Cat /.test(it.genre))?it.genre:'', (kind==='series'&&it.seasons&&it.seasons.length)?(it.seasons.length+' season'+(it.seasons.length===1?'':'s')):''].filter(Boolean).join(' \u00B7 ');
+        box.innerHTML='<div class="uc-vi-t">'+esc(it.title||'')+'</div>'+(meta?'<div class="uc-vi-m">'+esc(meta)+'</div>':'')+
+            '<div class="uc-vi-p">'+esc(it.plot||'Press OK for details, episodes and play.')+'</div>'; }
+    function uicVod(kind){ var isM=(kind==='movies'), v=$('view-'+kind), grid=$(kind+'-grid'); if(!v||!grid) return;
+        var side=$('uc-side-'+kind), box=$('uc-vinfo-'+kind);
+        if(!side){ side=document.createElement('div'); side.id='uc-side-'+kind; side.className='uc-side'; v.appendChild(side);
+            box=document.createElement('div'); box.id='uc-vinfo-'+kind; box.className='uc-vinfo'; v.appendChild(box);
+            var pick=function(ev){ var t=ev.target&&ev.target.closest?ev.target.closest('.poster-card'):null; if(t) uicVodInfo(kind,t); };
+            grid.addEventListener('navfocus',pick); grid.addEventListener('mouseover',pick); }
+        var lib=isM?S.movies:S.series, g=_uicGen[kind];
+        if(!g||g.ref!==lib||g.n!==(lib||[]).length){ var gl=['All']; try{ gl=genresOf(profFilter(lib||[])); }catch(e){} g=_uicGen[kind]={ ref:lib, n:(lib||[]).length, list:gl }; }
+        var cur=(isM?S.moviesGroupBy:S.seriesGroupBy)==='channel'?null:((isM?S.moviesGenre:S.seriesGenre)||'All');
+        side.innerHTML='';
+        g.list.forEach(function(val){ var b=document.createElement('button'); b.className='uc-g'+(val===cur?' on':''); b.setAttribute('data-focusable','true'); b.tabIndex=0; b.textContent=(val==='All')?'All':val;
+            b.addEventListener('click',function(){ if(isM){ S.moviesGroupBy='genre'; S.moviesGenre=val; renderCatBar('movies'); renderMovies(); } else { S.seriesGroupBy='genre'; S.seriesGenre=val; renderCatBar('series'); renderSeries(); }
+                setTimeout(function(){ var on=side.querySelector('.uc-g.on'); if(on) Nav.setFocus(on); },40); });
+            side.appendChild(b); });
+        uicVodInfo(kind, grid.querySelector('.poster-card.focused')||grid.querySelector('.poster-card')); }
+    var _uicRM=renderMovies; renderMovies=function(){ var r=_uicRM.apply(this,arguments); if(uiC()){ try{ uicVod('movies'); }catch(_u){} } return r; };
+    var _uicRS=renderSeries; renderSeries=function(){ var r=_uicRS.apply(this,arguments); if(uiC()){ try{ uicVod('series'); }catch(_u){} } return r; };
     // Home is drawn by renderHome (which build.py also patches), so the strip is added after it has run rather than inside it.
     var _uicRenderHome=renderHome; renderHome=function(){ var r=_uicRenderHome.apply(this,arguments); if(uiC()){ try{ uicHome(); }catch(_u){} } return r; };
     // League page: lift the next match (or the one being played) into a large card next to the latest results.
