@@ -191,6 +191,43 @@ html.android-app .wz-top .settings-shortcut .ic svg { width:20px !important; hei
 .stage.ui-c .uc-next-bot { display:flex; align-items:center; gap:16px; }
 .stage.ui-c .uc-next-btn { font-size:23px; font-weight:800; padding:14px 26px; border-radius:10px; background:var(--accent); color:#1d1300; }
 .stage.ui-c .uc-next-more { font-size:21px; color:var(--fg-dim); }
+/* New look, Home: a quick start strip on top. The first tile goes straight back to the channel watched last. */
+.uc-qs { display:none; }
+.stage.ui-c .uc-qs { display:flex; flex-direction:column; gap:16px; margin:0 4px 26px; }
+.stage.ui-c .uc-qs-h { display:flex; align-items:baseline; justify-content:space-between; }
+.stage.ui-c .uc-qs-hi { font-size:44px; font-weight:800; letter-spacing:-.01em; }
+.stage.ui-c .uc-qs-clock { font-size:32px; font-weight:800; color:var(--accent); font-variant-numeric:tabular-nums; }
+.stage.ui-c .uc-qs-row { display:flex; gap:18px; flex-wrap:wrap; }
+.stage.ui-c .uc-qt { flex:1 1 240px; min-width:0; box-sizing:border-box; padding:22px 26px; border-radius:18px; background:var(--bg-panel); display:flex; flex-direction:column; gap:6px; cursor:pointer; }
+.stage.ui-c .uc-qt-k { font-size:18px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--fg-dim); }
+.stage.ui-c .uc-qt-t { font-size:30px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.stage.ui-c .uc-qt-s { font-size:20px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.stage.ui-c .uc-qt.focused { background:var(--accent); color:#1d1300; box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); }
+.stage.ui-c .uc-qt.focused .uc-qt-k, .stage.ui-c .uc-qt.focused .uc-qt-s { color:#1d1300; }
+/* New look, Live TV: groups down the left, channels as one list in the middle, and details of the highlighted
+   channel on the right. Only on screens with room for three columns (TVs, tablets, laptops); phones keep their layout. */
+#uc-live-info { display:none; }
+.stage.ui-c .live-card { background:var(--bg-panel); border-color:transparent; }
+@media (min-width:940px) and (min-height:500px) {
+  .stage.ui-c #view-live { position:relative !important; }
+  .stage.ui-c #view-live .scroll-body { margin-left:380px !important; margin-right:600px !important; }
+  .stage.ui-c #view-live #live-genre-btn { display:none !important; }
+  .stage.ui-c #view-live #live-genres:not(.hidden) { display:flex !important; position:absolute !important; left:66px !important; top:232px !important; bottom:24px !important; width:340px !important; flex-direction:column !important; flex-wrap:nowrap !important; overflow-y:auto !important; overflow-x:hidden !important; gap:6px !important; padding:4px !important; margin:0 !important; box-sizing:border-box !important; scrollbar-width:none !important; }
+  .stage.ui-c #view-live #live-genres::-webkit-scrollbar { display:none; }
+  .stage.ui-c #view-live #live-genres .genre-chip { flex:0 0 auto !important; height:54px !important; border-radius:12px !important; border:none !important; background:transparent !important; font-size:24px !important; justify-content:flex-start !important; }
+  .stage.ui-c #view-live #live-genres .genre-chip { width:100% !important; text-align:left !important; padding:0 20px !important; box-sizing:border-box !important; }
+  .stage.ui-c #view-live #live-genres .genre-chip.active-genre { background:var(--accent) !important; color:#1d1300 !important; font-weight:800 !important; }
+  .stage.ui-c #view-live #live-grid { grid-template-columns:minmax(0,1fr) !important; gap:12px !important; }
+  .stage.ui-c #view-live #uc-live-info { display:flex !important; position:absolute !important; right:66px !important; top:232px !important; width:540px !important; flex-direction:column !important; gap:18px !important; }
+  .stage.ui-c .uli-art { height:300px; border-radius:18px; background:#0d0e11; border:1px solid #30343c; display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:96px; font-weight:800; color:#3a3f48; }
+  .stage.ui-c .uli-art img { max-width:60%; max-height:70%; object-fit:contain; }
+  .stage.ui-c .uli-name { font-size:40px; font-weight:800; line-height:1.15; }
+  .stage.ui-c .uli-sub { font-size:22px; color:var(--fg-dim); margin-top:4px; }
+  .stage.ui-c .uli-box { background:var(--bg-panel); border-radius:14px; padding:22px 24px; display:flex; flex-direction:column; gap:10px; font-size:24px; }
+  .stage.ui-c .uli-box b { display:inline-block; width:84px; color:var(--accent); }
+  .stage.ui-c .uli-box .uli-next { color:var(--fg-dim); } .stage.ui-c .uli-box .uli-next b { color:var(--fg-dim); }
+  .stage.ui-c .uli-hint { font-size:20px; color:var(--fg-dim); line-height:1.5; }
+}
 
 * { box-sizing:border-box; }
 html, body { height:100%; }
@@ -8160,6 +8197,42 @@ var Pin=(function(){
         if(c>0){ var l=n.slice(0,c).trim(), r=n.slice(c+1).trim(); n=(l.length<=3&&r)?r:l; }   // "HK: ..." is a country tag; a longer left side is the channel itself
         n=n.replace(/\s*@.*$/,'').replace(/(^|[\s\/\-|(\[])(4k|uhd|fhd|hd|sd|2160p?|1080p?|720p?)(?=$|[\s\/\-|)\]])/ig,'$1').replace(/[\s\/\-|()\[\]]+$/,'').replace(/\s{2,}/g,' ').trim();
         return { name:n||raw, q:q }; }
+    // Home: a quick start strip above everything else. One press on the first tile returns to the last channel.
+    function uicHome(){ var body=$('home-body'); if(!body) return; var old=body.querySelector('.uc-qs'); if(old) old.remove();
+        if(!((S.live&&S.live.length)||(S.movies&&S.movies.length)||(S.series&&S.series.length))) return;   // nothing connected yet: the strip would lead nowhere
+        var hr=new Date().getHours(), hi=hr<12?'Good morning':(hr<18?'Good afternoon':'Good evening'), clock=''; try{ clock=TimeService.fmtTime(Date.now()); }catch(e){}
+        var qs=document.createElement('div'); qs.className='uc-qs';
+        qs.innerHTML='<div class="uc-qs-h"><div class="uc-qs-hi">'+esc(hi)+'</div><div class="uc-qs-clock">'+esc(clock)+'</div></div>';
+        var row=document.createElement('div'); row.className='uc-qs-row'; qs.appendChild(row);
+        function tile(k,t,sub,go){ var el=document.createElement('div'); el.className='uc-qt'; el.setAttribute('data-focusable','true'); el.tabIndex=0;
+            el.innerHTML='<div class="uc-qt-k">'+esc(k)+'</div><div class="uc-qt-t">'+esc(t)+'</div><div class="uc-qt-s">'+esc(sub)+'</div>'; el.addEventListener('click',go); row.appendChild(el); }
+        var lc=null; try{ lc=lastChannel(); }catch(e){}
+        if(lc) tile('Resume live TV', uicChan(lc.name).name, 'The channel you watched last', function(){ playLiveByChannel(lc); });
+        else tile('Live TV', 'All channels', 'Start watching', function(){ goTo('live'); });
+        var cw=[]; try{ cw=continueWatchingItems(); }catch(e){}
+        if(cw[0]){ var r=cw[0], left=Math.max(1,Math.round((r.dur-r.pos)/60));
+            tile('Continue', r.title||'Continue watching', (r.sub?r.sub+' \u00B7 ':'')+left+' min left', function(){ playContent(r.url,r.title,r.sub,{type:r.type,key:r._key,poster:r.poster,startAt:r.pos,from:'home'}); }); }
+        else tile('Movies', 'Find something to watch', 'Browse your library', function(){ goTo('movies'); });
+        tile('My TV', 'Teams and reminders', 'Everything you follow', function(){ goTo('mytv'); });
+        tile('TV Guide', 'On now and next', 'See the schedule', function(){ goTo('guide'); });
+        body.insertBefore(qs, body.firstChild); }
+    // Live TV: the panel on the right follows the highlighted channel.
+    function uicLiveShow(card){ var box=$('uc-live-info'); if(!box||!card) return; var c=chanById(card.getAttribute('data-ch')); if(!c) return;
+        var info=parseLiveName(c.name), pr={cur:null,next:null}; try{ pr=currentProgramme(c)||pr; }catch(e){}
+        function line(k,p,cls){ if(!p||!p.title) return ''; var t=''; try{ t=p.start?(' \u00B7 '+TimeService.fmtTime(+p.start)+(p.end?(' to '+TimeService.fmtTime(+p.end)):'')):''; }catch(e){}
+            return '<div class="'+cls+'"><b>'+k+'</b>'+esc(p.title)+esc(t)+'</div>'; }
+        var guide=line('Now',pr.cur,'uli-now')+line('Next',pr.next,'uli-next');
+        box.innerHTML='<div class="uli-art">'+(c.logo?'<img src="'+esc(c.logo)+'" alt="" onerror="this.remove()"/>':esc((info.name||'?').charAt(0).toUpperCase()))+'</div>'+
+            '<div><div class="uli-name">'+esc(info.name||c.name)+'</div><div class="uli-sub">'+esc([c.genre&&!/^Cat /.test(c.genre)?c.genre:'', (info.tags||[]).join(' ')].filter(Boolean).join(' \u00B7 '))+'</div></div>'+
+            (guide?'<div class="uli-box">'+guide+'</div>':'<div class="uli-box"><div class="uli-next">No guide information for this channel.</div></div>')+
+            '<div class="uli-hint">Press OK to watch. Hold OK for favourites and more options.</div>'; }
+    function uicLiveInit(){ var v=$('view-live'), grid=$('live-grid'); if(!v||!grid) return;
+        if(!$('uc-live-info')){ var box=document.createElement('div'); box.id='uc-live-info'; v.appendChild(box);
+            var pick=function(ev){ var t=ev.target&&ev.target.closest?ev.target.closest('.live-card'):null; if(t) uicLiveShow(t); };
+            grid.addEventListener('navfocus',pick); grid.addEventListener('mouseover',pick); }
+        uicLiveShow(grid.querySelector('.live-card.focused')||grid.querySelector('.live-card')); }
+    // Home is drawn by renderHome (which build.py also patches), so the strip is added after it has run rather than inside it.
+    var _uicRenderHome=renderHome; renderHome=function(){ var r=_uicRenderHome.apply(this,arguments); if(uiC()){ try{ uicHome(); }catch(_u){} } return r; };
     // League page: lift the next match (or the one being played) into a large card next to the latest results.
     function uicLeague(body,sn){
         var head=body.querySelector('.ssn-head'); if(!head||head.classList.contains('uc-lhead')) return; head.classList.add('uc-lhead'); head.style.background='none';
@@ -9626,7 +9699,8 @@ var Pin=(function(){
         var sl=$('live-section-label'); if(sl){ var lbl=(S.liveQ)?('Results for “'+S.liveQ+'”'):((S.liveGenre&&S.liveGenre!=='All')?S.liveGenre:'All channels');
             var sortLbl=S._liveSmart?'Biggest matches first':labelOf(LIVE_SORTS,S.liveSort,S.liveDir); sl.textContent=lbl+((!S.liveQ&&sortLbl)?(' · '+sortLbl):''); }
         liveRenderMore();
-        var mvb=$('live-multiview'); if(mvb) mvb.classList.toggle('hidden', !mvAvailable()); }
+        var mvb=$('live-multiview'); if(mvb) mvb.classList.toggle('hidden', !mvAvailable());
+        if(uiC()){ try{ uicLiveInit(); }catch(_u){} } }
     // Auto-load the next batch when the user scrolls near the bottom of the Live grid.
     function wireLiveLazyLoad(){ var sc=$('live-grid'); if(!sc) return;
         var host=sc.closest('.scroll-body')||sc;
