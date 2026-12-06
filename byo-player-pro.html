@@ -534,7 +534,11 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   /* Home in two columns, as in the mockup. Today's other rows follow underneath on the right. */
   .stage.ui-c #home-body.uc-home2 { display:grid !important; grid-template-columns:452px minmax(0,1fr); column-gap:40px; align-content:start; padding-top:8px !important; }
   .stage.ui-c #home-body.uc-home2 > * { grid-column:2; min-width:0; }
-  .stage.ui-c #home-body.uc-home2 > .uc-load { grid-column:1 / span 2; }
+  .stage.ui-c #home-body.uc-home2 > .uc-load { grid-column:2; gap:40px; margin:12px 0 26px; padding:0 0 26px; }
+  .stage.ui-c #home-body.uc-home2 > .uc-load.slim { margin:12px 0 18px; padding:16px 22px; }
+  .stage.ui-c #home-body.uc-home2 > .uc-load .uc-ld-h { font-size:52px; }
+  .stage.ui-c #home-body.uc-home2 > .uc-load .uc-ld-p { font-size:23px; }
+  .stage.ui-c #home-body.uc-home2 > .uc-load + .uc-hr { padding-top:0; }
   .stage.ui-c #home-body.uc-home2 > .uc-qs { grid-column:1; grid-row:1 / span 60; align-self:start; position:sticky; top:var(--tbh,93px); margin:0 !important; padding:34px 36px 40px 0; border-right:1px solid #30343c; min-height:calc(100vh - 190px); box-sizing:border-box; gap:22px; }
   .stage.ui-c #home-body.uc-home2 .uc-qs-hi { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:46px; font-weight:700; letter-spacing:-.02em; }
   .stage.ui-c #home-body.uc-home2 .uc-qs-clock { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:36px; font-weight:700; }
