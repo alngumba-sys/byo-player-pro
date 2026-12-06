@@ -1,6 +1,6 @@
 {
-  "versionCode": 280,
-  "versionName": "3.37.95",
+  "versionCode": 281,
+  "versionName": "3.37.96",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "New look preview: library loading screen that shows Live TV, Series and Movies as they arrive, and the player and stream problem panel in the new look."
+  "notes": "New look preview: Sports opens on what is on now or next with the rest of today beside it, and the Guide names the highlighted programme in full above the grid."
 }
