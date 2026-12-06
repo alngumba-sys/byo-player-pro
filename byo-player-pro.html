@@ -395,6 +395,9 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
 /* Ask (new look): left aligned like the mockup, the ask box ringed in amber, examples under a small heading. */
 .stage.ui-c .ask-home { align-items:flex-start; padding:40px 72px; }
 .stage.ui-c .ask-hero { text-align:left; }
+.stage.ui-c .ask-wrap, .stage.ui-c .ask-home, .stage.ui-c #view-ask { background:#17191d !important; }
+.stage.ui-c .ask-h1, .stage.ui-c .ask-sub { text-align:left !important; margin-left:0 !important; }
+.stage.ui-c #ask-surprise { background:var(--accent) !important; color:#1d1300; }
 .stage.ui-c .ask-h1 { font-size:72px; line-height:1.05; margin:0; }
 .stage.ui-c .ask-sub { margin:12px 0 30px; font-size:26px; }
 .stage.ui-c .ask-mic { max-width:1200px; height:110px; border-radius:16px; border:2px solid #30343c; }
@@ -406,6 +409,7 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
 .stage.ui-c .ask-chips-label { margin:40px 0 14px; }
 .stage.ui-c .ask-chip { border-radius:12px; border-color:transparent; height:64px; }
 .stage.ui-c .ask-back { background:var(--bg-panel); }
+.uc-only { display:none !important; } .stage.ui-c .uc-only { display:inline-flex !important; }
 .uc-load { display:none; }
 .stage.ui-c .uc-load { display:flex; gap:56px; align-items:center; margin:8px 4px 34px; padding:8px 0 30px; border-bottom:1px solid var(--uc-line,#30343c); }
 .stage.ui-c .uc-ld-l { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:18px; }
@@ -8752,7 +8756,8 @@ var Pin=(function(){
     function uicWord(el, html){ if(!el) return; if(uiC()){ if(el.__o==null) el.__o=el.innerHTML; if(el.innerHTML!==html) el.innerHTML=html; } else if(el.__o!=null){ el.innerHTML=el.__o; el.__o=null; } }
     var _uicRWO=renderWhatsOn; renderWhatsOn=function(){ var r=_uicRWO.apply(this,arguments); try{ var v=$('view-now'); uicWord(v.querySelector('.won-title'),'On now'); var ws=v.querySelector('.won-sub'), wc=$('won-count');
         if(ws&&ws.firstChild&&ws.firstChild.nodeType===3){ if(uiC()){ if(ws.__o==null) ws.__o=ws.firstChild.nodeValue; ws.firstChild.nodeValue='What is playing this minute, by kind.'; } else if(ws.__o!=null){ ws.firstChild.nodeValue=ws.__o; ws.__o=null; } } }catch(_u){} return r; };
-    var _uicRAH=renderAskHome; renderAskHome=function(){ var r=_uicRAH.apply(this,arguments); try{ var v=$('view-ask'); uicWord(v.querySelector('.ask-h1'),'Ask'); uicWord(v.querySelector('.ask-sub'),'Say what you feel like watching, in your own words.'); }catch(_u){} return r; };
+    var _uicRAH=renderAskHome; renderAskHome=function(){ var r=_uicRAH.apply(this,arguments); try{ var v=$('view-ask'); uicWord(v.querySelector('.ask-h1'),'Ask'); uicWord(v.querySelector('.ask-sub'),'Say what you feel like watching, in your own words.');
+            var q=v.querySelector('.ask-quick'), tb=$('uc-ask-type'); if(q&&!tb){ tb=document.createElement('button'); tb.className='ask-big uc-only'; tb.id='uc-ask-type'; tb.setAttribute('data-focusable','true'); tb.tabIndex=0; tb.textContent='Type'; tb.addEventListener('click',function(){ goTo('search'); }); q.insertBefore(tb,q.firstChild); } }catch(_u){} return r; };
     // Stream problem panel (new look): same message and buttons, with the channel or title named on top.
     var _uicSPE=showPlayerError; showPlayerError=function(info){ var r=_uicSPE.apply(this,arguments);
         try{ var bx=$('player-msg'); bx.removeAttribute('data-k');

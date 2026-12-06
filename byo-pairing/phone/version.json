@@ -1,6 +1,6 @@
 {
-  "versionCode": 288,
-  "versionName": "3.37.103",
+  "versionCode": 289,
+  "versionName": "3.37.104",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "New look preview: Speed and Episodes buttons in the movie and series player, and Parental PIN and Language tiles on My TV."
+  "notes": "New look preview: Ask screen fixes (graphite background, left aligned text, amber Surprise me) and a Type button that opens Search."
 }
