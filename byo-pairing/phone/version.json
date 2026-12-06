@@ -1,6 +1,6 @@
 {
-  "versionCode": 302,
-  "versionName": "3.37.118",
+  "versionCode": 303,
+  "versionName": "3.37.119",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Movies and series no longer wait behind a connection that is slow to answer."
+  "notes": "Series show as soon as they are loaded, and a slow connection no longer holds movies and series back."
 }

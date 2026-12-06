@@ -23,7 +23,7 @@
     var Multi=(function(){
         var REG={};                 // emby/jellyfin item id -> api of the server it belongs to
         var report=[];              // last load result per source
-        var loading=false, tok=0, lastList=null, lastResults=null, lastTok=0, lastOnly=null;
+        var curLoad=null, loading=false, tok=0, lastList=null, lastResults=null, lastTok=0, lastOnly=null;
         function st(){ return Store.settings||(Store.settings={}); }
         function on(){ return !!st().combineSources; }
         function keyOf(pl){ return pl.mode+'|'+(pl.mode==='m3u'?(pl.url||''):((pl.server||'')+'|'+(pl.user||''))); }
@@ -229,17 +229,26 @@
             // load first (a TV with little memory closed the screen when these lists were read while another connection
             // was still coming in). Never longer: a connection that hangs must not hold movies and series back.
             var myTok=tok, waited=0; (function wait(){ if(loading&&myTok===tok&&waited++<15) return setTimeout(wait,2000); if(waited>1) crumb('movies and series for '+src.name+' waited '+(waited*2)+'s for the other connections'); go(); })();
+            // Put what has arrived into the library. `fin` = both lists are in (also saves the copy on the TV); otherwise it
+            // is the series list on its own, shown as soon as it is read instead of waiting for the much larger movie list.
+            // While another connection is still loading, the lists go into that load's results straight away (a slow
+            // or hanging connection used to keep movies and series off screen until it gave up, up to 10 minutes).
+            function show(fin, n){
+                var arr=null, lst=null, only;
+                if(lastResults&&lastResults.indexOf(out)>=0&&lastTok===tok){ arr=lastResults; lst=lastList; }
+                else if(lastOnly&&lastOnly.results.indexOf(out)>=0&&lastOnly.tok===tok){ arr=lastOnly.results; lst=lastOnly.list; only=lastOnly.cfg; }
+                if(arr&&!loading){
+                    if(apply(arr, { quiet:true, keepFilters:true, only:only })&&fin) saveSnap(lst);
+                    renderPlaylists(); renderActive(); if(fin) publish();
+                    try{ setToast((fin?'Movies and series':'Series')+' added from '+src.name+'.'); }catch(_e){} return; }
+                if(loading&&curLoad&&curLoad.tok===tok&&!curLoad.opts.refresh&&curLoad.results.indexOf(out)>=0){
+                    try{ apply(curLoad.results.filter(Boolean), { quiet:true, keepFilters:true, only:curLoad.opts.only }); renderActive();
+                        crumb((fin?'movies and series':'series')+' for '+src.name+' shown while other connections still load');
+                        setToast((fin?'Movies and series':'Series')+' added from '+src.name+'.'); }catch(_e){} return; }   // the load's own finish saves the copy
+                if(n<(fin?60:6)) setTimeout(function(){ show(fin, n+1); }, 5000); }
             function go(){ vodViaXtream(pl, src, out, idx, function(){ phase(src.key,null); VS.n=Math.max(0,VS.n-1); if(!VS.n) VS.refresh=false; vodStat();
                 if(!(out.movies.length||out.series.length)) return;
-                (function tryApply(n){
-                    var arr=null, lst=null;
-                    if(lastResults&&lastResults.indexOf(out)>=0&&lastTok===tok){ arr=lastResults; lst=lastList; }
-                    else if(lastOnly&&lastOnly.results.indexOf(out)>=0&&lastOnly.tok===tok){ arr=lastOnly.results; lst=lastOnly.list; }
-                    if(arr&&!loading){
-                        if(apply(arr, { quiet:true, keepFilters:true, only:(arr===lastResults?undefined:lastOnly.cfg) })) saveSnap(lst);
-                        renderPlaylists(); renderActive(); publish();
-                        try{ setToast('Movies and series added from '+src.name+'.'); }catch(_e){} return; }
-                    if(n<60) setTimeout(function(){ tryApply(n+1); }, 5000); })(0); }); } }
+                show(true, 0); }, function(){ if(out.series.length) show(false, 0); }); } }
         // Provider list (Xtream JSON) in the Android app: downloaded natively, made compact natively (short keys, no
         // plots, newest titles first when it is over budget), then read into the page.
         function listViaNative(url, kind, budgetMB, src, ok, bad, fullName, pre){
@@ -428,7 +437,7 @@
             (Store.savedPlaylists||[]).forEach(function(pl){ if(pl&&pl.use&&pl.use[k]===false) pl.use[k]=true; }); Store.save(); try{ rebuildForUse(); }catch(e){} try{ publish(); }catch(e){} if(cb) setTimeout(cb,300); };
         window.__byoCounts=function(){ return { live:(S.live||[]).length, movies:(S.movies||[]).length, series:(S.series||[]).length, mg:S.moviesGenre, sg:S.seriesGenre, pm:profFilter(S.movies||[]).length }; };
         window.__byoLibLog=function(){ return (S._libLog||[]).slice(); };
-        function vodViaXtream(pl, src, out, idx, done){
+        function vodViaXtream(pl, src, out, idx, done, part){
             var sx=window.__splitXtream&&window.__splitXtream(pl.url||''); if(!sx){ crumb(src.name+': movies and series left out (not an Xtream link)'); return done(); }
             var api; try{ api=xtreamApi(sx.server,sx.user,sx.pass); }catch(e){ return done(); }
             src.api=api; var lim=xLimits(); try{ var cut=vodCuts()[src.key]||0; if(cut){ lim=Math.max(2, Math.floor(lim/Math.pow(2,cut))); crumb(src.name+': reading up to '+lim+' MB per list on this TV'); } }catch(_c){}
@@ -445,7 +454,9 @@
             // Series first (the smaller list), movies only once series are in: never two big lists in memory at once.
             var mvGo=false; function then(){ if(mvGo) return; mvGo=true; setTimeout(movies, 1500); }
             listViaNative(api.seriesList, 'series', lim, src, function(arr,note,meta){ se=tagItems(arr.map(function(o0,i){ return mapX('series',api,o0,i); }), idx, src); arr=null;
-                    if(meta&&meta.kept<meta.total) P.series={ full:fullNameOf(src,'series'), kept:meta.kept, total:meta.total, done:{}, searched:{} }; vodStat('series','ready',{ kept:se.length, total:(meta&&meta.total)||se.length }); one(); then(); },
+                    if(meta&&meta.kept<meta.total) P.series={ full:fullNameOf(src,'series'), kept:meta.kept, total:meta.total, done:{}, searched:{} }; vodStat('series','ready',{ kept:se.length, total:(meta&&meta.total)||se.length });
+                    try{ if(left>1&&se.length){ out.series=se; if(xcats) catApply(out.series,xcats.series); if(out._held) out._held.series=false; if(part) part(); } }catch(_p){}
+                    one(); then(); },
                 function(e){ crumb(src.name+': series not loaded ('+e+')'); vodStat('series','fail'); one(); then(); }, fullNameOf(src,'series'), function(){ dropHeld(src,out,'series'); });
         }
         // An M3U link from an Xtream panel (get.php?username=..&password=..) in the Android app: load it through the
@@ -670,7 +681,7 @@
             if(!opts.quiet){ setStatus('Loading '+list.length+' connection'+(list.length===1?'':'s')+'…','info'); mtok=showConnectModal(); }
             else if(!opts.only&&!opts.silent){ setToast('Loading your connections…'); }
             if(!opts.only) renderPlaylists();
-            var results=new Array(list.length), left=list.length;
+            var results=new Array(list.length), left=list.length; curLoad={ results:results, tok:my, opts:opts };
             if(!opts.silent&&(!opts.only||opts.quiet)){ window.__byoLib={ total:list.length, done:0, failed:0 }; try{ window.__byoLibTick&&window.__byoLibTick(); }catch(_e){} }
             var early=false;
             list.forEach(function(pl,i){ loadOne(pl, i, function(r){ results[i]=r; try{ if(window.__byoLib){ window.__byoLib.done++; if(!(r&&r.ok)) window.__byoLib.failed++; window.__byoLibTick&&window.__byoLibTick(); } }catch(_e){} if(--left>0){
@@ -685,7 +696,7 @@
                         setTimeout(function(){ if(my!==tok) return; loadOne(list[i], i, function(r){ if(r&&r.ok) results[i]=r; step(); }); }, 3000); })(); return; }
                 finish(); }); });
             function finish(){
-                loading=false; if(mtok!==null&&mtok!==_connectToken){ renderPlaylists(); return; }
+                loading=false; if(curLoad&&curLoad.tok===my) curLoad=null; if(mtok!==null&&mtok!==_connectToken){ renderPlaylists(); return; }
                 var done=apply(results, opts);
                 if(done&&results.every(function(r){ return r&&r.ok; })) saveSnap(list);
                 if(!opts.only){ if(done) Store.cfg=cfgKeep({mode:'multi',name:'All connections'}); Store.save(); }

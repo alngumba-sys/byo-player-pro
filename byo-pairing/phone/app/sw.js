@@ -1,5 +1,5 @@
 // BYO Player service worker, written by make_web.py. Do not edit by hand.
-var CACHE='byo-shell-3.37.118';
+var CACHE='byo-shell-3.37.119';
 var SHELL=['./','index.html','hls.min.js','pwainstall.js','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(SHELL); }).then(function(){ return self.skipWaiting(); }));
