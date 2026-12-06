@@ -1,6 +1,6 @@
 {
-  "versionCode": 284,
-  "versionName": "3.37.99",
+  "versionCode": 285,
+  "versionName": "3.37.100",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "New look preview: Watch history with day headings, filters and Continue, Downloads with filters, and new page titles on Recordings, Replay, On now, My TV and Ask."
+  "notes": "New look preview: Replay, On now, Multi-View and the movie and series pages in the new look."
 }

@@ -353,6 +353,28 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
 .stage.ui-c .won-sub, .stage.ui-c .ask-sub, .stage.ui-c .mvh-sub { color:var(--fg-dim); }
 .stage.ui-c .won-count { margin-left:10px; }
 .stage.ui-c .mytv-head { margin-bottom:22px; }
+/* Replay, On now, Multi-View and title pages (new look): today's lists in the mockup's panels, rings and type. */
+.stage.ui-c .replay-col { background:transparent; padding:0; }
+.stage.ui-c .replay-col > div:first-child:not(.replay-scroll) { font-size:19px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--fg-dim); margin:0 6px 12px; }
+.stage.ui-c .replay-row { background:var(--bg-panel); border-radius:12px; font-size:24px; font-weight:600; }
+.stage.ui-c .replay-row .r-right { color:var(--fg-dim); font-weight:500; }
+.stage.ui-c .replay-row.sel { background:var(--accent); color:#1d1300; }
+.stage.ui-c .replay-row.sel .r-right { color:#1d1300; }
+.stage.ui-c .replay-row.sel .replay-cnt { background:rgba(29,19,0,.18); color:#1d1300; }
+.stage.ui-c .replay-row.focused, .stage.ui-c .won-tab.focused, .stage.ui-c .won-time.focused, .stage.ui-c .won-card.focused, .stage.ui-c .episode.focused { box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); transform:none; }
+.stage.ui-c .won-tab { border-radius:12px; background:var(--bg-panel); }
+.stage.ui-c .won-tab.active-tab { background:var(--accent); color:#1d1300; }
+.stage.ui-c .won-time { border-color:#30343c; }
+.stage.ui-c .won-time.active-time { background:#30343c; }
+.stage.ui-c .won-count { color:var(--accent); background:rgba(255,176,32,.14); }
+.stage.ui-c .won-row-title, .stage.ui-c .won-row-title.live { font-size:19px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--fg-dim); }
+.stage.ui-c .won-card, .stage.ui-c .won-hero { border-radius:16px; }
+.stage.ui-c .won-hero { border-left-color:var(--accent); }
+.stage.ui-c .mv-start, .stage.ui-c .rec-pill.on { color:#1d1300; }
+.stage.ui-c .detail-info h2 { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-weight:700; }
+.stage.ui-c .episode { border-radius:14px; }
+.stage.ui-c .detail-actions .ghost-btn.focused, .stage.ui-c .detail-actions .play-btn.focused { box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); transform:none; }
+.stage.ui-c .detail-actions .ghost-btn.focused { background:var(--accent); color:#1d1300; }
 .uc-load { display:none; }
 .stage.ui-c .uc-load { display:flex; gap:56px; align-items:center; margin:8px 4px 34px; padding:8px 0 30px; border-bottom:1px solid var(--uc-line,#30343c); }
 .stage.ui-c .uc-ld-l { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:18px; }
