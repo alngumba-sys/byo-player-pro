@@ -115,6 +115,7 @@ public class PlayerActivity extends Activity {
     private int retries = 0;
     private final Handler h = new Handler(Looper.getMainLooper());
 
+    private int ACC = 0x22DDE2, ACC2 = 0x2FD4E8, PBG = 0x0B1220;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -122,6 +123,8 @@ public class PlayerActivity extends Activity {
         hideSystemUi();
 
         Intent in = getIntent();
+        // New look: the web side records the chosen look; the player follows it (amber on graphite).
+        try { if ("c".equals(getSharedPreferences("byo_ui", MODE_PRIVATE).getString("look", ""))) { ACC = 0xFFB020; ACC2 = 0xFFB020; PBG = 0x17191D; } } catch (Exception ignored) {}
         try { String gj = in.getStringExtra(EXTRA_GUARD); if (gj != null) guard = new JSONObject(gj); } catch (Exception ignored) {}
         if (guard != null) h.postDelayed(accessCheck, 20000);
         String url = in.getStringExtra(EXTRA_URL);
@@ -684,7 +687,7 @@ public class PlayerActivity extends Activity {
         errorText.setTextColor(Color.WHITE); errorText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         errorText.setGravity(Gravity.CENTER); errorText.setPadding(dp(28), dp(22), dp(28), dp(22)); errorText.setVisibility(View.GONE);
         errorText.setLineSpacing(0, 1.2f);
-        { GradientDrawable eb = new GradientDrawable(); eb.setColor(0xE60B1220); eb.setCornerRadius(dp(18)); eb.setStroke(dp(1), 0x5522DDE2); errorText.setBackground(eb); }
+        { GradientDrawable eb = new GradientDrawable(); eb.setColor((0xE6000000 | PBG)); eb.setCornerRadius(dp(18)); eb.setStroke(dp(1), (0x55000000 | ACC)); errorText.setBackground(eb); }
         { FrameLayout.LayoutParams elp = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER); elp.setMargins(dp(40), 0, dp(40), 0); root.addView(errorText, elp); }
 
         // Minimal top bar: back arrow, a single compact title badge, favourite icon - nothing else
@@ -692,14 +695,14 @@ public class PlayerActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL); bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(10), dp(12), dp(14), dp(16));
-        bar.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xB30B1220, 0x000B1220}));
+        bar.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{(0xB3000000 | PBG), PBG}));
         bar.addView(pill("‹", 30, v -> finishWith("ok"), false), new LinearLayout.LayoutParams(dp(44), dp(44)));
         LinearLayout texts = new LinearLayout(this); texts.setOrientation(LinearLayout.VERTICAL);
         titleView = new TextView(this); titleView.setText(title == null ? "" : title); titleView.setTextColor(Color.WHITE);
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16); titleView.setTypeface(Typeface.DEFAULT_BOLD);
         titleView.setMaxLines(1); titleView.setEllipsize(android.text.TextUtils.TruncateAt.END);
         texts.addView(titleView);
-        subView = new TextView(this); subView.setText(sub == null ? "" : sub); subView.setTextColor(0xFF2FD4E8);
+        subView = new TextView(this); subView.setText(sub == null ? "" : sub); subView.setTextColor((0xFF000000 | ACC2));
         subView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12); subView.setVisibility(sub == null || sub.isEmpty() ? View.GONE : View.VISIBLE);
         texts.addView(subView);
         bar.addView(texts, new LinearLayout.LayoutParams(0, -2, 1f));
@@ -801,11 +804,11 @@ public class PlayerActivity extends Activity {
         view.setShowPreviousButton(false);
         view.setShowNextButton(false);
         View bottomBar = view.findViewById(androidx.media3.ui.R.id.exo_bottom_bar);
-        if (bottomBar != null) bottomBar.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x000B1220, 0xE60B1220}));
+        if (bottomBar != null) bottomBar.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{PBG, (0xE6000000 | PBG)}));
         androidx.media3.ui.DefaultTimeBar timeBar = view.findViewById(androidx.media3.ui.R.id.exo_progress);
         if (timeBar != null) {
-            timeBar.setPlayedColor(0xFF2FD4E8); timeBar.setScrubberColor(0xFF2FD4E8);
-            timeBar.setBufferedColor(0x552FD4E8); timeBar.setUnplayedColor(0x33FFFFFF);
+            timeBar.setPlayedColor((0xFF000000 | ACC2)); timeBar.setScrubberColor((0xFF000000 | ACC2));
+            timeBar.setBufferedColor((0x55000000 | ACC2)); timeBar.setUnplayedColor(0x33FFFFFF);
         }
         highlightFocus(view);
     }
@@ -825,7 +828,7 @@ public class PlayerActivity extends Activity {
         if (v instanceof androidx.media3.ui.DefaultTimeBar) return;
         android.graphics.drawable.StateListDrawable sl = new android.graphics.drawable.StateListDrawable();
         // Pill/circle ring drawn a few dp INSIDE the button's own bounds, so nothing around it can cut it off.
-        GradientDrawable on = new GradientDrawable(); on.setColor(0x552FD4E8); on.setStroke(dp(3), 0xFF2FD4E8); on.setCornerRadius(dp(999));
+        GradientDrawable on = new GradientDrawable(); on.setColor((0x55000000 | ACC2)); on.setStroke(dp(3), (0xFF000000 | ACC2)); on.setCornerRadius(dp(999));
         GradientDrawable off = new GradientDrawable(); off.setColor(v instanceof TextView && v != displayBtn ? 0x33FFFFFF : 0x00000000); off.setCornerRadius(dp(999));
         int ins = dp(3);
         sl.addState(new int[]{ android.R.attr.state_focused }, new android.graphics.drawable.InsetDrawable(on, ins)); sl.addState(new int[]{}, new android.graphics.drawable.InsetDrawable(off, ins));
@@ -853,7 +856,7 @@ public class PlayerActivity extends Activity {
             if (focusHint == null) {
                 focusHint = new TextView(this); focusHint.setTextColor(Color.WHITE); focusHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14); focusHint.setTypeface(Typeface.DEFAULT_BOLD);
                 focusHint.setPadding(dp(14), dp(7), dp(14), dp(7)); focusHint.setAlpha(0f);
-                GradientDrawable bg = new GradientDrawable(); bg.setColor(0xE60B1220); bg.setStroke(dp(1), 0x33FFFFFF); bg.setCornerRadius(dp(999)); focusHint.setBackground(bg);
+                GradientDrawable bg = new GradientDrawable(); bg.setColor((0xE6000000 | PBG)); bg.setStroke(dp(1), 0x33FFFFFF); bg.setCornerRadius(dp(999)); focusHint.setBackground(bg);
                 FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START); lp.bottomMargin = dp(96); lp.leftMargin = dp(24);
                 rootLayout.addView(focusHint, lp);
             }
@@ -883,7 +886,7 @@ public class PlayerActivity extends Activity {
         if (alertBox == null) {
             alertBox = new LinearLayout(this); alertBox.setOrientation(LinearLayout.VERTICAL);
             alertBox.setPadding(dp(18), dp(14), dp(18), dp(14));
-            GradientDrawable bg = new GradientDrawable(); bg.setColor(0xEE0B1220); bg.setCornerRadius(dp(16)); bg.setStroke(dp(2), 0xFF22DDE2);
+            GradientDrawable bg = new GradientDrawable(); bg.setColor((0xEE000000 | PBG)); bg.setCornerRadius(dp(16)); bg.setStroke(dp(2), (0xFF000000 | ACC));
             alertBox.setBackground(bg); alertBox.setElevation(dp(12));
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(360), -2, Gravity.TOP | Gravity.END);
             lp.setMargins(0, dp(24), dp(24), 0);
@@ -894,7 +897,7 @@ public class PlayerActivity extends Activity {
         alertBox.addView(t);
         boolean canWatch = url != null && url.startsWith("http");
         if (canWatch) {
-            TextView w = new TextView(this); w.setTextColor(0xFF22DDE2); w.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14); w.setTypeface(Typeface.DEFAULT_BOLD);
+            TextView w = new TextView(this); w.setTextColor((0xFF000000 | ACC)); w.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14); w.setTypeface(Typeface.DEFAULT_BOLD);
             w.setText("Press OK to watch" + (chName != null && !chName.isEmpty() ? " on " + chName : "")); w.setPadding(0, dp(8), 0, 0);
             alertBox.addView(w);
             alertBox.setOnClickListener(v -> watchAlert());
@@ -924,7 +927,7 @@ public class PlayerActivity extends Activity {
         if (upNextBox == null) {
             upNextBox = new LinearLayout(this); upNextBox.setOrientation(LinearLayout.VERTICAL);
             upNextBox.setPadding(dp(22), dp(16), dp(22), dp(16));
-            GradientDrawable bg = new GradientDrawable(); bg.setColor(0xEE0B1220); bg.setCornerRadius(dp(16)); bg.setStroke(dp(2), 0xFF22DDE2);
+            GradientDrawable bg = new GradientDrawable(); bg.setColor((0xEE000000 | PBG)); bg.setCornerRadius(dp(16)); bg.setStroke(dp(2), (0xFF000000 | ACC));
             upNextBox.setBackground(bg); upNextBox.setElevation(dp(12));
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(440), -2, Gravity.BOTTOM | Gravity.END);
             lp.setMargins(0, 0, dp(32), dp(40));
@@ -932,7 +935,7 @@ public class PlayerActivity extends Activity {
             upNextBox.setOnClickListener(v -> playNextEpisode());
         }
         upNextBox.removeAllViews();
-        TextView lab = new TextView(this); lab.setTextColor(0xFF22DDE2); lab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13); lab.setTypeface(Typeface.DEFAULT_BOLD); lab.setText("UP NEXT");
+        TextView lab = new TextView(this); lab.setTextColor((0xFF000000 | ACC)); lab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13); lab.setTypeface(Typeface.DEFAULT_BOLD); lab.setText("UP NEXT");
         TextView t = new TextView(this); t.setTextColor(Color.WHITE); t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18); t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setText(n.sub == null || n.sub.isEmpty() ? n.title : n.sub); t.setPadding(0, dp(4), 0, 0);
         TextView st = new TextView(this); st.setTextColor(0xCCFFFFFF); st.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14); st.setText(n.title == null ? "" : n.title);
@@ -1002,10 +1005,10 @@ public class PlayerActivity extends Activity {
         View focusMe = null;
         for (int k = 0; k < labels.size(); k++) {
             final int kk = k; boolean on = k == sel;
-            TextView row = new TextView(this); row.setText((on ? "\u2713  " : "     ") + labels.get(k)); row.setTextColor(on ? 0xFF2FD4E8 : Color.WHITE); row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+            TextView row = new TextView(this); row.setText((on ? "\u2713  " : "     ") + labels.get(k)); row.setTextColor(on ? (0xFF000000 | ACC2) : Color.WHITE); row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
             row.setTypeface(on ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT); row.setFocusable(true); row.setClickable(true); row.setPadding(dp(14), dp(12), dp(14), dp(12));
             android.graphics.drawable.StateListDrawable sl = new android.graphics.drawable.StateListDrawable();
-            GradientDrawable fo = new GradientDrawable(); fo.setColor(0x552FD4E8); fo.setStroke(dp(2), 0xFF2FD4E8); fo.setCornerRadius(dp(12));
+            GradientDrawable fo = new GradientDrawable(); fo.setColor((0x55000000 | ACC2)); fo.setStroke(dp(2), (0xFF000000 | ACC2)); fo.setCornerRadius(dp(12));
             GradientDrawable no = new GradientDrawable(); no.setColor(0); no.setCornerRadius(dp(12));
             sl.addState(new int[]{ android.R.attr.state_focused }, fo); sl.addState(new int[]{}, no); row.setBackground(sl);
             row.setOnClickListener(v -> {
@@ -1050,18 +1053,18 @@ public class PlayerActivity extends Activity {
             JSONObject o = allEps.optJSONObject(i); if (o == null) continue;
             String sn = o.optString("s", "");
             if (!sn.equals(lastSeason)) { lastSeason = sn; TextView sh = new TextView(this); sh.setText(sn.length() > 0 ? "SEASON " + sn : "EPISODES");
-                sh.setTextColor(0xFF2FD4E8); sh.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12); sh.setTypeface(Typeface.DEFAULT_BOLD); sh.setLetterSpacing(0.12f); sh.setPadding(dp(6), dp(14), 0, dp(6)); list.addView(sh); }
+                sh.setTextColor((0xFF000000 | ACC2)); sh.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12); sh.setTypeface(Typeface.DEFAULT_BOLD); sh.setLetterSpacing(0.12f); sh.setPadding(dp(6), dp(14), 0, dp(6)); list.addView(sh); }
             final int idx = i; boolean isNow = i == now; double w = o.optDouble("w", 0);
             LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.VERTICAL); row.setFocusable(true); row.setClickable(true); row.setPadding(dp(14), dp(10), dp(14), dp(10));
             android.graphics.drawable.StateListDrawable sl = new android.graphics.drawable.StateListDrawable();
-            GradientDrawable fo = new GradientDrawable(); fo.setColor(0x552FD4E8); fo.setStroke(dp(2), 0xFF2FD4E8); fo.setCornerRadius(dp(12));
-            GradientDrawable no = new GradientDrawable(); no.setColor(isNow ? 0x332FD4E8 : 0x00000000); no.setCornerRadius(dp(12));
+            GradientDrawable fo = new GradientDrawable(); fo.setColor((0x55000000 | ACC2)); fo.setStroke(dp(2), (0xFF000000 | ACC2)); fo.setCornerRadius(dp(12));
+            GradientDrawable no = new GradientDrawable(); no.setColor(isNow ? (0x33000000 | ACC2) : 0x00000000); no.setCornerRadius(dp(12));
             sl.addState(new int[]{ android.R.attr.state_focused }, fo); sl.addState(new int[]{}, no); row.setBackground(sl);
             TextView t1 = new TextView(this); String tt = o.optString("t", "");
             t1.setText("E" + o.optString("n", String.valueOf(i + 1)) + (tt.length() > 0 ? "  \u00B7  " + tt : "")); t1.setTextColor(Color.WHITE); t1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
             t1.setTypeface(isNow ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT); t1.setMaxLines(1); t1.setEllipsize(android.text.TextUtils.TruncateAt.END); row.addView(t1);
             String st = isNow ? "\u25B6 Now playing" : (w >= 1 ? "\u2713 Watched" : (w > 0 ? Math.round(w * 100) + "% watched" : ""));
-            if (st.length() > 0) { TextView t2 = new TextView(this); t2.setText(st); t2.setTextColor(isNow ? 0xFF2FD4E8 : 0xFF8C97AB); t2.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12); t2.setPadding(0, dp(2), 0, 0); row.addView(t2); }
+            if (st.length() > 0) { TextView t2 = new TextView(this); t2.setText(st); t2.setTextColor(isNow ? (0xFF000000 | ACC2) : 0xFF8C97AB); t2.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12); t2.setPadding(0, dp(2), 0, 0); row.addView(t2); }
             row.setOnClickListener(v -> { if (idx == now) { hideEpisodes(); return; } pickIdx = idx; hideEpisodes(); finishWith("pickEp"); });
             LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2); rlp.setMargins(0, dp(2), 0, dp(2)); list.addView(row, rlp);
             if (isNow) focusMe = row;
@@ -1242,7 +1245,7 @@ public class PlayerActivity extends Activity {
         t.setOnClickListener(l); t.setFocusable(true); t.setClickable(true);
         { // visible highlight when the remote lands on it
             android.graphics.drawable.StateListDrawable sl = new android.graphics.drawable.StateListDrawable();
-            GradientDrawable fo = new GradientDrawable(); fo.setColor(0x6622DDE2); fo.setCornerRadius(dp(16)); fo.setStroke(dp(2), 0xFF22DDE2);
+            GradientDrawable fo = new GradientDrawable(); fo.setColor((0x66000000 | ACC)); fo.setCornerRadius(dp(16)); fo.setStroke(dp(2), (0xFF000000 | ACC));
             sl.addState(new int[]{android.R.attr.state_focused}, fo);
             android.graphics.drawable.Drawable base = t.getBackground();
             sl.addState(new int[]{}, base != null ? base : new android.graphics.drawable.ColorDrawable(0));

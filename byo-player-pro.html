@@ -410,6 +410,47 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
 .stage.ui-c .ask-chip { border-radius:12px; border-color:transparent; height:64px; }
 .stage.ui-c .ask-back { background:var(--bg-panel); }
 .uc-only { display:none !important; } .stage.ui-c .uc-only { display:inline-flex !important; }
+.uc-vh, .uc-back { display:none; }
+@media (min-width:940px) and (min-height:500px) {
+  /* Top bar as in the mockups: words only, amber line under the open section. */
+  .stage.ui-c .topbar .pc-av, .stage.ui-c .topbar .nav-item .now-pip, .stage.ui-c .topbar .brand .ic, .stage.ui-c .topbar .nav-item > .ic, .stage.ui-c .topbar .nav-item .dd-caret, .stage.ui-c .topbar .icon-btn[title] .ic, .stage.ui-c .topbar .profile-chip img, .stage.ui-c .topbar .profile-chip .avatar, .stage.ui-c .topbar .profile-chip .ic { display:none !important; }
+  .stage.ui-c .topbar .brand { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:30px !important; font-weight:700 !important; margin-right:26px; }
+  .stage.ui-c .topbar .nav { gap:26px !important; }
+  .stage.ui-c .topbar .nav-item, .stage.ui-c .topbar .icon-btn[title], .stage.ui-c .topbar .profile-chip { background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; width:auto !important; height:54px !important; padding:0 2px !important; font-size:24px !important; font-weight:500 !important; color:var(--fg-dim) !important; border-bottom:3px solid transparent !important; transform:none !important; }
+  .stage.ui-c .topbar .icon-btn[title]::after { content:attr(title); }
+  .stage.ui-c .topbar .icon-btn[title], .stage.ui-c .topbar .profile-chip { font-size:22px !important; font-weight:400 !important; }
+  .stage.ui-c .topbar .topbar-right { gap:30px !important; }
+  .stage.ui-c .topbar .nav-item.active-nav, .stage.ui-c .topbar .icon-btn.active-nav { color:#f5f5f3 !important; font-weight:700 !important; border-bottom-color:var(--accent) !important; }
+  .stage.ui-c .topbar .nav-item.active-nav::after { display:none !important; }
+  .stage.ui-c .topbar .nav-item.focused, .stage.ui-c .topbar .icon-btn[title].focused, .stage.ui-c .topbar .profile-chip.focused { color:#1d1300 !important; background:var(--accent) !important; border-radius:10px !important; padding:0 14px !important; border-bottom-color:transparent !important; }
+  /* Live TV on a wide screen: the app's own Groups panel (with counts) is the left column; no second list. */
+  #stage.ui-c #view-live.has-side #live-genres { display:none !important; }
+  #stage.ui-c #view-live.has-side .scroll-body { margin-left:0 !important; }
+  #stage.ui-c #view-live.has-side .live-grid { grid-template-columns:minmax(0,1fr) !important; }
+  .stage.ui-c #view-live.has-side .live-side { background:transparent !important; border:0 !important; }
+  .stage.ui-c .ls-head .ls-t { font-size:19px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--fg-dim); }
+  .stage.ui-c .ls-row { border-radius:12px !important; background:transparent !important; border:0 !important; }
+  .stage.ui-c .ls-row.on { background:var(--accent) !important; color:#1d1300 !important; }
+  .stage.ui-c .ls-row.on .ls-c, .stage.ui-c .ls-row.on .ls-ic, .stage.ui-c .ls-row.on .ls-name { color:#1d1300 !important; }
+  .stage.ui-c .ls-row.focused { box-shadow:0 0 0 3px var(--accent) !important; transform:none !important; }
+  /* Movies and Series: title, count and Sort only; no second filter row and no row above the posters. */
+  .stage.ui-c #view-movies .filter-row > *, .stage.ui-c #view-series .filter-row > * { display:none !important; }
+  .stage.ui-c #view-movies .filter-row > .uc-vh, .stage.ui-c #view-series .filter-row > .uc-vh { display:block !important; order:1; font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:48px; font-weight:700; letter-spacing:-.02em; line-height:1; }
+  .stage.ui-c #view-movies .filter-row > .count-tag, .stage.ui-c #view-series .filter-row > .count-tag { display:block !important; order:2; margin:10px auto 0 4px !important; font-size:22px !important; color:var(--fg-dim) !important; }
+  .stage.ui-c #view-movies .filter-row > .sort-btn, .stage.ui-c #view-series .filter-row > .sort-btn { display:inline-flex !important; order:3; }
+  .stage.ui-c #view-movies .filter-row, .stage.ui-c #view-series .filter-row { align-items:center !important; }
+  /* Home: no full width banner; the quick start strip leads into the rows. */
+  .stage.ui-c #home-body .h2-feat { display:none !important; }
+  /* Title page */
+  .stage.ui-c #view-detail { background:#17191d !important; }
+  #stage.ui-c .detail-hero-bg, #stage.ui-c .detail-hero::after { display:none !important; }
+  #stage.ui-c .detail-hero { align-items:flex-start !important; min-height:0 !important; padding:44px 72px 20px !important; }
+  #stage.ui-c .detail-poster { display:flex !important; width:340px !important; height:500px !important; align-self:flex-start !important; box-shadow:none !important; background-color:#22252b; border-radius:16px !important; }
+  #stage.ui-c .detail-info { max-width:1200px !important; }
+  .stage.ui-c .detail-info .uc-back { display:block; font-size:22px; color:var(--fg-dim); margin-bottom:10px; }
+  .stage.ui-c .detail-actions .play-btn, .stage.ui-c .detail-actions .ghost-btn { height:66px; font-size:23px; border-radius:12px; padding:0 28px; }
+  .stage.ui-c .detail-actions .ghost-btn { background:#22252b; }
+}
 .uc-load { display:none; }
 .stage.ui-c .uc-load { display:flex; gap:56px; align-items:center; margin:8px 4px 34px; padding:8px 0 30px; border-bottom:1px solid var(--uc-line,#30343c); }
 .stage.ui-c .uc-ld-l { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:18px; }
@@ -8557,8 +8598,11 @@ var Pin=(function(){
         if(!it){ box.innerHTML='<div class="uc-vi-p">Move to a title to see what it is about.</div>'; return; }
         var meta=[it.year, (it.rating&&it.rating!=='\u2013'&&+it.rating>0)?(it.rating+' / 10'):'', (it.genre&&!/^Cat /.test(it.genre))?it.genre:'', (kind==='series'&&it.seasons&&it.seasons.length)?(it.seasons.length+' season'+(it.seasons.length===1?'':'s')):''].filter(Boolean).join(' \u00B7 ');
         box.innerHTML='<div class="uc-vi-t">'+esc(it.title||'')+'</div>'+(meta?'<div class="uc-vi-m">'+esc(meta)+'</div>':'')+
-            '<div class="uc-vi-p">'+esc(it.plot||'Press OK for details, episodes and play.')+'</div>'; }
+            '<div class="uc-vi-p">'+esc(it.plot||(kind==='series'?'Press OK for episodes and details.':'Press OK for details and play.'))+'</div>'; }
     function uicVod(kind){ var isM=(kind==='movies'), v=$('view-'+kind), grid=$(kind+'-grid'); if(!v||!grid) return;
+        try{ var fr=v.querySelector('.filter-row'), vh=fr&&fr.querySelector('.uc-vh'); if(fr&&!vh){ vh=document.createElement('span'); vh.className='uc-vh'; vh.textContent=isM?'Movies':'Series'; fr.insertBefore(vh, fr.firstChild); }
+            var seen=false; Array.prototype.forEach.call(grid.children,function(ch){ if(ch.__it) seen=true; else if(!seen) ch.classList.add('uc-off'); });
+            var sb=grid.parentNode; Array.prototype.some.call(sb.children,function(ch){ if(ch===grid) return true; ch.classList.add('uc-off'); return false; }); }catch(_h){}
         var side=$('uc-side-'+kind), box=$('uc-vinfo-'+kind);
         if(!side){ side=document.createElement('div'); side.id='uc-side-'+kind; side.className='uc-side'; v.appendChild(side);
             box=document.createElement('div'); box.id='uc-vinfo-'+kind; box.className='uc-vinfo'; v.appendChild(box);
@@ -8758,6 +8802,12 @@ var Pin=(function(){
         if(ws&&ws.firstChild&&ws.firstChild.nodeType===3){ if(uiC()){ if(ws.__o==null) ws.__o=ws.firstChild.nodeValue; ws.firstChild.nodeValue='What is playing this minute, by kind.'; } else if(ws.__o!=null){ ws.firstChild.nodeValue=ws.__o; ws.__o=null; } } }catch(_u){} return r; };
     var _uicRAH=renderAskHome; renderAskHome=function(){ var r=_uicRAH.apply(this,arguments); try{ var v=$('view-ask'); uicWord(v.querySelector('.ask-h1'),'Ask'); uicWord(v.querySelector('.ask-sub'),'Say what you feel like watching, in your own words.');
             var q=v.querySelector('.ask-quick'), tb=$('uc-ask-type'); if(q&&!tb){ tb=document.createElement('button'); tb.className='ask-big uc-only'; tb.id='uc-ask-type'; tb.setAttribute('data-focusable','true'); tb.tabIndex=0; tb.textContent='Type'; tb.addEventListener('click',function(){ goTo('search'); }); q.insertBefore(tb,q.firstChild); } }catch(_u){} return r; };
+    // Title page (new look): poster on the left, a line back to where you came from, no full screen backdrop.
+    function uicDetail(it, from){ try{ if(!uiC()) return; var info=document.querySelector('#view-detail .detail-info'), po=$('detail-poster'); if(!info) return;
+            var bk=info.querySelector('.uc-back'); if(!bk){ bk=document.createElement('div'); bk.className='uc-back'; info.insertBefore(bk, info.firstChild); } bk.textContent='Back to '+from;
+            if(po&&it&&it.logo&&!po.querySelector('img')&&!(po.style.backgroundImage&&po.style.backgroundImage.indexOf('url(')>=0)){ po.style.backgroundImage='url("'+String(it.logo).replace(/"/g,'%22')+'")'; po.style.backgroundSize='cover'; var ic=po.querySelector('.ic'); if(ic) ic.style.display='none'; } }catch(_d){} }
+    var _uicOM=openMovie; openMovie=function(m){ var r=_uicOM.apply(this,arguments); uicDetail(m,'Movies'); return r; };
+    var _uicOS=openSeries; openSeries=function(x){ var r=_uicOS.apply(this,arguments); uicDetail(x,'Series'); return r; };
     // Stream problem panel (new look): same message and buttons, with the channel or title named on top.
     var _uicSPE=showPlayerError; showPlayerError=function(info){ var r=_uicSPE.apply(this,arguments);
         try{ var bx=$('player-msg'); bx.removeAttribute('data-k');
@@ -12022,7 +12072,7 @@ var Pin=(function(){
         rootEl.style.setProperty('--acc0',acc[0]); rootEl.style.setProperty('--acc1',acc[1]);   // the user's own accent, for the one screen the new look leaves alone
         var mode=resolveMode(t.mode); var stage=document.getElementById('stage');
         if(mode==='light') stage.setAttribute('data-mode','light'); else stage.removeAttribute('data-mode');
-        var _uc=t.look==='c'&&mode!=='light'; try{ document.body.classList.toggle('ui-c-on',_uc); }catch(_b){}
+        var _uc=t.look==='c'&&mode!=='light'; try{ document.body.classList.toggle('ui-c-on',_uc); }catch(_b){} try{ if(window.ByoAndroid&&ByoAndroid.setLook) ByoAndroid.setLook(_uc?'c':''); }catch(_b2){}
         stage.classList.toggle('ui-c', t.look==='c'&&mode!=='light');   // the new palette is a dark design; Light mode keeps today's look
         applyBrand(t.appName||'BYO Player');
     }

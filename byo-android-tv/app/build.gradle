@@ -12,7 +12,7 @@ android {
         multiDexEnabled true
         targetSdk 34
         versionCode 289
-        versionName "3.37.104"
+        versionName "3.37.105"
     }
 
     buildTypes {
