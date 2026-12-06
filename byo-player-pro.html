@@ -516,6 +516,48 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   #stage.ui-c #view-detail .episode.focused { box-shadow:inset 0 0 0 3px var(--accent) !important; transform:none !important; }
   #stage.ui-c #view-detail .episode.focused .ep-num { color:var(--accent) !important; }
 }
+.uc-hr { display:none; }
+@media (min-width:1100px) and (min-height:500px) {
+  /* Home in two columns, as in the mockup. Today's other rows follow underneath on the right. */
+  .stage.ui-c #home-body.uc-home2 { display:grid !important; grid-template-columns:452px minmax(0,1fr); column-gap:40px; align-content:start; padding-top:8px !important; }
+  .stage.ui-c #home-body.uc-home2 > * { grid-column:2; min-width:0; }
+  .stage.ui-c #home-body.uc-home2 > .uc-load { grid-column:1 / span 2; }
+  .stage.ui-c #home-body.uc-home2 > .uc-qs { grid-column:1; grid-row:1 / span 60; align-self:start; position:sticky; top:0; margin:0 !important; padding:34px 36px 40px 0; border-right:1px solid #30343c; min-height:calc(100vh - 190px); box-sizing:border-box; gap:22px; }
+  .stage.ui-c #home-body.uc-home2 .uc-qs-hi { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:46px; font-weight:700; letter-spacing:-.02em; }
+  .stage.ui-c #home-body.uc-home2 .uc-qs-clock { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:36px; font-weight:700; }
+  .stage.ui-c #home-body.uc-home2 .uc-qs-row { flex-direction:column; flex-wrap:nowrap; gap:16px; }
+  .stage.ui-c #home-body.uc-home2 .uc-qt { flex:0 0 auto; padding:26px 28px; border-radius:18px; gap:8px; }
+  .stage.ui-c #home-body.uc-home2 .uc-qt-k { font-size:20px; font-weight:700; letter-spacing:.1em; }
+  .stage.ui-c #home-body.uc-home2 .uc-qt-t { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:34px; font-weight:700; }
+  .stage.ui-c #home-body.uc-home2 .uc-qt-s { font-size:23px; white-space:normal; }
+  .stage.ui-c .uc-hr { display:block; padding-top:34px; margin-bottom:26px; }
+  .stage.ui-c .uc-hh { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:32px; font-weight:700; margin:0 0 16px; display:flex; align-items:baseline; gap:16px; }
+  .stage.ui-c .uc-hh span { font-family:Inter,system-ui,sans-serif; font-size:23px; font-weight:400; color:var(--fg-dim); }
+  .stage.ui-c .uc-on, .stage.ui-c .uc-ts { display:grid; gap:18px; margin-bottom:34px; }
+  .stage.ui-c .uc-on { grid-template-columns:repeat(4,minmax(0,1fr)); } .stage.ui-c .uc-ts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .stage.ui-c .uc-oc, .stage.ui-c .uc-tc { background:var(--bg-panel); border-radius:16px; cursor:pointer; box-sizing:border-box; min-width:0; }
+  .stage.ui-c .uc-oc { padding:20px 22px; display:flex; flex-direction:column; gap:12px; }
+  .stage.ui-c .uc-oc-top { display:flex; align-items:center; gap:14px; min-width:0; }
+  .stage.ui-c .uc-oc-top img, .stage.ui-c .uc-oc-top i { flex:0 0 64px; width:64px; height:44px; border-radius:8px; background:#30343c; object-fit:contain; display:block; }
+  .stage.ui-c .uc-oc-top b { font-size:27px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stage.ui-c .uc-oc-p { font-size:21px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stage.ui-c .uc-oc-bar { height:6px; border-radius:3px; background:#30343c; overflow:hidden; } .stage.ui-c .uc-oc-bar i { display:block; height:6px; border-radius:3px; background:var(--accent); }
+  .stage.ui-c .uc-tc { padding:24px 26px; display:flex; align-items:center; gap:26px; }
+  .stage.ui-c .uc-tc-t { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:46px; font-weight:700; color:var(--accent); flex:0 0 auto; font-variant-numeric:tabular-nums; }
+  .stage.ui-c .uc-tc-m { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
+  .stage.ui-c .uc-tc-m > div { display:flex; align-items:center; gap:12px; font-size:27px; font-weight:600; min-width:0; } .stage.ui-c .uc-tc-m span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stage.ui-c .uc-tc-m .uc-tc-av { width:40px !important; height:40px !important; border-radius:8px; border:0; background:#f5f5f3; color:#17191d; font-size:14px; flex:0 0 40px; }
+  .stage.ui-c .uc-tc-r { flex:0 0 auto; max-width:220px; text-align:right; font-size:20px; line-height:1.25; color:var(--fg-dim); }
+  .stage.ui-c .uc-oc.focused, .stage.ui-c .uc-tc.focused { box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); }
+  .stage.ui-c .uc-nl { display:flex; gap:20px; }
+  .stage.ui-c .uc-nl .poster-card { flex:0 0 150px !important; width:150px !important; }
+  .stage.ui-c .uc-nl .poster-card .poster { height:198px !important; border-radius:12px !important; }
+  .stage.ui-c .uc-nl .poster-card .badge, .stage.ui-c .uc-nl .poster-card .cnt-badge, .stage.ui-c .uc-nl .poster-card .p-sub, .stage.ui-c .uc-nl .poster-card .new-badge { display:none !important; }
+  .stage.ui-c .uc-nl .poster-card .poster-ph { font-size:17px !important; }
+  .stage.ui-c .uc-nl .poster-card .p-title { font-size:20px !important; font-weight:400 !important; color:var(--fg-dim); }
+  .stage.ui-c .uc-nl .poster-card.focused { box-shadow:none !important; transform:none !important; }
+  .stage.ui-c .uc-nl .poster-card.focused .poster { box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent) !important; }
+}
 .uc-load { display:none; }
 .stage.ui-c .uc-load { display:flex; gap:56px; align-items:center; margin:8px 4px 34px; padding:8px 0 30px; border-bottom:1px solid var(--uc-line,#30343c); }
 .stage.ui-c .uc-ld-l { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:18px; }
@@ -8586,8 +8628,11 @@ var Pin=(function(){
         n=n.replace(/\s*@.*$/,'').replace(/(^|[\s\/\-|(\[])(4k|uhd|fhd|hd|sd|2160p?|1080p?|720p?)(?=$|[\s\/\-|)\]])/ig,'$1').replace(/[\s\/\-|()\[\]]+$/,'').replace(/\s{2,}/g,' ').trim();
         return { name:n||raw, q:q }; }
     // Home: a quick start strip above everything else. One press on the first tile returns to the last channel.
-    function uicHome(){ var body=$('home-body'); if(!body) return; var old=body.querySelector('.uc-qs'); if(old) old.remove();
-        if(!((S.live&&S.live.length)||(S.movies&&S.movies.length)||(S.series&&S.series.length))){ try{ uicLoad(); }catch(_l){} return; }   // nothing connected yet: the strip would lead nowhere
+    // Home (new look), as in the mockup: the left column is where you left off (live TV, a series, a film, your
+    // list); the right column is what is on now on your most watched channels, tonight's sport, and new titles.
+    function uicHome(){ var body=$('home-body'); if(!body) return; ['.uc-qs','.uc-hr'].forEach(function(q){ var o=body.querySelector(q); if(o) o.remove(); });
+        var has=(S.live&&S.live.length)||(S.movies&&S.movies.length)||(S.series&&S.series.length); body.classList.toggle('uc-home2',!!has);
+        if(!has){ try{ uicLoad(); }catch(_l){} return; }   // nothing connected yet: the columns would lead nowhere
         var hr=new Date().getHours(), hi=hr<12?'Good morning':(hr<18?'Good afternoon':'Good evening'), clock=''; try{ clock=TimeService.fmtTime(Date.now()); }catch(e){}
         var qs=document.createElement('div'); qs.className='uc-qs';
         qs.innerHTML='<div class="uc-qs-h"><div class="uc-qs-hi">'+esc(hi)+'</div><div class="uc-qs-clock">'+esc(clock)+'</div></div>';
@@ -8595,15 +8640,36 @@ var Pin=(function(){
         function tile(k,t,sub,go){ var el=document.createElement('div'); el.className='uc-qt'; el.setAttribute('data-focusable','true'); el.tabIndex=0;
             el.innerHTML='<div class="uc-qt-k">'+esc(k)+'</div><div class="uc-qt-t">'+esc(t)+'</div><div class="uc-qt-s">'+esc(sub)+'</div>'; el.addEventListener('click',go); row.appendChild(el); }
         var lc=null; try{ lc=lastChannel(); }catch(e){}
-        if(lc) tile('Resume live TV', uicChan(lc.name).name, 'The channel you watched last', function(){ playLiveByChannel(lc); });
+        if(lc) tile('Resume live TV', uicChan(lc.name).name, 'The channel you watched last. Press OK', function(){ playLiveByChannel(lc); });
         else tile('Live TV', 'All channels', 'Start watching', function(){ goTo('live'); });
         var cw=[]; try{ cw=continueWatchingItems(); }catch(e){}
-        if(cw[0]){ var r=cw[0], left=Math.max(1,Math.round((r.dur-r.pos)/60));
-            tile('Continue', r.title||'Continue watching', (r.sub?r.sub+' \u00B7 ':'')+left+' min left', function(){ playContent(r.url,r.title,r.sub,{type:r.type,key:r._key,poster:r.poster,startAt:r.pos,from:'home'}); }); }
-        else tile('Movies', 'Find something to watch', 'Browse your library', function(){ goTo('movies'); });
-        tile('My TV', 'Teams and reminders', 'Everything you follow', function(){ goTo('mytv'); });
-        tile('TV Guide', 'On now and next', 'See the schedule', function(){ goTo('guide'); });
-        body.insertBefore(qs, body.firstChild); try{ uicLoad(); }catch(_l){} }
+        function left(r){ var m=Math.max(1,Math.round((r.dur-r.pos)/60)); return m>=60?(Math.floor(m/60)+' h '+(m%60)+' min left'):(m+' min left'); }
+        function go(r){ return function(){ playContent(r.url,r.title,r.sub,{type:r.type,key:r._key,poster:r.poster,startAt:r.pos,from:'home'}); }; }
+        var ep=cw.filter(function(r){ return r.type==='episode'; })[0], mv=cw.filter(function(r){ return r.type!=='episode'&&r.type!=='live'; })[0];
+        if(ep) tile('Continue', ep.title||'Your series', (ep.sub?ep.sub+'. ':'')+left(ep), go(ep)); else tile('Series', 'Pick a series', 'Browse your library', function(){ goTo('series'); });
+        if(mv) tile('Finish the movie', mv.title||'Your film', left(mv), go(mv)); else tile('Movies', 'Find something to watch', 'Browse your library', function(){ goTo('movies'); });
+        var nW=(Store.watchlist||[]).length; tile('My list', nW+' title'+(nW===1?'':'s')+' saved', 'Movies and series you marked', function(){ goTo('mytv'); });
+        body.insertBefore(qs, body.firstChild);
+        var R=document.createElement('div'); R.className='uc-hr';
+        function head(t,sub){ var h=document.createElement('div'); h.className='uc-hh'; h.innerHTML=esc(t)+'<span>'+esc(sub)+'</span>'; R.appendChild(h); }
+        try{ var cnt={}, order=[]; (Store.history||[]).forEach(function(e){ if(e&&e.type==='live'&&e.channelId){ if(!cnt[e.channelId]){ cnt[e.channelId]=0; order.push(e.channelId); } cnt[e.channelId]++; } });
+            order.sort(function(a,b){ return cnt[b]-cnt[a]; }); var chans=[]; order.forEach(function(id){ var c=null; try{ c=chanById(id); }catch(_c){} if(c&&chans.length<4) chans.push(c); });
+            var fromHist=chans.length>0; if(chans.length<4){ var pl=profFilter(S.live||[]); for(var i=0;i<pl.length&&chans.length<4;i++){ if(chans.indexOf(pl[i])<0) chans.push(pl[i]); } }
+            if(chans.length){ head('On now', fromHist?'Your most watched channels':'From your channels'); var g=document.createElement('div'); g.className='uc-on'; var nowT=Date.now();
+                chans.forEach(function(c){ var cp={cur:null}; try{ cp=currentProgramme(c)||cp; }catch(_p){} var cur=cp.cur, pct=cur&&(+cur.end>+cur.start)?Math.max(0,Math.min(100,Math.round((nowT-(+cur.start))/((+cur.end)-(+cur.start))*100))):0;
+                    var el=document.createElement('div'); el.className='uc-oc'; el.setAttribute('data-focusable','true'); el.tabIndex=0;
+                    el.innerHTML='<div class="uc-oc-top">'+(c.logo?'<img src="'+esc(c.logo)+'" alt="" onerror="this.style.visibility=\'hidden\'"/>':'<i></i>')+'<b>'+esc(uicChan(c.name).name)+'</b></div><div class="uc-oc-p">'+esc(cur&&cur.title?cur.title:'No programme information')+'</div><div class="uc-oc-bar"><i style="width:'+pct+'%"></i></div>';
+                    el.addEventListener('click',function(){ playLiveByChannel(c); }); g.appendChild(el); }); R.appendChild(g); } }catch(_o){}
+        try{ var evs=liveSportEvents().concat(upcomingSportEvents()).slice(0,2);
+            if(evs.length){ head('Tonight in sport','Live and coming up'); var g2=document.createElement('div'); g2.className='uc-ts';
+                evs.forEach(function(e){ var ft=String(fmtEvTime(e.start)), m=ft.match(/\d{1,2}[:.]\d{2}(\s?[ap]m)?/i), ch=primaryChannel(e), isL=evStatus(e)==='live';
+                    var el=document.createElement('div'); el.className='uc-tc'; el.setAttribute('data-focusable','true'); el.tabIndex=0;
+                    el.innerHTML='<div class="uc-tc-t">'+esc(isL?(e.minute||'Live'):(m?m[0]:ft))+'</div><div class="uc-tc-m">'+((e.home&&e.away)?('<div>'+teamAvatarHTML(e.home,e.homeT,'sp-av uc-tc-av')+'<span>'+esc(e.home)+'</span></div><div>'+teamAvatarHTML(e.away,e.awayT,'sp-av uc-tc-av')+'<span>'+esc(e.away)+'</span></div>'):('<div><span>'+esc(e.title||'')+'</span></div>'))+'</div>'+
+                        '<div class="uc-tc-r">'+esc(e.competition||e.sport||'')+(ch?'<br>'+esc(uicChan(ch.name).name):'')+'</div>';
+                    el.addEventListener('click',function(){ openSportEvent(e); }); g2.appendChild(el); }); R.appendChild(g2); } }catch(_t){}
+        try{ var nm=(S.movies||[]).slice(0,7); if(nm.length){ head('New in your library','Newest titles first'); var g3=document.createElement('div'); g3.className='uc-nl'; nm.forEach(function(m){ g3.appendChild(moviePoster(m)); }); R.appendChild(g3); } }catch(_n){}
+        if(R.children.length) body.insertBefore(R, qs.nextSibling);
+        try{ uicLoad(); }catch(_l){} }
     // Library loading (new look). Two cases: nothing on screen yet, or live TV is in and movies and series are still
     // coming in the background. On a refresh the old library is still on screen, so that case is one quiet line.
     function uicLoad(){ var body=$('home-body'); if(!body) return;
