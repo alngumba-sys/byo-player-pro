@@ -1168,6 +1168,10 @@ _rep("    function renderKeyboard(){", """    var __KB_TV=['a b c d e f','g h i 
     // Second layer, behind the #+= key: punctuation and the accented letters found in titles and names, so
     // anything that appears in a playlist can be typed with the remote.
     var __KB_SYM=[". , - ' & :",'! ? @ / ( )','+ = % # * _','\u00E9 \u00E8 \u00E1 \u00E0 \u00ED \u00F3','\u00FA \u00F1 \u00E7 \u00FC \u00F6 \u00E4','\u00DF \u00F8 \u00E5 \u00E3 \u00F5 \u00EA'];
+    // New look: the slim keyboard from the mockup. Numbers on top, letters in the usual typing order, Shift for capitals.
+    var __KB_QW=['1 2 3 4 5 6 7 8 9 0','q w e r t y u i o p',"a s d f g h j k l '",'z x c v b n m , . -'];
+    var __KB_QS=['! ? @ & : / ( ) + =','% # * _ " ; < > [ ]','\u00E9 \u00E8 \u00EA \u00E1 \u00E0 \u00E2 \u00ED \u00F3 \u00F4 \u00FA','\u00F1 \u00E7 \u00FC \u00F6 \u00E4 \u00DF \u00F8 \u00E5 \u00E3 \u00F5'];
+    function __kbC(){ try{ return typeof uiC==='function'&&uiC(); }catch(e){ return false; } }
     function __kbSplitOn(){ return window.innerWidth>=1100; }
     function __searchLive(){ if(SEARCH.debounce) clearTimeout(SEARCH.debounce);
         SEARCH.debounce=setTimeout(function(){ SEARCH.debounce=null; if(!$('view-search').classList.contains('active-view')) return;
@@ -1180,17 +1184,22 @@ _rep("    function renderKeyboard(){", """    var __KB_TV=['a b c d e f','g h i 
     function __renderKeyboardTV(){ var vs=$('view-search'); vs.classList.add('kb-split');
         var fr=$('search-filters'), rs=$('search-results'); if(fr&&rs&&fr.parentNode!==rs) rs.insertBefore(fr, rs.firstChild);
         var kb=$('search-kb'); kb.innerHTML=''; kb.classList.remove('hidden'); SEARCH.kbOpen=true;
-        (SEARCH.kbSym?__KB_SYM:__KB_TV).forEach(function(rowStr){ var row=document.createElement('div'); row.className='kb-row';
-            rowStr.split(' ').forEach(function(ch){ row.appendChild(kbKey(SEARCH.kbSym?ch:ch.toUpperCase(),false,function(){ appendSearch(ch); })); }); kb.appendChild(row); });
+        var __c=__kbC(); kb.classList.toggle('uc-kb',__c);
+        (SEARCH.kbSym?(__c?__KB_QS:__KB_SYM):(__c?__KB_QW:__KB_TV)).forEach(function(rowStr){ var row=document.createElement('div'); row.className='kb-row';
+            rowStr.split(' ').forEach(function(ch){ var up=__c&&SEARCH.kbShift&&!SEARCH.kbSym, lab=SEARCH.kbSym?ch:(__c?(up?ch.toUpperCase():ch):ch.toUpperCase());
+                row.appendChild(kbKey(lab,false,function(){ appendSearch(up?ch.toUpperCase():ch); if(up){ SEARCH.kbShift=false; SEARCH._kbKeep=ch; __renderKeyboardTV(); } })); }); kb.appendChild(row); });
         var ar=document.createElement('div'); ar.className='kb-row kb-acts';
+        if(__c&&!SEARCH.kbSym) ar.appendChild(kbKey('Shift',false,function(){ SEARCH.kbShift=!SEARCH.kbShift; SEARCH._kbShiftTog=true; __renderKeyboardTV(); },'kb-shift'+(SEARCH.kbShift?' kb-on':'')));
         ar.appendChild(kbKey(SEARCH.kbSym?'ABC':'#+=',false,function(){ SEARCH.kbSym=!SEARCH.kbSym; SEARCH._kbTog=true; __renderKeyboardTV(); },'kb-sym'));
         ar.appendChild(kbKey(tr('kb.space','Space'),false,function(){ appendSearch(' '); },'wide'));
         ar.appendChild(kbKeyIcon('i-back10',tr('kb.delete','Delete'),false,backspaceSearch));
         ar.appendChild(kbKey(tr('kb.clear','Clear'),false,function(){ SEARCH.q=''; updateSearchField(); renderSearchLanding(); }));
         kb.appendChild(ar);
-        var hint=document.createElement('div'); hint.className='kb-hint'; hint.innerHTML='Results appear on the right as you type. Press <b>Right</b> to go to them.'; kb.appendChild(hint);
+        var hint=document.createElement('div'); hint.className='kb-hint'; hint.innerHTML=__c?'#+= opens symbols and accented letters. Results appear as you type. Press <b>Right</b> to go to them.':'Results appear on the right as you type. Press <b>Right</b> to go to them.'; kb.appendChild(hint);
         if(!SEARCH.q) renderSearchLanding(); else __searchLive();
-        setTimeout(function(){ var tg=SEARCH._kbTog?kb.querySelector('.kb-sym'):null; SEARCH._kbTog=false; if(tg) Nav.setFocus(tg); else if(!kb.contains(Nav.current)) Nav.setFocus(kb.querySelector('.kb-key')); },30); }
+        setTimeout(function(){ var tg=SEARCH._kbTog?kb.querySelector('.kb-sym'):(SEARCH._kbShiftTog?kb.querySelector('.kb-shift'):null); SEARCH._kbTog=false; SEARCH._kbShiftTog=false;
+            if(!tg&&SEARCH._kbKeep){ var kk=SEARCH._kbKeep; SEARCH._kbKeep=null; [].some.call(kb.querySelectorAll('.kb-key'),function(x){ if(x.textContent===kk){ tg=x; return true; } return false; }); }
+            if(tg) Nav.setFocus(tg); else if(!kb.contains(Nav.current)) Nav.setFocus(kb.querySelector('.kb-key')); },30); }
     // Remote: Right from the keyboard's last column jumps to the results; Left from the first result comes back.
     document.addEventListener('keydown',function(ev){ var vs=$('view-search'); if(!vs||!vs.classList.contains('active-view')||!vs.classList.contains('kb-split')) return;
         var k=ev.keyCode, cur=Nav.current; if(!cur) return; var kb=$('search-kb');
