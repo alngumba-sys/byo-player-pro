@@ -1,6 +1,6 @@
 {
-  "versionCode": 283,
-  "versionName": "3.37.98",
+  "versionCode": 284,
+  "versionName": "3.37.99",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "New look preview: live player bar along the bottom with the channel list and clock, Sports with later today, finished and competitions, Guide with Watch and Remind me, and personal tiles on My TV."
+  "notes": "New look preview: Watch history with day headings, filters and Continue, Downloads with filters, and new page titles on Recordings, Replay, On now, My TV and Ask."
 }

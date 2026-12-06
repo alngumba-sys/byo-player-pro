@@ -329,6 +329,30 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   .stage.ui-c .player-overlay.uc-live .uc-pclock { display:block; position:absolute; right:72px; top:40px; font-size:34px; font-weight:700; padding:12px 22px; border-radius:12px; background:rgba(23,25,29,.94); font-variant-numeric:tabular-nums; }
   .stage.ui-c .player-overlay.uc-live .np-sport { position:absolute; left:560px; top:40px; margin:0; }
 }
+.uc-ph, .uc-day, .uc-act { display:none; }
+.stage.ui-c .uc-ph { display:flex; flex-direction:column; gap:6px; flex:0 0 auto; margin:0 4px 18px; }
+.stage.ui-c .uc-ph-t, .stage.ui-c .won-title, .stage.ui-c .ask-h1, .stage.ui-c .mvh-text { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-weight:700; letter-spacing:-.03em; }
+.stage.ui-c .uc-ph-t { font-size:56px; line-height:1.08; }
+.stage.ui-c .uc-ph-s { font-size:24px; color:var(--fg-dim); }
+.stage.ui-c .uc-chips { display:flex; gap:12px; flex-wrap:wrap; margin-top:14px; }
+.stage.ui-c #view-history .filter-row > .count-tag:not([id]), .stage.ui-c #view-downloads .filter-row > .count-tag:not([id]), .stage.ui-c #view-dvr .filter-row > .count-tag:not([id]), .stage.ui-c #view-replay .filter-row > .count-tag:not([id]) { display:none !important; }
+.stage.ui-c #view-history, .stage.ui-c #view-downloads, .stage.ui-c #view-dvr { position:relative; }
+.stage.ui-c #view-history .filter-row, .stage.ui-c #view-downloads .filter-row, .stage.ui-c #view-dvr .filter-row { position:absolute; right:66px; top:46px; margin:0; z-index:2; }
+.stage.ui-c .history-row .h-title { font-family:inherit; font-size:26px !important; line-height:1.2 !important; font-weight:600; letter-spacing:0; }
+.stage.ui-c .uc-chips .sort-btn.seg-on { background:var(--accent); color:#1d1300; }
+.stage.ui-c .uc-day, .stage.ui-c #view-downloads .row-title, .stage.ui-c #view-dvr .row-title { display:block; font-size:19px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--fg-dim); margin:14px 6px 4px; }
+.stage.ui-c .history-list { gap:10px; }
+.stage.ui-c .history-row { border-radius:16px; padding:16px 22px; }
+.stage.ui-c .history-row .h-thumb { border-radius:10px; }
+.stage.ui-c .history-row .h-type { display:none; }
+.stage.ui-c .history-row .uc-act { display:block; flex:0 0 auto; font-size:21px; font-weight:700; padding:11px 22px; border-radius:10px; background:#30343c; color:#f5f5f3; white-space:nowrap; }
+.stage.ui-c .history-row.focused { background:#2b2f37; box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); transform:none; }
+.stage.ui-c .history-row.focused .uc-act { background:var(--accent); color:#1d1300; }
+.stage.ui-c .section-empty, .stage.ui-c .empty-msg { color:var(--fg-dim); }
+.stage.ui-c .won-title { font-size:56px; line-height:1.08; }
+.stage.ui-c .won-sub, .stage.ui-c .ask-sub, .stage.ui-c .mvh-sub { color:var(--fg-dim); }
+.stage.ui-c .won-count { margin-left:10px; }
+.stage.ui-c .mytv-head { margin-bottom:22px; }
 .uc-load { display:none; }
 .stage.ui-c .uc-load { display:flex; gap:56px; align-items:center; margin:8px 4px 34px; padding:8px 0 30px; border-bottom:1px solid var(--uc-line,#30343c); }
 .stage.ui-c .uc-ld-l { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:18px; }
@@ -8599,8 +8623,45 @@ var Pin=(function(){
         tile('My teams', 'Teams you follow', 'Their matches appear on Home', function(){ sportsSub='My Teams'; sportsSeason=null; goTo('sports'); });
         tile('Downloads', nD+' title'+(nD===1?'':'s'), 'Watch without internet', function(){ goTo('downloads'); });
         tile('Watch history', nH+' title'+(nH===1?'':'s'), 'Continue watching and what you finished', function(){ goTo('history'); });
-        var head=body.querySelector('.mytv-head'); if(head&&head.nextSibling) body.insertBefore(wrap, head.nextSibling); else body.insertBefore(wrap, body.firstChild); }
+        var head=body.querySelector('.mytv-head'); if(head){ head.innerHTML='<div class="uc-ph" style="margin:0"><div class="uc-ph-t">My TV</div><div class="uc-ph-s">Your channels, teams and reminders in one place.</div></div>'; }
+        if(head&&head.nextSibling) body.insertBefore(wrap, head.nextSibling); else body.insertBefore(wrap, body.firstChild); }
     var _uicRMT=renderMyTV; renderMyTV=function(){ var r=_uicRMT.apply(this,arguments); if(uiC()){ try{ uicYou(); }catch(_u){} } return r; };
+    // Page heads and list screens (new look): a large title with one line under it, filter chips where the
+    // mockups have them, and day headings in the history. The lists themselves are the app's own.
+    function uicHead(view, title, sub){ var v=$('view-'+view); if(!v) return null; var h=v.firstElementChild;
+        if(!h||!h.classList.contains('uc-ph')){ h=document.createElement('div'); h.className='uc-ph'; h.innerHTML='<div class="uc-ph-t"></div><div class="uc-ph-s"></div>'; v.insertBefore(h, v.firstChild); }
+        h.children[0].textContent=title; h.children[1].textContent=sub; return h; }
+    function uicChips(host, labels, cur, onPick){ var c=host.querySelector('.uc-chips'); if(!c){ c=document.createElement('div'); c.className='uc-chips'; host.appendChild(c); }
+        var had=!!c.querySelector('.focused'); c.innerHTML=''; var act=null;
+        labels.forEach(function(l){ var b=document.createElement('button'); b.className='sort-btn'+(l===cur?' seg-on':''); b.setAttribute('data-focusable','true'); b.tabIndex=0; b.textContent=l;
+            b.addEventListener('click',function(){ onPick(l); }); c.appendChild(b); if(l===cur) act=b; });
+        if(had&&act){ try{ Nav.setFocus(act); }catch(_e){} } }
+    var _uicHF='All';
+    function uicHistory(){ var list=$('history-list'); if(!list) return; var hd=uicHead('history','Watch history','Everything watched on this profile.');
+        uicChips(hd,['All','Live TV','Movies','Series'],_uicHF,function(l){ _uicHF=l; renderHistory(); });
+        var h=Store.history||[], rows=Array.prototype.slice.call(list.children), d0=new Date(); d0.setHours(0,0,0,0); var t0=+d0, lastG='', shown=0;
+        rows.forEach(function(row,i){ var e=h[i]; if(!e) return; var k=(e.type==='live'||e.type==='replay')?'Live TV':(e.type==='episode'?'Series':'Movies');
+            if(_uicHF!=='All'&&k!==_uicHF){ row.style.display='none'; return; } shown++;
+            var gname=e.ts>=t0?'Today':(e.ts>=t0-86400000?'Yesterday':'Earlier');
+            if(gname!==lastG){ lastG=gname; var dh=document.createElement('div'); dh.className='uc-day'; dh.textContent=gname; list.insertBefore(dh,row); }
+            var act='Watch again', extra=''; try{ var r=e.key&&Store.getResume(e.key); if(r&&r.dur>0&&r.pos>0&&r.pos<r.dur*0.95){ act='Continue'; extra=Math.max(1,Math.round((r.dur-r.pos)/60))+' min left'; } }catch(_r){}
+            var sb=row.querySelector('.h-sub'); if(sb){ var base=(k==='Live TV'?'Live TV':(e.sub||'')); sb.textContent=base+(extra?((base?'. ':'')+extra):''); }
+            var a=document.createElement('div'); a.className='uc-act'; a.textContent=act; row.appendChild(a); });
+        var em=$('history-empty'); if(em&&h.length&&!shown){ em.classList.remove('hidden'); em.textContent='Nothing of this kind watched yet.'; } else if(em&&!h.length) em.textContent='Nothing watched yet. Play something and it shows up here.'; }
+    var _uicRH=renderHistory; renderHistory=function(){ var r=_uicRH.apply(this,arguments); if(uiC()){ try{ uicHistory(); }catch(_u){} } return r; };
+    var _uicDF='All';
+    var _uicDR=dlRow; dlRow=function(r){ var row=_uicDR.apply(this,arguments); try{ var m=(Store.downloads||{})[r.id]||{}; row.setAttribute('data-k', m.kind==='movie'?'Movies':'Episodes'); }catch(_e){} return row; };
+    function uicDownloads(){ var hd=uicHead('downloads','Downloads','Watch these without internet.');
+        uicChips(hd,['All','Movies','Episodes'],_uicDF,function(l){ _uicDF=l; uicDownloads(); });
+        ['dl-active','dl-done'].forEach(function(id){ var L=$(id); if(!L) return; Array.prototype.forEach.call(L.children,function(row){ var k=row.getAttribute('data-k'); row.style.display=(_uicDF==='All'||!k||k===_uicDF)?'':'none'; }); }); }
+    var _uicRD=renderDownloads; renderDownloads=function(){ var r=_uicRD.apply(this,arguments); if(uiC()){ try{ uicDownloads(); }catch(_u){} } return r; };
+    var _uicRV=renderDVR; renderDVR=function(){ var r=_uicRV.apply(this,arguments); if(uiC()){ try{ uicHead('dvr','Recordings','Programmes you asked BYO Player to record or remind you about.'); }catch(_u){} } return r; };
+    var _uicRP=renderReplay; renderReplay=function(){ var r=_uicRP.apply(this,arguments); if(uiC()){ try{ uicHead('replay','Replay','Missed it? Watch programmes from the last days, where your provider offers it.'); }catch(_u){} } return r; };
+    // Wording of two page titles in the new look; today's wording comes back when the look is switched off.
+    function uicWord(el, html){ if(!el) return; if(uiC()){ if(el.__o==null) el.__o=el.innerHTML; if(el.innerHTML!==html) el.innerHTML=html; } else if(el.__o!=null){ el.innerHTML=el.__o; el.__o=null; } }
+    var _uicRWO=renderWhatsOn; renderWhatsOn=function(){ var r=_uicRWO.apply(this,arguments); try{ var v=$('view-now'); uicWord(v.querySelector('.won-title'),'On now'); var ws=v.querySelector('.won-sub'), wc=$('won-count');
+        if(ws&&ws.firstChild&&ws.firstChild.nodeType===3){ if(uiC()){ if(ws.__o==null) ws.__o=ws.firstChild.nodeValue; ws.firstChild.nodeValue='What is playing this minute, by kind.'; } else if(ws.__o!=null){ ws.firstChild.nodeValue=ws.__o; ws.__o=null; } } }catch(_u){} return r; };
+    var _uicRAH=renderAskHome; renderAskHome=function(){ var r=_uicRAH.apply(this,arguments); try{ var v=$('view-ask'); uicWord(v.querySelector('.ask-h1'),'Ask'); uicWord(v.querySelector('.ask-sub'),'Say what you feel like watching, in your own words.'); }catch(_u){} return r; };
     // Stream problem panel (new look): same message and buttons, with the channel or title named on top.
     var _uicSPE=showPlayerError; showPlayerError=function(info){ var r=_uicSPE.apply(this,arguments);
         try{ var bx=$('player-msg'); bx.removeAttribute('data-k');
