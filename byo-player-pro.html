@@ -139,6 +139,30 @@ html.android-app .wz-top .settings-shortcut .ic svg { width:20px !important; hei
 .stage.ui-c .splash { background:#17191d; }
 .stage.ui-c .home-coldstart, .stage.ui-c .conn-phone { background:#22252b; border-color:#30343c; }
 .stage.ui-c .cat-tile.sel-tile, .stage.ui-c .taste-chip.on { background:#30343c; }
+/* New look, match page: teams with their crests on the left, a kick-off panel on the right, channels as tiles. */
+.stage.ui-c .sd-hero.uc-hero { border-left:none; padding:0; gap:0; align-items:stretch; border-radius:24px; overflow:hidden; }
+.stage.ui-c .sd-hero.uc-hero > div:first-child { padding:44px 52px; }
+.stage.ui-c .uc-teams { display:flex; flex-direction:column; gap:22px; font-size:60px; margin:14px 0 0; }
+.stage.ui-c .uc-team { display:flex; align-items:center; gap:24px; }
+/* Crests sit on a light plate: many clubs have a dark crest that would vanish on the dark background. */
+.stage.ui-c .uc-plate { width:84px; height:84px; border-radius:18px; background:#f5f5f3; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; color:#17191d; font-size:36px; font-weight:800; }
+.stage.ui-c .uc-plate img { width:66px; height:66px; object-fit:contain; margin:0; }
+.stage.ui-c .uc-ko { flex:0 0 440px; box-sizing:border-box; border-left:1px solid #30343c; padding:44px; display:flex; flex-direction:column; justify-content:center; gap:6px; }
+.stage.ui-c .uc-ko-l { font-size:22px; color:var(--fg-dim); }
+.stage.ui-c .uc-ko-t { font-size:112px; font-weight:800; line-height:1; color:var(--accent); font-variant-numeric:tabular-nums; }
+.stage.ui-c .uc-ko-s { font-size:26px; }
+.stage.ui-c .watch-on.uc-tiles { flex-direction:row; flex-wrap:wrap; max-width:none; gap:22px; }
+.stage.ui-c .uc-tiles .watch-row { flex:0 0 330px; box-sizing:border-box; flex-direction:column; align-items:stretch; gap:12px; padding:26px; border-radius:16px; min-height:210px; }
+.stage.ui-c .uc-tiles .wr-logo { display:none; }
+.stage.ui-c .uc-tag { display:flex; justify-content:space-between; font-size:18px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--fg-dim); }
+.stage.ui-c .uc-tiles .wr-main { display:flex; flex-direction:column; flex:1; }
+.stage.ui-c .uc-tiles .wr-name { font-size:30px; line-height:1.2; }
+.stage.ui-c .uc-tiles .wr-sub { margin-top:auto; padding-top:10px; font-size:19px; }
+.stage.ui-c .uc-tiles .watch-row.uc-best { background:var(--accent); color:#1d1300; }
+.stage.ui-c .uc-tiles .uc-best .uc-tag, .stage.ui-c .uc-tiles .uc-best .wr-sub { color:#1d1300; }
+.stage.ui-c .uc-tiles .uc-best .wr-play { background:#1d1300; color:var(--accent); }
+.stage.ui-c .uc-tiles .watch-row.focused { border-color:transparent; box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); transform:none; }
+.stage.ui-c .sd-note { display:none; }
 
 * { box-sizing:border-box; }
 html, body { height:100%; }
@@ -8092,9 +8116,46 @@ var Pin=(function(){
         // more from competition
         if(e.competition){ var more=allSportEvents().filter(function(x){ return x.competition===e.competition && x.id!==e.id && evStatus(x)!=='finished'; });
             if(more.length){ scroll.appendChild(sectionTitle('More from '+e.competition)); var car=document.createElement('div'); car.className='sports-carousel'; more.forEach(function(x){ car.appendChild(eventCard(x)); }); scroll.appendChild(car); } }
+        if(uiC()) setTimeout(function(){ try{ uicMatch(scroll,e,st); }catch(_u){} },0);
         showView('sportdetail'); setTimeout(function(){ Nav.setFocus(scroll.querySelector('.watch-row, .play-btn, .sd-back')); },30);
     }
     function sectionTitle(t){ var d=document.createElement('div'); d.className='sd-section-title'; d.textContent=t; return d; }
+    /* ---- New look (Settings > Appearance): the match page ---- */
+    function uiC(){ var sg=document.getElementById('stage'); return !!(sg&&sg.classList.contains('ui-c')); }
+    // Providers name event channels like "Sky Sports + 30: Premier League Spurs v Arsenal @ 6 Dec 03:55 PM London" or
+    // "HK: NOW SPORTS PREMIER LEAGUE UHD/4K". On a tile only the channel matters, with the picture quality as a tag.
+    function uicChan(name){ var raw=String(name||''), q='';
+        if(/(^|[^a-z0-9])(4k|uhd|2160p?)([^a-z0-9]|$)/i.test(raw)) q='4K'; else if(/(^|[^a-z0-9])(fhd|1080p?)([^a-z0-9]|$)/i.test(raw)) q='FHD';
+        else if(/(^|[^a-z0-9])hd([^a-z0-9]|$)/i.test(raw)) q='HD'; else if(/(^|[^a-z0-9])sd([^a-z0-9]|$)/i.test(raw)) q='SD';
+        var n=raw, c=n.indexOf(':');
+        if(c>0){ var l=n.slice(0,c).trim(), r=n.slice(c+1).trim(); n=(l.length<=3&&r)?r:l; }   // "HK: ..." is a country tag; a longer left side is the channel itself
+        n=n.replace(/\s*@.*$/,'').replace(/(^|[\s\/\-|(\[])(4k|uhd|fhd|hd|sd|2160p?|1080p?|720p?)(?=$|[\s\/\-|)\]])/ig,'$1').replace(/[\s\/\-|()\[\]]+$/,'').replace(/\s{2,}/g,' ').trim();
+        return { name:n||raw, q:q }; }
+    // Rearranges the page that openSportEvent (and the live-score additions) just drew. It only adds classes and a
+    // few elements, so every row keeps its own click and focus behaviour.
+    function uicMatch(scroll,e,st){
+        var hero=scroll.querySelector('.sd-hero');
+        if(hero&&!hero.classList.contains('uc-hero')){ hero.classList.add('uc-hero');
+            var imgs=hero.querySelectorAll('.ls-sd-crests img'), t=hero.querySelector('.sd-title');
+            if(e.home&&e.away&&t){ t.className='sd-title uc-teams'; t.innerHTML='';
+                [[e.home,imgs[0]],[e.away,imgs[1]]].forEach(function(p){ var r=document.createElement('div'); r.className='uc-team'; var pl=document.createElement('span'); pl.className='uc-plate';
+                    if(p[1]) pl.appendChild(p[1]); else pl.textContent=String(p[0]).charAt(0);
+                    var nm=document.createElement('span'); nm.textContent=p[0]; r.appendChild(pl); r.appendChild(nm); t.appendChild(r); });
+                var cr=hero.querySelector('.ls-sd-crests'); if(cr) cr.style.display='none'; }
+            var ft=String(fmtEvTime(e.start)), m=ft.match(/\d{1,2}[:.]\d{2}(\s?[ap]m)?/i), mins=Math.round((+e.start-Date.now())/60000);
+            var big=st==='live'?'Live':(st==='finished'?'FT':(m?m[0]:ft));
+            var sub=st==='live'?(e.minute||'On now'):(st==='finished'?'Finished':(mins<=0?'Starting now':(mins<60?('Starts in '+mins+' min'):(mins<1440?('Starts in '+Math.floor(mins/60)+' h '+(mins%60)+' min'):ft))));
+            var ko=document.createElement('div'); ko.className='uc-ko';
+            ko.innerHTML='<div class="uc-ko-l">'+(st==='upcoming'?(e.sport==='Football'?'Kick-off':'Starts'):(st==='live'?'On now':'Result'))+'</div><div class="uc-ko-t">'+esc(big)+'</div><div class="uc-ko-s">'+esc(sub)+'</div>';
+            var right=hero.querySelector('.sh-right'); if(right) right.style.display='none'; hero.appendChild(ko);
+            var ss=hero.querySelector('.sd-status'); if(ss&&st==='upcoming') ss.style.display='none'; }
+        var wo=scroll.querySelector('.watch-on');
+        if(wo){ wo.classList.add('uc-tiles');
+            [].forEach.call(wo.querySelectorAll('.watch-row'),function(r,i){ if(r.querySelector('.uc-tag')) return; var nm=r.querySelector('.wr-name'), c=uicChan(nm?nm.textContent:'');
+                if(nm){ nm.title=nm.textContent; nm.textContent=c.name; }
+                var tag=document.createElement('div'); tag.className='uc-tag'; tag.innerHTML='<span>'+(i===0?'Best match':('Option '+(i+1)))+'</span><span>'+esc(c.q)+'</span>';
+                r.insertBefore(tag,r.firstChild); if(i===0) r.classList.add('uc-best'); });
+            var prev=wo.previousElementSibling; if(prev&&prev.classList.contains('sd-section-title')) prev.textContent='Pick a channel'; } }
 
     /* ---- Reminder lead-time chooser ---- */
     function openReminderChooser(e){

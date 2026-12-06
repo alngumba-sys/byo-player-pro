@@ -1,6 +1,6 @@
 {
-  "versionCode": 273,
-  "versionName": "3.37.88",
+  "versionCode": 274,
+  "versionName": "3.37.89",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Movies and series no longer disappear while the playlist refreshes."
+  "notes": "New look preview: the redesigned match page. Switch it on in Settings, Appearance."
 }
