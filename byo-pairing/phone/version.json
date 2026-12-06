@@ -1,6 +1,6 @@
 {
-  "versionCode": 279,
-  "versionName": "3.37.94",
+  "versionCode": 280,
+  "versionName": "3.37.95",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Search keyboard now has symbols and accented letters (the #+= key). New look preview: Settings rows and pop-ups."
+  "notes": "New look preview: library loading screen that shows Live TV, Series and Movies as they arrive, and the player and stream problem panel in the new look."
 }

@@ -199,12 +199,16 @@
         // A reload brings the live channels first; this connection's movies and series follow some seconds later.
         // Until they arrive, the titles it supplied last time stay in the library (and in the saved copy), so
         // Movies and Series do not empty out on every refresh. If the new lists never arrive, the old ones remain.
+        // What the loading screen shows while movies and series load behind live TV: one state per kind.
+        var VS=window.__byoVod={ n:0, refresh:false, movies:null, series:null };
+        function vodStat(kind, st, meta){ if(kind) VS[kind]={ st:st, kept:(meta&&meta.kept)||0, total:(meta&&meta.total)||0 };
+            try{ if(window.__byoVodTick) window.__byoVodTick(); }catch(e){} }
         function holdVod(src, out){
             if(S._libHead||out.movies.length||out.series.length) return;
             var k=src.key, own=function(x){ return x&&x._src&&x._src.key===k; };
             var m=(S.movies||[]).filter(own), se=(S.series||[]).filter(own);
             if(!m.length&&!se.length) return;
-            out.movies=m; out.series=se; out._held={ movies:m.length>0, series:se.length>0 };
+            out.movies=m; out.series=se; out._held={ movies:m.length>0, series:se.length>0 }; VS.refresh=true;
             crumb(src.name+': keeping '+m.length+' movies and '+se.length+' series on screen while the new lists load'); }
         // The old titles are let go just before the new list is read into memory, never earlier and never later:
         // a TV with little memory cannot hold two copies of a 95,000-title list at once.
@@ -212,7 +216,8 @@
             if(!(out._held&&out._held[kind])) return; out._held[kind]=false; out[kind]=[];
             var k=src.key; S[kind]=(S[kind]||[]).filter(function(x){ return !(x&&x._src&&x._src.key===k); }); }
         function vodLater(pl, src, out, idx){
-            vodViaXtream(pl, src, out, idx, function(){ phase(src.key,null);
+            VS.n++; VS.movies={ st:'load' }; VS.series={ st:'load' }; vodStat();
+            vodViaXtream(pl, src, out, idx, function(){ phase(src.key,null); VS.n=Math.max(0,VS.n-1); if(!VS.n) VS.refresh=false; vodStat();
                 if(!(out.movies.length||out.series.length)) return;
                 (function tryApply(n){
                     var arr=null, lst=null;
@@ -423,11 +428,11 @@
             xtreamCats(api, function(m){ xcats=m; if(PARTIAL[src.key]) PARTIAL[src.key].cats=m; one(); });
             var P=PARTIAL[src.key]={ api:api, src:src, idx:idx, out:out, lim:lim, cats:null, movies:null, series:null };
             listViaNative(api.vodStreams, 'movie', lim, src, function(arr,note,meta){ mv=tagItems(arr.map(function(o0,i){ return mapX('movies',api,o0,i); }), idx, src); arr=null;
-                    if(meta&&meta.kept<meta.total) P.movies={ full:fullNameOf(src,'movies'), kept:meta.kept, total:meta.total, done:{}, searched:{} }; one(); },
-                function(e){ crumb(src.name+': movies not loaded ('+e+')'); one(); }, fullNameOf(src,'movies'), function(){ dropHeld(src,out,'movies'); });
+                    if(meta&&meta.kept<meta.total) P.movies={ full:fullNameOf(src,'movies'), kept:meta.kept, total:meta.total, done:{}, searched:{} }; vodStat('movies','ready',{ kept:mv.length, total:(meta&&meta.total)||mv.length }); one(); },
+                function(e){ crumb(src.name+': movies not loaded ('+e+')'); vodStat('movies','fail'); one(); }, fullNameOf(src,'movies'), function(){ dropHeld(src,out,'movies'); });
             listViaNative(api.seriesList, 'series', lim, src, function(arr,note,meta){ se=tagItems(arr.map(function(o0,i){ return mapX('series',api,o0,i); }), idx, src); arr=null;
-                    if(meta&&meta.kept<meta.total) P.series={ full:fullNameOf(src,'series'), kept:meta.kept, total:meta.total, done:{}, searched:{} }; one(); },
-                function(e){ crumb(src.name+': series not loaded ('+e+')'); one(); }, fullNameOf(src,'series'), function(){ dropHeld(src,out,'series'); });
+                    if(meta&&meta.kept<meta.total) P.series={ full:fullNameOf(src,'series'), kept:meta.kept, total:meta.total, done:{}, searched:{} }; vodStat('series','ready',{ kept:se.length, total:(meta&&meta.total)||se.length }); one(); },
+                function(e){ crumb(src.name+': series not loaded ('+e+')'); vodStat('series','fail'); one(); }, fullNameOf(src,'series'), function(){ dropHeld(src,out,'series'); });
         }
         // An M3U link from an Xtream panel (get.php?username=..&password=..) in the Android app: load it through the
         // provider's lists instead of the playlist file (which can be hundreds of MB). Live channels first; movies and

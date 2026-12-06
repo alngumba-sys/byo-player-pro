@@ -198,6 +198,65 @@ html.android-app .wz-top .settings-shortcut .ic svg { width:20px !important; hei
 .stage.ui-c .uc-qs-hi { font-size:44px; font-weight:800; letter-spacing:-.01em; }
 .stage.ui-c .uc-qs-clock { font-size:32px; font-weight:800; color:var(--accent); font-variant-numeric:tabular-nums; }
 .stage.ui-c .uc-qs-row { display:flex; gap:18px; flex-wrap:wrap; }
+/* Player (new look): same controls in the same places, in the graphite and amber look. */
+.stage.ui-c .player-overlay { background:linear-gradient(180deg, rgba(23,25,29,.94), rgba(23,25,29,0) 26%, rgba(23,25,29,0) 62%, rgba(23,25,29,.96)); }
+.stage.ui-c .now-playing { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-weight:700; letter-spacing:-.02em; }
+.stage.ui-c .np-sub, .stage.ui-c .np-conn, .stage.ui-c .np-conn .mbps, .stage.ui-c .player-hint, .stage.ui-c .tb-val { color:var(--fg-dim); }
+.stage.ui-c .np-epg { color:#f5f5f3; }
+.stage.ui-c .np-bar, .stage.ui-c .seekbar, .stage.ui-c .seekbar.live-mode { background:#30343c; }
+.stage.ui-c .seekbar .buffered { background:rgba(245,245,243,.22); }
+.stage.ui-c .seekbar.live-mode .played, .stage.ui-c .seekbar .knob { background:var(--accent); }
+.stage.ui-c .np-conn .res-pill, .stage.ui-c .np-sport { background:rgba(34,37,43,.96); color:#f5f5f3; }
+.stage.ui-c .sig-bars i { background:#30343c; }
+.stage.ui-c .sig-bars.s1 i:nth-child(-n+1), .stage.ui-c .sig-bars.s2 i:nth-child(-n+2), .stage.ui-c .sig-bars.s3 i:nth-child(-n+3), .stage.ui-c .sig-bars.s4 i:nth-child(-n+4) { background:var(--accent); }
+.stage.ui-c .transport { background:linear-gradient(0deg, rgba(23,25,29,.98), rgba(23,25,29,.82) 62%, rgba(23,25,29,0)); }
+.stage.ui-c .tb, .stage.ui-c .skip-intro { background:rgba(34,37,43,.96); color:#f5f5f3; font-weight:600; border-radius:10px; }
+.stage.ui-c .tb.primary, .stage.ui-c .tb.tb-active, .stage.ui-c .tb.focused, .stage.ui-c .skip-intro.focused { background:var(--accent); color:#1d1300; }
+.stage.ui-c .tb.tb-active { box-shadow:none; }
+.stage.ui-c .tb.tb-active .lbl, .stage.ui-c .tb.focused .lbl, .stage.ui-c .tb.focused .tb-val, .stage.ui-c .tb.tb-active .tb-val { color:#1d1300; }
+.stage.ui-c .tb.focused, .stage.ui-c .seekbar.focused, .stage.ui-c .skip-intro.focused { box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); transform:none; }
+.stage.ui-c .opt-pop, .stage.ui-c .next-toast { background:#22252b; border:1px solid #30343c; }
+.stage.ui-c .recovery-banner { background:rgba(34,37,43,.96); border-color:#30343c; color:#f5f5f3; }
+.stage.ui-c .recovery-banner.ok { border-color:var(--accent); }
+.stage.ui-c .recovery-banner .rb-check { color:#1d1300; }
+.stage.ui-c .paused-banner .pb-title, .stage.ui-c .player-msg .pm-title { font-family:'Space Grotesk',Inter,system-ui,sans-serif; letter-spacing:-.02em; }
+.stage.ui-c .player-error { color:#f5f5f3; }
+.stage.ui-c .player-msg { box-sizing:border-box; padding:36px 40px; border-radius:24px; background:#17191d; border:1px solid #30343c; text-align:left; }
+.stage.ui-c .player-msg[data-k]::before { content:attr(data-k); display:block; font-size:19px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.stage.ui-c .player-msg .pm-icon { display:none; }
+.stage.ui-c .player-msg .pm-count { color:var(--accent); }
+.stage.ui-c .player-msg .pm-actions { justify-content:flex-start; flex-wrap:wrap; }
+@media (min-width:940px) and (min-height:500px) {
+  .stage.ui-c .player-msg { width:980px !important; padding:44px 48px; }
+  .stage.ui-c .player-msg .pm-title { font-size:54px !important; line-height:1.1; margin-bottom:16px; }
+  .stage.ui-c .player-msg .pm-sub { font-size:24px !important; }
+}
+.uc-load { display:none; }
+.stage.ui-c .uc-load { display:flex; gap:56px; align-items:center; margin:8px 4px 34px; padding:8px 0 30px; border-bottom:1px solid var(--uc-line,#30343c); }
+.stage.ui-c .uc-ld-l { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:18px; }
+.stage.ui-c .uc-ld-k { font-size:19px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); }
+.stage.ui-c .uc-ld-h { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:68px; line-height:1.06; font-weight:700; letter-spacing:-.03em; }
+.stage.ui-c .uc-ld-p { font-size:25px; line-height:1.45; color:var(--fg-dim); }
+.stage.ui-c .uc-ld-btns { display:flex; gap:16px; flex-wrap:wrap; padding-top:6px; }
+.stage.ui-c .uc-ld-btns .s-btn { font-size:23px; font-weight:700; padding:16px 28px; border-radius:12px; }
+.stage.ui-c .uc-ld-r { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:12px; }
+.stage.ui-c .uc-ld-row { display:flex; flex-direction:column; gap:12px; padding:20px 26px; border-radius:16px; background:var(--bg-panel); }
+.stage.ui-c .uc-ld-top { display:flex; align-items:center; gap:20px; }
+.stage.ui-c .uc-ld-main { flex:1; min-width:0; }
+.stage.ui-c .uc-ld-n { font-size:27px; font-weight:600; }
+.stage.ui-c .uc-ld-s { font-size:21px; color:var(--fg-dim); margin-top:2px; }
+.stage.ui-c .uc-ld-st { font-size:21px; font-weight:700; color:var(--fg-dim); white-space:nowrap; }
+.stage.ui-c .uc-ld-st.on { color:var(--accent); }
+.stage.ui-c .uc-ld-bar { height:8px; border-radius:4px; background:#30343c; overflow:hidden; }
+.stage.ui-c .uc-ld-bar i { display:block; width:34%; height:8px; border-radius:4px; background:var(--accent); animation:ucld 1.6s ease-in-out infinite alternate; }
+@keyframes ucld { from { transform:translateX(0); } to { transform:translateX(194%); } }
+.stage.ui-c .uc-ld-note { font-size:19px; color:var(--fg-dim); padding:4px 6px; }
+.stage.ui-c .uc-load.slim { gap:14px; padding:16px 22px; margin:0 4px 22px; border:0; border-radius:14px; background:var(--bg-panel); font-size:21px; color:var(--fg-dim); }
+.stage.ui-c .uc-load.slim b { color:var(--fg); font-weight:700; }
+.stage.ui-c .uc-ld-dot { width:12px; height:12px; border-radius:50%; background:var(--accent); flex:0 0 auto; animation:ucdot 1s ease-in-out infinite alternate; }
+@keyframes ucdot { from { opacity:.35; } to { opacity:1; } }
+.stage.ui-c .lib-loading { background:var(--bg-panel); border-color:#30343c; }
+@media (max-width:939px) { .stage.ui-c .uc-load { flex-direction:column; align-items:stretch; gap:26px; } .stage.ui-c .uc-ld-h { font-size:40px; } .stage.ui-c .uc-load.slim { flex-direction:row; flex-wrap:wrap; align-items:center; } }
 .stage.ui-c .uc-qt { flex:1 1 240px; min-width:0; box-sizing:border-box; padding:22px 26px; border-radius:18px; background:var(--bg-panel); display:flex; flex-direction:column; gap:6px; cursor:pointer; }
 .stage.ui-c .uc-qt-k { font-size:18px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--fg-dim); }
 .stage.ui-c .uc-qt-t { font-size:30px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -8243,7 +8302,7 @@ var Pin=(function(){
         return { name:n||raw, q:q }; }
     // Home: a quick start strip above everything else. One press on the first tile returns to the last channel.
     function uicHome(){ var body=$('home-body'); if(!body) return; var old=body.querySelector('.uc-qs'); if(old) old.remove();
-        if(!((S.live&&S.live.length)||(S.movies&&S.movies.length)||(S.series&&S.series.length))) return;   // nothing connected yet: the strip would lead nowhere
+        if(!((S.live&&S.live.length)||(S.movies&&S.movies.length)||(S.series&&S.series.length))){ try{ uicLoad(); }catch(_l){} return; }   // nothing connected yet: the strip would lead nowhere
         var hr=new Date().getHours(), hi=hr<12?'Good morning':(hr<18?'Good afternoon':'Good evening'), clock=''; try{ clock=TimeService.fmtTime(Date.now()); }catch(e){}
         var qs=document.createElement('div'); qs.className='uc-qs';
         qs.innerHTML='<div class="uc-qs-h"><div class="uc-qs-hi">'+esc(hi)+'</div><div class="uc-qs-clock">'+esc(clock)+'</div></div>';
@@ -8259,7 +8318,42 @@ var Pin=(function(){
         else tile('Movies', 'Find something to watch', 'Browse your library', function(){ goTo('movies'); });
         tile('My TV', 'Teams and reminders', 'Everything you follow', function(){ goTo('mytv'); });
         tile('TV Guide', 'On now and next', 'See the schedule', function(){ goTo('guide'); });
-        body.insertBefore(qs, body.firstChild); }
+        body.insertBefore(qs, body.firstChild); try{ uicLoad(); }catch(_l){} }
+    // Library loading (new look). Two cases: nothing on screen yet, or live TV is in and movies and series are still
+    // coming in the background. On a refresh the old library is still on screen, so that case is one quiet line.
+    function uicLoad(){ var body=$('home-body'); if(!body) return;
+        var old=body.querySelector('.uc-load'), hadFocus=!!(old&&old.querySelector('.focused')); if(old) old.remove();
+        var card=body.querySelector('.lib-loading:not(.failed):not(.lib-empty)'); if(card) card.style.display='none';
+        var V=window.__byoVod||{ n:0 }, nL=(S.live||[]).length, boot=!!card, bg=!boot&&V.n>0&&nL>0;
+        if(!boot&&!bg) return; if(bg&&S._uicLoadHide) return;
+        function num(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+        var el=document.createElement('div');
+        if(bg&&V.refresh){ el.className='uc-load slim';
+            el.innerHTML='<span class="uc-ld-dot"></span><b>Updating movies and series</b><span>Your library stays on screen until the new lists are ready.</span>';
+            body.insertBefore(el, body.firstChild); return; }
+        function row(name, sub, st, bar){ return '<div class="uc-ld-row"><div class="uc-ld-top"><div class="uc-ld-main"><div class="uc-ld-n">'+name+'</div><div class="uc-ld-s">'+esc(sub)+'</div></div>'+
+            '<div class="uc-ld-st'+(st==='Ready'||st==='Loading'?' on':'')+'">'+st+'</div></div>'+(bar?'<div class="uc-ld-bar"><i></i></div>':'')+'</div>'; }
+        function kind(k, name){ var v=V[k]||{ st:'load' };
+            if(boot) return row(name, 'Waiting for your provider', 'Waiting', false);
+            if(v.st==='ready') return row(name, (v.total>v.kept?(num(v.kept)+' of '+num(v.total)+' titles. Newest first'):(num(v.kept)+' titles')), 'Ready', false);
+            if(v.st==='fail') return row(name, 'Could not be loaded this time', 'Not loaded', false);
+            return row(name, 'Fetching from your provider', 'Loading', true); }
+        var snap=boot&&S._libFromSnapWait;
+        el.className='uc-load';
+        el.innerHTML='<div class="uc-ld-l"><div class="uc-ld-k">'+(boot?'Getting ready':'Live TV is ready')+'</div><div class="uc-ld-h">'+(snap?'Opening your library':'Loading your library')+'</div>'+
+            '<div class="uc-ld-p">'+(snap?'Reading the copy saved on this TV.'
+                :(boot?'Fetching your channels, movies and series from your provider. Live TV comes first, so you can start watching while the rest loads.'
+                      :'Live TV is ready, so you can start watching now. Movies and series keep loading in the background and appear when they are done.'))+'</div>'+
+            (bg?'<div class="uc-ld-btns"><button class="s-btn primary" id="uc-ld-live" data-focusable="true" tabindex="0">Watch live TV now</button><button class="s-btn" id="uc-ld-hide" data-focusable="true" tabindex="0">Hide this</button></div>':'')+'</div>'+
+            '<div class="uc-ld-r">'+(boot?row('Live TV', snap?'Reading the saved copy':'Fetching your channels', 'Loading', true):row('Live TV', num(nL)+' channels', 'Ready', false))+
+            kind('series','Series')+kind('movies','Movies')+
+            '<div class="uc-ld-note">On a refresh, your old library stays on screen until this finishes.</div></div>';
+        body.insertBefore(el, body.firstChild);
+        if(bg){ var lv=el.querySelector('#uc-ld-live'), hd=el.querySelector('#uc-ld-hide');
+            lv.addEventListener('click',function(){ goTo('live'); });
+            hd.addEventListener('click',function(){ S._uicLoadHide=true; el.remove(); try{ Nav.focusFirst(); }catch(_e){} });
+            if(hadFocus){ try{ Nav.setFocus(lv); }catch(_e){} } } }
+    window.__byoVodTick=function(){ try{ var hv=$('view-home'); if(uiC()&&hv&&hv.classList.contains('active-view')) uicLoad(); }catch(_e){} };
     // Live TV: the panel on the right follows the highlighted channel.
     function uicLiveShow(card){ var box=$('uc-live-info'); if(!box||!card) return; var c=chanById(card.getAttribute('data-ch')); if(!c) return;
         var info=parseLiveName(c.name), pr={cur:null,next:null}; try{ pr=currentProgramme(c)||pr; }catch(e){}
@@ -8303,6 +8397,12 @@ var Pin=(function(){
     var _uicRM=renderMovies; renderMovies=function(){ var r=_uicRM.apply(this,arguments); if(uiC()){ try{ uicVod('movies'); }catch(_u){} } return r; };
     var _uicRS=renderSeries; renderSeries=function(){ var r=_uicRS.apply(this,arguments); if(uiC()){ try{ uicVod('series'); }catch(_u){} } return r; };
     // Home is drawn by renderHome (which build.py also patches), so the strip is added after it has run rather than inside it.
+    // Stream problem panel (new look): same message and buttons, with the channel or title named on top.
+    var _uicSPE=showPlayerError; showPlayerError=function(info){ var r=_uicSPE.apply(this,arguments);
+        try{ var bx=$('player-msg'); bx.removeAttribute('data-k');
+            if(uiC()&&!bx.classList.contains('hidden')){ var lp=S.lastPlay||{}; if(lp.title) bx.setAttribute('data-k', isLiveContent()?uicChan(lp.title).name:lp.title);
+                var pt=$('pm-title'); if(pt.textContent==='Stream unavailable') pt.textContent='This channel is not answering'; } }catch(_u){}
+        return r; };
     var _uicRenderHome=renderHome; renderHome=function(){ var r=_uicRenderHome.apply(this,arguments); if(uiC()){ try{ uicHome(); }catch(_u){} } return r; };
     // League page: lift the next match (or the one being played) into a large card next to the latest results.
     function uicLeague(body,sn){
