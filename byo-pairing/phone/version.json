@@ -1,6 +1,6 @@
 {
-  "versionCode": 301,
-  "versionName": "3.37.117",
+  "versionCode": 302,
+  "versionName": "3.37.118",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Home: the loading panel no longer sits under the left column."
+  "notes": "Movies and series no longer wait behind a connection that is slow to answer."
 }

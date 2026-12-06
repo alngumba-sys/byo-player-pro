@@ -225,9 +225,10 @@
             var k=src.key; S[kind]=(S[kind]||[]).filter(function(x){ return !(x&&x._src&&x._src.key===k); }); }
         function vodLater(pl, src, out, idx){
             VS.n++; VS.movies={ st:'load' }; VS.series={ st:'load' }; vodStat();
-            // One heavy job at a time: start only when every connection has finished its own load (a TV with little
-            // memory closed the screen when these lists were read while another connection was still coming in).
-            var myTok=tok, waited=0; (function wait(){ if(loading&&myTok===tok&&waited++<120) return setTimeout(wait,2000); if(waited>1) crumb('movies and series for '+src.name+' waited '+(waited*2)+'s for the other connections'); go(); })();
+            // One heavy job at a time where possible: give the other connections up to 30 seconds to finish their own
+            // load first (a TV with little memory closed the screen when these lists were read while another connection
+            // was still coming in). Never longer: a connection that hangs must not hold movies and series back.
+            var myTok=tok, waited=0; (function wait(){ if(loading&&myTok===tok&&waited++<15) return setTimeout(wait,2000); if(waited>1) crumb('movies and series for '+src.name+' waited '+(waited*2)+'s for the other connections'); go(); })();
             function go(){ vodViaXtream(pl, src, out, idx, function(){ phase(src.key,null); VS.n=Math.max(0,VS.n-1); if(!VS.n) VS.refresh=false; vodStat();
                 if(!(out.movies.length||out.series.length)) return;
                 (function tryApply(n){
