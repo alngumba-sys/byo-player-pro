@@ -1,6 +1,6 @@
 {
-  "versionCode": 287,
-  "versionName": "3.37.102",
+  "versionCode": 288,
+  "versionName": "3.37.103",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "New look preview: Starting soon on My TV, the Ask screen, Replay Play buttons and Multi-View in the new look."
+  "notes": "New look preview: Speed and Episodes buttons in the movie and series player, and Parental PIN and Language tiles on My TV."
 }

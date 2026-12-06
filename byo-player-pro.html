@@ -8637,7 +8637,16 @@ var Pin=(function(){
     var _uicRG=renderGuide; renderGuide=function(){ var r=_uicRG.apply(this,arguments); if(uiC()){ try{ uicGuideInit(); }catch(_u){} } return r; };
     // Live player (new look): channel, now and next in a bar along the bottom, the channels either side of this one
     // top left, the time top right. Up and down still change channel as before.
-    function uicPlayer(){ var ov=$('player-overlay'); if(!ov) return; var bar=$('uc-pbar'), zap=$('uc-zap'), ck=$('uc-pclock'), conn=$('np-conn'), top=ov.querySelector('.overlay-top');
+    // Films and episodes (new look): a Speed button, and Episodes to go back to the series page.
+    var UIC_SPEEDS=[1,1.25,1.5,2,0.75];
+    function uicVodBtns(){ var row=document.querySelector('#transport .transport-btns'); if(!row) return; var sp=$('tb-speed'), ep=$('tb-eps');
+        if(!sp){ function mk(id,label,fn){ var b=document.createElement('button'); b.className='tb uc-tb'; b.id=id; b.setAttribute('data-focusable','true'); b.tabIndex=0; b.innerHTML='<span class="lbl">'+label+'</span><span class="tb-val"></span>'; b.addEventListener('click',fn); row.appendChild(b); return b; }
+            sp=mk('tb-speed','Speed',function(){ try{ var v=Player.v, i=UIC_SPEEDS.indexOf(v.playbackRate); v.playbackRate=UIC_SPEEDS[(i+1)%UIC_SPEEDS.length]; }catch(_e){} uicVodBtns(); flashOverlay(); });
+            ep=mk('tb-eps','Episodes',function(){ try{ exitPlayer(); }catch(_e){} }); }
+        var vod=uiC()&&S.playerType!=='live', rate=1; try{ rate=Player.v.playbackRate||1; }catch(_e){}
+        sp.classList.toggle('hidden',!vod); ep.classList.toggle('hidden',!(vod&&S.playerType==='episode'));
+        sp.querySelector('.tb-val').textContent=rate+'x'; sp.classList.toggle('tb-active',rate!==1); }
+    function uicPlayer(){ try{ uicVodBtns(); }catch(_v){} var ov=$('player-overlay'); if(!ov) return; var bar=$('uc-pbar'), zap=$('uc-zap'), ck=$('uc-pclock'), conn=$('np-conn'), top=ov.querySelector('.overlay-top');
         var on=uiC()&&S.playerType==='live'; ov.classList.toggle('uc-live',on);
         if(!on){ if(conn&&top&&conn.parentNode!==top) top.appendChild(conn); return; }
         if(!bar){ bar=document.createElement('div'); bar.id='uc-pbar'; bar.className='uc-pbar'; ov.appendChild(bar);
@@ -8677,6 +8686,9 @@ var Pin=(function(){
         tile('My teams', 'Teams you follow', 'Their matches appear on Home', function(){ sportsSub='My Teams'; sportsSeason=null; goTo('sports'); });
         tile('Downloads', nD+' title'+(nD===1?'':'s'), 'Watch without internet', function(){ goTo('downloads'); });
         tile('Watch history', nH+' title'+(nH===1?'':'s'), 'Continue watching and what you finished', function(){ goTo('history'); });
+        function setPg(pg){ return function(){ goTo('settings'); setTimeout(function(){ try{ showSetPage(pg); }catch(_e){} },40); }; }
+        tile('Parental PIN', 'Locks and PIN', 'Locks adult categories and Settings', setPg('parental'));
+        tile('Language and subtitles', 'App language', 'And your preferred subtitle language', setPg('language'));
         var soon=null; try{ var nowT=Date.now(), RL=(Store.reminders||[]).filter(function(x){ return x.end>nowT; }).sort(function(a,b){ return a.start-b.start; }).slice(0,3);
             if(RL.length){ soon=document.createElement('div'); soon.className='uc-soon'; soon.innerHTML='<div class="uc-day">Starting soon</div>';
                 RL.forEach(function(x,ix){ var ch=null; try{ ch=chanById(x.channelId); }catch(_c){} var mn=Math.round((+x.start-nowT)/60000), tm=''; try{ tm=TimeService.fmtTime(+x.start); }catch(_t){}
