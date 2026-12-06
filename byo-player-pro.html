@@ -375,6 +375,14 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
 .stage.ui-c .episode { border-radius:14px; }
 .stage.ui-c .detail-actions .ghost-btn.focused, .stage.ui-c .detail-actions .play-btn.focused { box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); transform:none; }
 .stage.ui-c .detail-actions .ghost-btn.focused { background:var(--accent); color:#1d1300; }
+.stage.ui-c .uc-rem-t { flex:0 0 150px; display:flex; flex-direction:column; font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
+.stage.ui-c .uc-rem-t span { font-size:19px; font-weight:600; color:var(--fg-dim); }
+.stage.ui-c #view-dvr .row-title, .stage.ui-c .uc-off { display:none !important; }
+#uc-rem { display:none; } .stage.ui-c #uc-rem { display:flex; }
+@media (min-width:940px) and (min-height:500px) {
+  .stage.ui-c #view-now .won-carousel { flex-wrap:wrap; overflow:visible; gap:12px; }
+  .stage.ui-c #view-now .won-card { flex:1 1 380px; max-width:calc(25% - 9px); box-sizing:border-box; }
+}
 .uc-load { display:none; }
 .stage.ui-c .uc-load { display:flex; gap:56px; align-items:center; margin:8px 4px 34px; padding:8px 0 30px; border-bottom:1px solid var(--uc-line,#30343c); }
 .stage.ui-c .uc-ld-l { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:18px; }
@@ -8623,8 +8631,9 @@ var Pin=(function(){
             (left?'<div class="uc-pb-left"><div>'+left+' min</div><span>left</span></div>':'')+'</div>'+(ep?'<div class="uc-pb-bar"><i style="width:'+(+ep.pct||0)+'%"></i></div>':'')+'<div class="uc-pb-conn"></div>';
         if(conn) bar.querySelector('.uc-pb-conn').appendChild(conn);
         if(c&&list.length>1){ var h='<div class="uc-zap-h">Channels. Up and down to zap</div>';
+            function prog(ch){ try{ var cp=currentProgramme(ch); return (cp&&cp.cur&&cp.cur.title)||''; }catch(_p){ return ''; } }
             for(var d=-2; d<=2; d++){ var j=((i+d)%list.length+list.length)%list.length, x=list[j]; if(list.length<6&&d!==0&&j===i) continue;
-                h+='<div class="uc-zap-r'+(d===0?' on':'')+'"><div class="uc-zap-n">'+(j+1)+'</div><div class="uc-zap-m"><div class="uc-zap-t">'+esc(uicChan(x.name).name)+'</div><div class="uc-zap-s">'+esc(x.genre||'')+'</div></div></div>'; }
+                h+='<div class="uc-zap-r'+(d===0?' on':'')+'"><div class="uc-zap-n">'+(j+1)+'</div><div class="uc-zap-m"><div class="uc-zap-t">'+esc(uicChan(x.name).name)+'</div><div class="uc-zap-s">'+esc(prog(x)||x.genre||'')+'</div></div></div>'; }
             zap.innerHTML=h; zap.style.display=''; } else zap.style.display='none';
         try{ ck.textContent=TimeService.fmtTime(Date.now()); }catch(_t){ ck.textContent=''; } }
     var _uicFO=flashOverlay; flashOverlay=function(){ try{ uicPlayer(); }catch(_u){} return _uicFO.apply(this,arguments); };
@@ -8677,7 +8686,22 @@ var Pin=(function(){
         uicChips(hd,['All','Movies','Episodes'],_uicDF,function(l){ _uicDF=l; uicDownloads(); });
         ['dl-active','dl-done'].forEach(function(id){ var L=$(id); if(!L) return; Array.prototype.forEach.call(L.children,function(row){ var k=row.getAttribute('data-k'); row.style.display=(_uicDF==='All'||!k||k===_uicDF)?'':'none'; }); }); }
     var _uicRD=renderDownloads; renderDownloads=function(){ var r=_uicRD.apply(this,arguments); if(uiC()){ try{ uicDownloads(); }catch(_u){} } return r; };
-    var _uicRV=renderDVR; renderDVR=function(){ var r=_uicRV.apply(this,arguments); if(uiC()){ try{ uicHead('dvr','Recordings','Programmes you asked BYO Player to record or remind you about.'); }catch(_u){} } return r; };
+    var _uicVF='Scheduled';
+    function uicDvr(){ var hd=uicHead('dvr','Recordings','Programmes you asked BYO Player to record or remind you about.');
+        uicChips(hd,['Scheduled','Recorded','Reminders'],_uicVF,function(l){ _uicVF=l; uicDvr(); });
+        var sc=$('dvr-scheduled'); if(!sc) return; var body=sc.parentNode, kids=Array.prototype.slice.call(body.children), cut=kids.indexOf($('dvr-recorded'))-1;
+        var rem=$('uc-rem'); if(!rem){ rem=document.createElement('div'); rem.id='uc-rem'; rem.className='history-list'; body.appendChild(rem); }
+        kids.forEach(function(k,i){ if(k===rem) return; var first=i<cut; k.classList.toggle('uc-off', !((_uicVF==='Scheduled'&&first)||(_uicVF==='Recorded'&&!first))); });
+        rem.classList.toggle('uc-off',_uicVF!=='Reminders'); rem.innerHTML=''; if(_uicVF!=='Reminders') return;
+        var now=Date.now(), L=(Store.reminders||[]).filter(function(r){ return r.end>now; }).sort(function(a,b){ return a.start-b.start; });
+        if(!L.length){ rem.innerHTML='<p class="section-empty">No reminders set. Open a programme in the Guide and press Remind me.</p>'; return; }
+        var d0=new Date(); d0.setHours(0,0,0,0); var DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+        L.forEach(function(r){ var c=null; try{ c=chanById(r.channelId); }catch(_c){} var st=new Date(+r.start), day=(+r.start<+d0+86400000)?'Today':((+r.start<+d0+172800000)?'Tomorrow':DN[st.getDay()]), tm=''; try{ tm=TimeService.fmtTime(+r.start); }catch(_t){}
+            var row=document.createElement('div'); row.className='history-row'; row.setAttribute('data-focusable','true'); row.tabIndex=0;
+            row.innerHTML='<div class="uc-rem-t"><span>'+esc(day)+'</span>'+esc(tm)+'</div><div class="h-main"><div class="h-title">'+esc(r.title||'')+'</div><div class="h-sub">'+esc(c?uicChan(c.name).name:(r.channelName?uicChan(r.channelName).name:''))+'</div></div><div class="uc-act">Cancel</div>';
+            row.addEventListener('click',function(){ Store.removeReminder(r.id); uicDvr(); setTimeout(function(){ try{ var f=rem.querySelector('[data-focusable]'); if(f) Nav.setFocus(f); else Nav.focusFirst(); }catch(_e){} },30); });
+            rem.appendChild(row); }); }
+    var _uicRV=renderDVR; renderDVR=function(){ var r=_uicRV.apply(this,arguments); if(uiC()){ try{ uicDvr(); }catch(_u){} } return r; };
     var _uicRP=renderReplay; renderReplay=function(){ var r=_uicRP.apply(this,arguments); if(uiC()){ try{ uicHead('replay','Replay','Missed it? Watch programmes from the last days, where your provider offers it.'); }catch(_u){} } return r; };
     // Wording of two page titles in the new look; today's wording comes back when the look is switched off.
     function uicWord(el, html){ if(!el) return; if(uiC()){ if(el.__o==null) el.__o=el.innerHTML; if(el.innerHTML!==html) el.innerHTML=html; } else if(el.__o!=null){ el.innerHTML=el.__o; el.__o=null; } }
