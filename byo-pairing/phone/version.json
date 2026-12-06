@@ -1,6 +1,6 @@
 {
-  "versionCode": 278,
-  "versionName": "3.37.93",
+  "versionCode": 279,
+  "versionName": "3.37.94",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "New look preview: movie and series pages. Switch it on in Settings, Appearance."
+  "notes": "Search keyboard now has symbols and accented letters (the #+= key). New look preview: Settings rows and pop-ups."
 }

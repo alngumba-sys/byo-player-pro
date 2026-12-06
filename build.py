@@ -1165,6 +1165,9 @@ _rep("""        var car=document.createElement('div'); car.className='carousel';
             car.innerHTML=''; list.forEach(function(x){ car.appendChild(x.seasons!==undefined?seriesPoster(x):moviePoster(x)); }); }); }catch(_e){}""", 'simrow')
 # ================= Search on TVs: keyboard on the left, results on the right, live while typing =================
 _rep("    function renderKeyboard(){", """    var __KB_TV=['a b c d e f','g h i j k l','m n o p q r','s t u v w x','y z 1 2 3 4','5 6 7 8 9 0'];
+    // Second layer, behind the #+= key: punctuation and the accented letters found in titles and names, so
+    // anything that appears in a playlist can be typed with the remote.
+    var __KB_SYM=[". , - ' & :",'! ? @ / ( )','+ = % # * _','\u00E9 \u00E8 \u00E1 \u00E0 \u00ED \u00F3','\u00FA \u00F1 \u00E7 \u00FC \u00F6 \u00E4','\u00DF \u00F8 \u00E5 \u00E3 \u00F5 \u00EA'];
     function __kbSplitOn(){ return window.innerWidth>=1100; }
     function __searchLive(){ if(SEARCH.debounce) clearTimeout(SEARCH.debounce);
         SEARCH.debounce=setTimeout(function(){ SEARCH.debounce=null; if(!$('view-search').classList.contains('active-view')) return;
@@ -1177,16 +1180,17 @@ _rep("    function renderKeyboard(){", """    var __KB_TV=['a b c d e f','g h i 
     function __renderKeyboardTV(){ var vs=$('view-search'); vs.classList.add('kb-split');
         var fr=$('search-filters'), rs=$('search-results'); if(fr&&rs&&fr.parentNode!==rs) rs.insertBefore(fr, rs.firstChild);
         var kb=$('search-kb'); kb.innerHTML=''; kb.classList.remove('hidden'); SEARCH.kbOpen=true;
-        __KB_TV.forEach(function(rowStr){ var row=document.createElement('div'); row.className='kb-row';
-            rowStr.split(' ').forEach(function(ch){ row.appendChild(kbKey(ch.toUpperCase(),false,function(){ appendSearch(ch); })); }); kb.appendChild(row); });
+        (SEARCH.kbSym?__KB_SYM:__KB_TV).forEach(function(rowStr){ var row=document.createElement('div'); row.className='kb-row';
+            rowStr.split(' ').forEach(function(ch){ row.appendChild(kbKey(SEARCH.kbSym?ch:ch.toUpperCase(),false,function(){ appendSearch(ch); })); }); kb.appendChild(row); });
         var ar=document.createElement('div'); ar.className='kb-row kb-acts';
+        ar.appendChild(kbKey(SEARCH.kbSym?'ABC':'#+=',false,function(){ SEARCH.kbSym=!SEARCH.kbSym; SEARCH._kbTog=true; __renderKeyboardTV(); },'kb-sym'));
         ar.appendChild(kbKey(tr('kb.space','Space'),false,function(){ appendSearch(' '); },'wide'));
         ar.appendChild(kbKeyIcon('i-back10',tr('kb.delete','Delete'),false,backspaceSearch));
         ar.appendChild(kbKey(tr('kb.clear','Clear'),false,function(){ SEARCH.q=''; updateSearchField(); renderSearchLanding(); }));
         kb.appendChild(ar);
         var hint=document.createElement('div'); hint.className='kb-hint'; hint.innerHTML='Results appear on the right as you type. Press <b>Right</b> to go to them.'; kb.appendChild(hint);
         if(!SEARCH.q) renderSearchLanding(); else __searchLive();
-        setTimeout(function(){ if(!kb.contains(Nav.current)) Nav.setFocus(kb.querySelector('.kb-key')); },30); }
+        setTimeout(function(){ var tg=SEARCH._kbTog?kb.querySelector('.kb-sym'):null; SEARCH._kbTog=false; if(tg) Nav.setFocus(tg); else if(!kb.contains(Nav.current)) Nav.setFocus(kb.querySelector('.kb-key')); },30); }
     // Remote: Right from the keyboard's last column jumps to the results; Left from the first result comes back.
     document.addEventListener('keydown',function(ev){ var vs=$('view-search'); if(!vs||!vs.classList.contains('active-view')||!vs.classList.contains('kb-split')) return;
         var k=ev.keyCode, cur=Nav.current; if(!cur) return; var kb=$('search-kb');

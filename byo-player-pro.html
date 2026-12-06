@@ -204,6 +204,14 @@ html.android-app .wz-top .settings-shortcut .ic svg { width:20px !important; hei
 .stage.ui-c .uc-qt-s { font-size:20px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .stage.ui-c .uc-qt.focused { background:var(--accent); color:#1d1300; box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); }
 .stage.ui-c .uc-qt.focused .uc-qt-k, .stage.ui-c .uc-qt.focused .uc-qt-s { color:#1d1300; }
+/* New look, Settings and pop-ups: each switch sits on its own row, pop-ups get rounder corners, and the cyan
+   glow that older rules hard-coded around highlighted buttons becomes an amber ring. */
+.stage.ui-c .toggle-row { background:var(--bg-panel); border-radius:14px; padding:18px 22px; margin-bottom:12px; justify-content:space-between; flex-direction:row-reverse; }
+.stage.ui-c .toggle-row .t-label { flex:1; }
+.stage.ui-c .modal { border-radius:24px; }
+.stage.ui-c .s-btn.primary, .stage.ui-c .seg-btn.seg-on { color:#1d1300; }
+.stage.ui-c .s-btn.primary.focused, .stage.ui-c .s-btn.primary.wz-cont.focused { box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); transform:none; }
+.stage.ui-c .sd-back.focused, .stage.ui-c .ep-dl.focused { box-shadow:0 0 0 3px var(--accent); }
 /* New look, movie and series pages: a larger title and description, the main button and the chosen season in
    the accent colour, and an amber ring on the highlighted episode. Text on amber is always dark. */
 .stage.ui-c .play-btn, .stage.ui-c .watch-row .wr-play, .stage.ui-c .season-tab.active-season { color:#1d1300; }
@@ -10788,13 +10796,16 @@ var Pin=(function(){
         else if(it.type==='sportsEvent'){ if(it.isLive){ b(tr('action.watchLive','Watch live'),'i-play',true,function(){ openSearchItem(it); }); } else { b(tr('action.details','Details'),'i-info',true,function(){ openSearchItem(it); }); } }
     }
     // TV on-screen keyboard (spec §3)
-    var KB_LAYOUT=[ '1 2 3 4 5 6 7 8 9 0','q w e r t y u i o p','a s d f g h j k l','z x c v b n m' ];
+    var KB_LAYOUT=[ '1 2 3 4 5 6 7 8 9 0','q w e r t y u i o p','a s d f g h j k l \'','z x c v b n m , . -' ];
+    // Behind the #+= key: more punctuation and accented letters, so anything in a playlist can be typed.
+    var KB_SYMBOLS=[ '! ? @ & : / ( ) + =','% # * _ " ; < > [ ]','\u00E9 \u00E8 \u00EA \u00E1 \u00E0 \u00E2 \u00ED \u00F3 \u00F4 \u00FA','\u00F1 \u00E7 \u00FC \u00F6 \u00E4 \u00DF \u00F8 \u00E5 \u00E3 \u00F5' ];
     function renderKeyboard(){
         var kb=$('search-kb'); kb.innerHTML=''; kb.classList.remove('hidden'); SEARCH.kbOpen=true;
-        KB_LAYOUT.forEach(function(rowStr){ var row=document.createElement('div'); row.className='kb-row';
-            rowStr.split(' ').forEach(function(ch){ row.appendChild(kbKey(ch.toUpperCase(),false,function(){ appendSearch(ch); })); }); kb.appendChild(row); });
+        (SEARCH.kbSym?KB_SYMBOLS:KB_LAYOUT).forEach(function(rowStr){ var row=document.createElement('div'); row.className='kb-row';
+            rowStr.split(' ').forEach(function(ch){ row.appendChild(kbKey(SEARCH.kbSym?ch:ch.toUpperCase(),false,function(){ appendSearch(ch); })); }); kb.appendChild(row); });
         // action row
         var ar=document.createElement('div'); ar.className='kb-row';
+        ar.appendChild(kbKey(SEARCH.kbSym?'ABC':'#+=',false,function(){ SEARCH.kbSym=!SEARCH.kbSym; renderKeyboard(); }));
         ar.appendChild(kbKey(tr('kb.space','Space'),false,function(){ appendSearch(' '); },'wide'));
         ar.appendChild(kbKeyIcon('i-back10',tr('kb.delete','Delete'),false,backspaceSearch));
         ar.appendChild(kbKey(tr('kb.clear','Clear'),false,function(){ SEARCH.q=''; updateSearchField(); renderSearchLanding(); }));
