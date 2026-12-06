@@ -176,7 +176,7 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
 .diag{ display:flex; flex-direction:column; gap:6px; font-size:13px; }
 .diag .dr{ display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
 .diag .dk{ color:var(--faint); min-width:96px; }
-.diag .crumbs{ font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; white-space:pre-wrap; background:rgba(127,127,127,.08); border-radius:8px; padding:8px 10px; max-height:170px; overflow:auto; }
+.diag .crumbs{ font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; white-space:pre-wrap; background:rgba(127,127,127,.08); border-radius:8px; padding:8px 10px; max-height:min(60vh,520px); min-height:60px; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; resize:vertical; line-height:1.5; word-break:break-word; }
 .diag .bad{ color:#ff6b6b; } .diag .okc{ color:#3ddc97; }
 .fleet{ flex:1; min-height:0; display:flex; flex-direction:column; gap:12px; padding:12px 16px; }
 .fbar{ flex-shrink:0; flex-direction:row; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:10px 14px; }
@@ -781,7 +781,10 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
     var h=rows.map(function(r){ return '<div class="dr"><span class="dk">'+esc(r[0])+'</span><span>'+(r[0]==='Restarts'?r[1]:esc(r[1]))+'</span></div>'; }).join('');
     var lines=String(g.crumbs||'').split('\n').filter(Boolean).concat((g.lib||[]).map(function(x){ return 'library: '+x; }));
     if(lines.length) h+='<div class="dk">Last steps on the TV</div><div class="crumbs">'+esc(lines.join('\n'))+'</div>';
-    el.innerHTML=h; }
+    // Keep the reader's place in "Last steps" when this box is redrawn (it refreshes while the page is open).
+    var oc=el.querySelector('.crumbs'), st=oc?oc.scrollTop:-1, atEnd=oc?(oc.scrollTop+oc.clientHeight>=oc.scrollHeight-4&&oc.scrollTop>0):false;
+    el.innerHTML=h;
+    var nc=el.querySelector('.crumbs'); if(nc&&st>=0) nc.scrollTop=atEnd?nc.scrollHeight:st; }
   function paint(){ var s=sess.session, d=sess.device||{}, lib=d.library||{}, bl=sess.billing||{};
     var live=(s.status==='connected');
     $('s-title').textContent=d.platform||'TV';

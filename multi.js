@@ -144,13 +144,21 @@
             if(!gone||Date.now()-gone>10*60000||!Object.keys(prev).length) return;
             AB.setMark('engineGoneAt','');
             var keys=Object.keys(prev), sus=keys.filter(function(k){ return prev[k]==='read'; }); // only a connection being read into the page can close it; downloads run outside the page
-            if(!sus.length){ crumb('app closed while connections were downloading (none blamed)'); return; }
+            // Closed while a connection's movies and series were being read (live TV was already in): keep the
+            // connection on, and load half as many titles for it from now on (newest first; the rest stay
+            // reachable by category and search).
+            var vods=keys.filter(function(k){ return prev[k]==='vod'; });
+            if(vods.length){ var vc=vodCuts(); vods.forEach(function(k){ vc[k]=Math.min(3,(vc[k]||0)+1); var nm1=k.split('|')[0]; (Store.savedPlaylists||[]).forEach(function(pl){ if(keyOf(pl)===k) nm1=plName(pl); });
+                    crumb('app closed while reading movies and series for '+nm1+': loading fewer titles from now on (step '+vc[k]+')'); }); vodCutsSet(vc); }
+            if(!sus.length){ if(!vods.length) crumb('app closed while connections were downloading (none blamed)'); return; }
             var st=strikesGet(), changed=false;
             sus.forEach(function(k){ st[k]=(st[k]||0)+1; var nm0=k.split('|')[0]; (Store.savedPlaylists||[]).forEach(function(pl){ if(keyOf(pl)===k) nm0=plName(pl); }); crumb('crash while loading '+nm0+' (strike '+st[k]+')');
                 if(st[k]>=2){ (Store.savedPlaylists||[]).forEach(function(pl){ if(keyOf(pl)===k&&!pl.off){ pl.off=true; pl.crashErr=CRASH_ERR; changed=true; crumb('switched off '+plName(pl)+' after 2 crashes');
                     setTimeout(function(){ try{ setToast(plName(pl)+' was switched off: it closed the app while loading.'); }catch(_e){} },4000); } }); } });
             strikesSet(st); if(changed) Store.save();
         }catch(e){} }
+        function vodCuts(){ try{ return JSON.parse((AB&&AB.getMark&&AB.getMark('vodcut'))||'{}')||{}; }catch(e){ return {}; } }
+        function vodCutsSet(o){ try{ if(AB&&AB.setMark) AB.setMark('vodcut', JSON.stringify(o)); }catch(e){} }
         function strikeClear(key){ var st=strikesGet(); if(st[key]){ delete st[key]; strikesSet(st); } }
         // M3U in the Android app: download natively to a file, check its size against what this device can hold,
         // trim huge playlists to live channels natively, and only then read it into the page.
@@ -217,7 +225,10 @@
             var k=src.key; S[kind]=(S[kind]||[]).filter(function(x){ return !(x&&x._src&&x._src.key===k); }); }
         function vodLater(pl, src, out, idx){
             VS.n++; VS.movies={ st:'load' }; VS.series={ st:'load' }; vodStat();
-            vodViaXtream(pl, src, out, idx, function(){ phase(src.key,null); VS.n=Math.max(0,VS.n-1); if(!VS.n) VS.refresh=false; vodStat();
+            // One heavy job at a time: start only when every connection has finished its own load (a TV with little
+            // memory closed the screen when these lists were read while another connection was still coming in).
+            var myTok=tok, waited=0; (function wait(){ if(loading&&myTok===tok&&waited++<120) return setTimeout(wait,2000); if(waited>1) crumb('movies and series for '+src.name+' waited '+(waited*2)+'s for the other connections'); go(); })();
+            function go(){ vodViaXtream(pl, src, out, idx, function(){ phase(src.key,null); VS.n=Math.max(0,VS.n-1); if(!VS.n) VS.refresh=false; vodStat();
                 if(!(out.movies.length||out.series.length)) return;
                 (function tryApply(n){
                     var arr=null, lst=null;
@@ -227,7 +238,7 @@
                         if(apply(arr, { quiet:true, keepFilters:true, only:(arr===lastResults?undefined:lastOnly.cfg) })) saveSnap(lst);
                         renderPlaylists(); renderActive(); publish();
                         try{ setToast('Movies and series added from '+src.name+'.'); }catch(_e){} return; }
-                    if(n<60) setTimeout(function(){ tryApply(n+1); }, 5000); })(0); }); }
+                    if(n<60) setTimeout(function(){ tryApply(n+1); }, 5000); })(0); }); } }
         // Provider list (Xtream JSON) in the Android app: downloaded natively, made compact natively (short keys, no
         // plots, newest titles first when it is over budget), then read into the page.
         function listViaNative(url, kind, budgetMB, src, ok, bad, fullName, pre){
@@ -241,7 +252,7 @@
                     function num(k){ return +((String(d2).match(new RegExp(k+':(\\d+)'))||[])[1])||0; }
                     var note=num('kept')<num('total')?(' (newest '+num('kept')+' of '+num('total')+')'):'';
                     crumb(src.name+' '+kind+': '+num('kept')+' of '+num('total')+', '+(num('size')/MB).toFixed(1)+' MB');
-                    phase(src.key,'read'); if(pre){ try{ pre(); }catch(e){} }
+                    phase(src.key, kind==='live'?'read':'vod'); if(pre){ try{ pre(); }catch(e){} }
                     var x=new XMLHttpRequest(); try{ x.open('GET',p2,true); }catch(e){ return bad('read'); }
                     x.onload=function(){ var a=null; try{ a=JSON.parse(x.responseText); }catch(e){} x=null; if(Array.isArray(a)) ok(a,note,{kept:num('kept'),total:num('total')}); else bad('json'); };
                     x.onerror=function(){ bad('read'); }; x.send(); };
@@ -419,7 +430,7 @@
         function vodViaXtream(pl, src, out, idx, done){
             var sx=window.__splitXtream&&window.__splitXtream(pl.url||''); if(!sx){ crumb(src.name+': movies and series left out (not an Xtream link)'); return done(); }
             var api; try{ api=xtreamApi(sx.server,sx.user,sx.pass); }catch(e){ return done(); }
-            src.api=api; var lim=xLimits();
+            src.api=api; var lim=xLimits(); try{ var cut=vodCuts()[src.key]||0; if(cut){ lim=Math.max(2, Math.floor(lim/Math.pow(2,cut))); crumb(src.name+': reading up to '+lim+' MB per list on this TV'); } }catch(_c){}
             var left=3, xcats=null, mv=null, se=null; crumb('loading movies and series for '+src.name+' from the provider lists');
             function one(){ if(--left) return;
                 if(mv) out.movies=mv; if(se) out.series=se;
@@ -427,12 +438,14 @@
                 crumb(src.name+': '+out.movies.length+' movies, '+out.series.length+' series'); done(); }
             xtreamCats(api, function(m){ xcats=m; if(PARTIAL[src.key]) PARTIAL[src.key].cats=m; one(); });
             var P=PARTIAL[src.key]={ api:api, src:src, idx:idx, out:out, lim:lim, cats:null, movies:null, series:null };
-            listViaNative(api.vodStreams, 'movie', lim, src, function(arr,note,meta){ mv=tagItems(arr.map(function(o0,i){ return mapX('movies',api,o0,i); }), idx, src); arr=null;
+            function movies(){ listViaNative(api.vodStreams, 'movie', lim, src, function(arr,note,meta){ mv=tagItems(arr.map(function(o0,i){ return mapX('movies',api,o0,i); }), idx, src); arr=null;
                     if(meta&&meta.kept<meta.total) P.movies={ full:fullNameOf(src,'movies'), kept:meta.kept, total:meta.total, done:{}, searched:{} }; vodStat('movies','ready',{ kept:mv.length, total:(meta&&meta.total)||mv.length }); one(); },
-                function(e){ crumb(src.name+': movies not loaded ('+e+')'); vodStat('movies','fail'); one(); }, fullNameOf(src,'movies'), function(){ dropHeld(src,out,'movies'); });
+                function(e){ crumb(src.name+': movies not loaded ('+e+')'); vodStat('movies','fail'); one(); }, fullNameOf(src,'movies'), function(){ dropHeld(src,out,'movies'); }); }
+            // Series first (the smaller list), movies only once series are in: never two big lists in memory at once.
+            var mvGo=false; function then(){ if(mvGo) return; mvGo=true; setTimeout(movies, 1500); }
             listViaNative(api.seriesList, 'series', lim, src, function(arr,note,meta){ se=tagItems(arr.map(function(o0,i){ return mapX('series',api,o0,i); }), idx, src); arr=null;
-                    if(meta&&meta.kept<meta.total) P.series={ full:fullNameOf(src,'series'), kept:meta.kept, total:meta.total, done:{}, searched:{} }; vodStat('series','ready',{ kept:se.length, total:(meta&&meta.total)||se.length }); one(); },
-                function(e){ crumb(src.name+': series not loaded ('+e+')'); vodStat('series','fail'); one(); }, fullNameOf(src,'series'), function(){ dropHeld(src,out,'series'); });
+                    if(meta&&meta.kept<meta.total) P.series={ full:fullNameOf(src,'series'), kept:meta.kept, total:meta.total, done:{}, searched:{} }; vodStat('series','ready',{ kept:se.length, total:(meta&&meta.total)||se.length }); one(); then(); },
+                function(e){ crumb(src.name+': series not loaded ('+e+')'); vodStat('series','fail'); one(); then(); }, fullNameOf(src,'series'), function(){ dropHeld(src,out,'series'); });
         }
         // An M3U link from an Xtream panel (get.php?username=..&password=..) in the Android app: load it through the
         // provider's lists instead of the playlist file (which can be hundreds of MB). Live channels first; movies and

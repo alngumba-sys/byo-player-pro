@@ -1,6 +1,6 @@
 {
-  "versionCode": 299,
-  "versionName": "3.37.115",
+  "versionCode": 300,
+  "versionName": "3.37.116",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "New look fixes: full words on Home tiles, resume tiles, full group names in Live, remote reaches Multi-View, Sports and Series pages no longer cut off, logo back, safer Settings."
+  "notes": "Movies and series load more reliably on TVs with little memory. Home shows a loading logo, sits higher and always shows every tile on the left."
 }

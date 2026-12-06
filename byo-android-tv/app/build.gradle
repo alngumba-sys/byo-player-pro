@@ -11,8 +11,8 @@ android {
         minSdk 21          // Android TV / Google TV baseline
         multiDexEnabled true
         targetSdk 34
-        versionCode 299
-        versionName "3.37.115"
+        versionCode 300
+        versionName "3.37.116"
     }
 
     buildTypes {
