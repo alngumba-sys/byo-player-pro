@@ -595,6 +595,54 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   #stage.ui-c #movies-grid .poster-card.focused .poster, #stage.ui-c #series-grid .poster-card.focused .poster { box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent) !important; }
   #stage.ui-c #movies-grid .poster-card.focused .p-title, #stage.ui-c #series-grid .poster-card.focused .p-title { color:#f5f5f3; font-weight:700 !important; }
 }
+.uc-lh, .uli-btns { display:none; }
+@media (min-width:1100px) and (min-height:500px) {
+  /* Live TV on a wide screen, placed as in the mockup: groups | channels | preview. */
+  #stage.ui-c #view-live.has-side.active-view { display:grid !important; grid-template-columns:minmax(0,1fr) 548px; grid-template-rows:auto minmax(0,1fr); column-gap:40px; padding:0 72px 0 !important; box-sizing:border-box; }
+  #stage.ui-c #view-live.has-side > .view-head { display:none !important; }
+  #stage.ui-c #view-live.has-side > .scroll-body { grid-column:1; grid-row:1 / span 2; margin:0 !important; padding:0 4px 30px 0 !important; min-height:0; overflow-y:auto !important; }
+  #stage.ui-c #view-live.has-side .live-layout { grid-template-columns:329px minmax(0,1fr) !important; gap:40px !important; padding:0 !important; margin:0 !important; }
+  #stage.ui-c #view-live.has-side .live-side { box-sizing:border-box; padding:40px 28px 30px 0 !important; border-right:1px solid #30343c !important; border-radius:0 !important; min-height:calc(100vh - 110px); }
+  #stage.ui-c #view-live.has-side .ls-head { padding:0 22px 14px !important; }
+  #stage.ui-c #view-live.has-side .ls-head .ls-t { font-size:20px !important; font-weight:600 !important; }
+  #stage.ui-c #view-live.has-side .ls-head .ls-n { display:none; }
+  #stage.ui-c #view-live.has-side .ls-row { min-height:62px; padding:0 22px !important; font-size:26px !important; font-weight:500 !important; border-radius:12px !important; display:flex; align-items:center; gap:10px; }
+  #stage.ui-c #view-live.has-side .ls-row .ls-ic { display:none !important; }
+  #stage.ui-c #view-live.has-side .ls-row .ls-name { flex:1; min-width:0; font-size:26px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left; }
+  #stage.ui-c #view-live.has-side .ls-row .ls-c { font-size:20px !important; color:var(--fg-dim); background:none !important; padding:0 !important; }
+  #stage.ui-c #view-live.has-side .ls-row.on .ls-name { font-weight:700; }
+  #stage.ui-c #view-live.has-side .live-main { padding-top:104px !important; }
+  #stage.ui-c #view-live.has-side .live-main > :not(.live-grid):not(#live-grid) { display:none !important; }
+  #stage.ui-c #view-live.has-side > .filter-row { grid-column:1; grid-row:1; z-index:5; margin:0 8px 0 369px !important; padding:34px 0 14px !important; background:#17191d; display:flex !important; align-items:center !important; gap:12px !important; align-self:start; }
+  #stage.ui-c #view-live .uc-lh { display:block; margin-right:auto; font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:44px; font-weight:700; letter-spacing:-.02em; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #stage.ui-c #view-live.has-side > .filter-row .sort-btn { height:52px !important; padding:0 22px !important; border:0 !important; border-radius:8px !important; background:#22252b !important; color:#f5f5f3 !important; font-size:23px !important; font-weight:700 !important; box-shadow:none !important; }
+  #stage.ui-c #view-live.has-side > .filter-row .sort-btn .ic { display:none !important; }
+  #stage.ui-c #view-live.has-side > .filter-row .sort-btn .sort-val { color:inherit !important; font-weight:inherit !important; margin-left:6px; }
+  #stage.ui-c #view-live.has-side > .filter-row .sort-btn.focused { background:var(--accent) !important; color:#1d1300 !important; }
+  #stage.ui-c #view-live.has-side #live-grid { grid-template-columns:minmax(0,1fr) !important; gap:12px !important; counter-reset:uch; }
+  #stage.ui-c #view-live.has-side .live-card { counter-increment:uch; display:flex !important; align-items:center; gap:22px; min-height:98px; box-sizing:border-box; padding:14px 22px !important; border-radius:14px !important; background:#22252b !important; border:2px solid transparent !important; box-shadow:none !important; transform:none !important; }
+  #stage.ui-c #view-live.has-side .live-card::before { content:counter(uch); flex:0 0 56px; font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:22px; font-weight:700; color:var(--fg-dim); }
+  #stage.ui-c #view-live.has-side .live-card.focused { border-color:var(--accent) !important; }
+  #stage.ui-c #view-live.has-side .live-card.focused::before { color:var(--accent); }
+  #stage.ui-c #view-live.has-side .live-card > img, #stage.ui-c #view-live.has-side .live-card .lc-logo, #stage.ui-c #view-live.has-side .live-card .lc-logo-ph { flex:0 0 76px; width:76px !important; height:52px !important; border-radius:8px !important; background:#30343c; object-fit:contain; }
+  #stage.ui-c #view-live.has-side .live-card .lc-main { flex:1; min-width:0; }
+  #stage.ui-c #view-live.has-side .live-card .lc-name { font-size:28px !important; font-weight:600 !important; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #stage.ui-c #view-live.has-side .live-card .lc-meta { font-size:21px !important; color:var(--fg-dim); margin-top:2px; }
+  #stage.ui-c #view-live.has-side .live-card .lc-country, #stage.ui-c #view-live.has-side .live-card .lc-dot { display:none !important; }
+  #stage.ui-c #view-live.has-side .live-card .lc-prog::before { content:'Now: '; }
+  #stage.ui-c #view-live.has-side .live-card .lc-bar { height:6px !important; border-radius:3px; background:#30343c !important; max-width:260px; margin-top:8px; }
+  #stage.ui-c #view-live.has-side .live-card .lc-bar i { background:var(--accent) !important; border-radius:3px; }
+  #stage.ui-c #view-live.has-side #uc-live-info { position:static !important; grid-column:2; grid-row:1 / span 2; width:auto !important; padding:36px 0 30px; gap:18px !important; overflow:hidden; }
+  #stage.ui-c #view-live.has-side #uc-live-info .uli-art { height:300px; border-radius:16px; background:#0f1012; border:1px solid #22252b; }
+  #stage.ui-c #view-live.has-side #uc-live-info .uli-name { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-weight:700; letter-spacing:-.02em; }
+  #stage.ui-c #view-live.has-side #uc-live-info .uli-box { border-radius:14px; font-size:24px; }
+  #stage.ui-c #view-live.has-side #uc-live-info .uli-hint { display:none; }
+  #stage.ui-c #view-live.has-side #uc-live-info .uli-btns { display:flex; flex-wrap:wrap; gap:14px; }
+  #stage.ui-c .uli-b { height:64px; border:0; border-radius:12px; background:#22252b; color:#f5f5f3; font:inherit; font-size:24px; font-weight:700; padding:0 24px; cursor:pointer; }
+  #stage.ui-c .uli-b.prim { flex:1 1 auto; background:var(--accent); color:#1d1300; }
+  #stage.ui-c .uli-b.wide { flex:1 1 100%; height:60px; background:transparent; border:1px solid #30343c; font-size:22px; }
+  #stage.ui-c .uli-b.focused { box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); }
+}
 .uc-load { display:none; }
 .stage.ui-c .uc-load { display:flex; gap:56px; align-items:center; margin:8px 4px 34px; padding:8px 0 30px; border-bottom:1px solid var(--uc-line,#30343c); }
 .stage.ui-c .uc-ld-l { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:18px; }
@@ -8751,9 +8799,18 @@ var Pin=(function(){
         box.innerHTML='<div class="uli-art">'+(c.logo?'<img src="'+esc(c.logo)+'" alt="" onerror="this.remove()"/>':esc((info.name||'?').charAt(0).toUpperCase()))+'</div>'+
             '<div><div class="uli-name">'+esc(info.name||c.name)+'</div><div class="uli-sub">'+esc([c.genre&&!/^Cat /.test(c.genre)?c.genre:'', (info.tags||[]).join(' ')].filter(Boolean).join(' \u00B7 '))+'</div></div>'+
             (guide?'<div class="uli-box">'+guide+'</div>':'<div class="uli-box"><div class="uli-next">No guide information for this channel.</div></div>')+
-            '<div class="uli-hint">Press OK to watch. Hold OK for favourites and more options.</div>'; }
+            '<div class="uli-hint">Press OK to watch. Hold OK for favourites and more options.</div>'+
+            '<div class="uli-btns"><button class="uli-b prim" data-a="w" data-focusable="true" tabindex="0">Watch full screen</button><button class="uli-b" data-a="f" data-focusable="true" tabindex="0">'+(Store.isFav('live',c.id)?'Remove favourite':'Favourite')+'</button><button class="uli-b wide" data-a="m" data-focusable="true" tabindex="0">Multi-View: watch up to 4 at once</button></div>';
+        box.__c=c;
+        try{ var lh=$('uc-lh'); if(lh){ var gsel=S.liveGenre||'All', gt=(gsel==='All')?'All channels':String(gsel); if(lh.textContent!==gt) lh.textContent=gt; } }catch(_e){} }
     function uicLiveInit(){ var v=$('view-live'), grid=$('live-grid'); if(!v||!grid) return;
+        try{ var fr=v.querySelector('.filter-row'); if(fr&&!$('uc-lh')){ var lh=document.createElement('span'); lh.id='uc-lh'; lh.className='uc-lh'; lh.textContent='All channels'; fr.insertBefore(lh, fr.firstChild); }
+            uicWord($('live-search-label'), ($('live-search-label').__o!=null||$('live-search-label').textContent==='Search channels')?'Search':$('live-search-label').innerHTML); }catch(_e){}
         if(!$('uc-live-info')){ var box=document.createElement('div'); box.id='uc-live-info'; v.appendChild(box);
+            box.addEventListener('click',function(ev){ var b=ev.target&&ev.target.closest?ev.target.closest('.uli-b'):null, c=box.__c; if(!b||!c) return; var a=b.getAttribute('data-a');
+                if(a==='w') playLiveByChannel(c);
+                else if(a==='f'){ try{ Store.toggleFav('live', c.id, { id:c.id, name:c.name, genre:c.genre, logo:c.logo, url:c.url, order:c.order }); }catch(_e){} b.textContent=Store.isFav('live',c.id)?'Remove favourite':'Favourite'; }
+                else if(a==='m'){ try{ openMultiView(); }catch(_e){} } });
             var pick=function(ev){ var t=ev.target&&ev.target.closest?ev.target.closest('.live-card'):null; if(t) uicLiveShow(t); };
             grid.addEventListener('navfocus',pick); grid.addEventListener('mouseover',pick); }
         uicLiveShow(grid.querySelector('.live-card.focused')||grid.querySelector('.live-card')); }

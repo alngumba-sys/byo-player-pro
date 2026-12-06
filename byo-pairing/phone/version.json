@@ -1,6 +1,6 @@
 {
-  "versionCode": 294,
-  "versionName": "3.37.110",
+  "versionCode": 295,
+  "versionName": "3.37.111",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "New look preview: Movies and Series lists placed as in the mockup. Genres in a left column, title with count, Search and Sort on the right, info panel with Play, six posters a row."
+  "notes": "New look preview: Live TV placed as in the mockup. Groups on the left, numbered channel rows in the middle, preview with Watch full screen, Favourite and Multi-View on the right."
 }
