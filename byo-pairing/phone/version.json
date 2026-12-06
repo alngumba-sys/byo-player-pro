@@ -1,6 +1,6 @@
 {
-  "versionCode": 291,
-  "versionName": "3.37.107",
+  "versionCode": 292,
+  "versionName": "3.37.108",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "New look preview: Search rebuilt to the mockup. Slim keyboard with numbers on top and letters in typing order, start screen with recent searches, Browse tiles and what this TV watched, and results as filter chips, channel rows and posters."
+  "notes": "New look preview: movie page and series page rebuilt to the mockups."
 }
