@@ -163,6 +163,34 @@ html.android-app .wz-top .settings-shortcut .ic svg { width:20px !important; hei
 .stage.ui-c .uc-tiles .uc-best .wr-play { background:#1d1300; color:var(--accent); }
 .stage.ui-c .uc-tiles .watch-row.focused { border-color:transparent; box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); transform:none; }
 .stage.ui-c .sd-note { display:none; }
+/* New look, Sports tab: the two dozen sport chips sit on one line that scrolls sideways, so the page starts higher. */
+.stage.ui-c #view-sports, .stage.ui-c #view-sportdetail { background:#17191d !important; }
+.stage.ui-c .sports-filters { flex-wrap:nowrap !important; overflow-x:auto !important; scrollbar-width:none; }
+.stage.ui-c .sports-filters::-webkit-scrollbar { display:none; }
+.stage.ui-c .sports-filters > * { flex:0 0 auto; }
+/* New look, league page: a plain title instead of the coloured banner, then the next match as one large card
+   beside the latest results. */
+.stage.ui-c .ssn-head.uc-lhead { background:none !important; border:none; padding:0; margin-bottom:18px; }
+.stage.ui-c .ssn-head.uc-lhead::after { display:none; }
+.stage.ui-c .uc-lhead .ssn-head-name { font-size:60px; }
+.stage.ui-c .uc-lhead .ssn-head-sub { color:var(--fg-dim); }
+.stage.ui-c .ls-lh { background:none; }
+.stage.ui-c .uc-lrow { display:flex; gap:28px; align-items:stretch; margin-bottom:24px; }
+.stage.ui-c .uc-lrow > .uc-next { flex:1.5 1 0; min-width:0; }
+.stage.ui-c .uc-lrow > .ls-league { flex:1 1 0; min-width:0; margin:0; }
+.stage.ui-c .uc-next { box-sizing:border-box; background:var(--bg-panel); border-radius:24px; padding:36px 40px; display:flex; flex-direction:column; justify-content:space-between; gap:22px; cursor:pointer; }
+.stage.ui-c .uc-next.focused { box-shadow:0 0 0 3px var(--accent); }
+.stage.ui-c .uc-next-top { display:flex; justify-content:space-between; font-size:19px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--fg-dim); }
+.stage.ui-c .uc-next-k { color:var(--accent); }
+.stage.ui-c .uc-next-mid { display:flex; align-items:center; gap:36px; }
+.stage.ui-c .uc-next-t { font-size:104px; font-weight:800; line-height:1; color:var(--accent); font-variant-numeric:tabular-nums; }
+.stage.ui-c .uc-next-teams { display:flex; flex-direction:column; gap:14px; font-size:44px; font-weight:800; min-width:0; }
+.stage.ui-c .uc-next-teams .uc-team { gap:18px; }
+.stage.ui-c .uc-next-teams .uc-plate { width:60px; height:60px; border-radius:13px; font-size:26px; }
+.stage.ui-c .uc-next-teams .uc-plate img { width:46px; height:46px; }
+.stage.ui-c .uc-next-bot { display:flex; align-items:center; gap:16px; }
+.stage.ui-c .uc-next-btn { font-size:23px; font-weight:800; padding:14px 26px; border-radius:10px; background:var(--accent); color:#1d1300; }
+.stage.ui-c .uc-next-more { font-size:21px; color:var(--fg-dim); }
 
 * { box-sizing:border-box; }
 html, body { height:100%; }
@@ -7959,6 +7987,7 @@ var Pin=(function(){
         var chans=seasonChannels(sn);
         if(chans.length){ var rch=rowEl(icon('i-live'),'Channels showing '+sn.n+' ('+chans.length+')'); var g=document.createElement('div'); g.className='spchan-grid'; chans.slice(0,120).forEach(function(c){ g.appendChild(spChanCard(c)); }); rch.appendChild(g); body.appendChild(rch); }
         else { var n2=document.createElement('div'); n2.className='sd-note'; n2.textContent='No channels in your playlist are named after this competition. Matches still link to a channel from the fixtures above when one carries them.'; body.appendChild(n2); }
+        if(uiC()){ try{ uicLeague(body,sn); }catch(_u){} }
     }
     function renderSportsBody(){
         var body=$('sports-body'); body.innerHTML='';
@@ -8131,6 +8160,27 @@ var Pin=(function(){
         if(c>0){ var l=n.slice(0,c).trim(), r=n.slice(c+1).trim(); n=(l.length<=3&&r)?r:l; }   // "HK: ..." is a country tag; a longer left side is the channel itself
         n=n.replace(/\s*@.*$/,'').replace(/(^|[\s\/\-|(\[])(4k|uhd|fhd|hd|sd|2160p?|1080p?|720p?)(?=$|[\s\/\-|)\]])/ig,'$1').replace(/[\s\/\-|()\[\]]+$/,'').replace(/\s{2,}/g,' ').trim();
         return { name:n||raw, q:q }; }
+    // League page: lift the next match (or the one being played) into a large card next to the latest results.
+    function uicLeague(body,sn){
+        var head=body.querySelector('.ssn-head'); if(!head||head.classList.contains('uc-lhead')) return; head.classList.add('uc-lhead'); head.style.background='none';
+        var evs=seasonEvents(sn)||[];
+        var live=evs.filter(function(e){ return evStatus(e)==='live'; }), up=evs.filter(function(e){ return evStatus(e)==='upcoming'; }).sort(function(a,b){ return a.start-b.start; });
+        var e=live[0]||up[0]; if(!e||!(e.home&&e.away)) return;
+        var st=evStatus(e), ft=String(fmtEvTime(e.start)), m=ft.match(/\d{1,2}[:.]\d{2}(\s?[ap]m)?/i), mins=Math.round((+e.start-Date.now())/60000);
+        var big=st==='live'?(e.score?String(e.score).replace('-',' : '):'Live'):(m?m[0]:ft);
+        var when=st==='live'?('Live now'+(e.minute?(' \u00B7 '+e.minute):'')):('Up next'+(mins>0&&mins<60?(' \u00B7 in '+mins+' min'):(mins>=60&&mins<1440?(' \u00B7 in '+Math.floor(mins/60)+' h '+(mins%60)+' min'):'')));
+        var day=st==='live'?'':ft.replace(/\s*\d{1,2}[:.]\d{2}(\s?[ap]m)?\s*/i,' ').trim();
+        function team(n,T){ return '<div class="uc-team"><span class="uc-plate">'+((T&&T.logo)?'<img src="'+esc(T.logo)+'" alt="" onerror="this.remove()"/>':esc(String(n).charAt(0)))+'</span><span>'+esc(n)+'</span></div>'; }
+        var chs=e.channels||[], c0=chs[0]?uicChan(chs[0].name).name:'';
+        var card=document.createElement('div'); card.className='uc-next'; card.setAttribute('data-focusable','true'); card.tabIndex=0;
+        card.innerHTML='<div class="uc-next-top"><span class="uc-next-k">'+esc(when)+'</span><span>'+esc(day)+'</span></div>'+
+            '<div class="uc-next-mid"><div class="uc-next-t">'+esc(big)+'</div><div class="uc-next-teams">'+team(e.home,e.homeT)+team(e.away,e.awayT)+'</div></div>'+
+            '<div class="uc-next-bot"><span class="uc-next-btn">'+esc(c0?((chs[0]._guess?'Likely on ':'Watch on ')+c0):'See where to watch')+'</span>'+(chs.length>1?'<span class="uc-next-more">'+(chs.length-1)+' more channel'+(chs.length===2?'':'s')+'</span>':'')+'</div>';
+        card.addEventListener('click',function(){ openSportEvent(e); });
+        var row=document.createElement('div'); row.className='uc-lrow'; row.appendChild(card);
+        var res=null; [].forEach.call(body.querySelectorAll('.ls-league'),function(b){ var t=b.querySelector('.ls-ln'); if(t&&t.textContent==='Results') res=b; });
+        if(res) row.appendChild(res);
+        if(head.nextSibling) body.insertBefore(row,head.nextSibling); else body.appendChild(row); }
     // Rearranges the page that openSportEvent (and the live-score additions) just drew. It only adds classes and a
     // few elements, so every row keeps its own click and focus behaviour.
     function uicMatch(scroll,e,st){
