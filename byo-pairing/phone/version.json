@@ -1,6 +1,6 @@
 {
-  "versionCode": 277,
-  "versionName": "3.37.92",
+  "versionCode": 278,
+  "versionName": "3.37.93",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "New look preview: ten-row TV Guide, and Movies and Series with a genre list and an info panel. Switch it on in Settings, Appearance."
+  "notes": "New look preview: movie and series pages. Switch it on in Settings, Appearance."
 }

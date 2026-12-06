@@ -204,6 +204,22 @@ html.android-app .wz-top .settings-shortcut .ic svg { width:20px !important; hei
 .stage.ui-c .uc-qt-s { font-size:20px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .stage.ui-c .uc-qt.focused { background:var(--accent); color:#1d1300; box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); }
 .stage.ui-c .uc-qt.focused .uc-qt-k, .stage.ui-c .uc-qt.focused .uc-qt-s { color:#1d1300; }
+/* New look, movie and series pages: a larger title and description, the main button and the chosen season in
+   the accent colour, and an amber ring on the highlighted episode. Text on amber is always dark. */
+.stage.ui-c .play-btn, .stage.ui-c .watch-row .wr-play, .stage.ui-c .season-tab.active-season { color:#1d1300; }
+.stage.ui-c .detail-meta .star { color:var(--accent); }
+.stage.ui-c .season-tab { border-radius:10px; background:var(--bg-panel); }
+.stage.ui-c .season-tab.active-season { background:var(--accent); }
+.stage.ui-c .season-tab.focused { box-shadow:0 0 0 3px var(--accent); }
+.stage.ui-c .episode.focused { box-shadow:0 0 0 3px var(--accent); }
+.stage.ui-c .episode .ep-status.resume { background:rgba(255,176,32,.16); }
+.stage.ui-c .episode .ep-thumb .ep-watched-ic { color:#1d1300; }
+.stage.ui-c .detail-resume .dr-label { color:var(--accent); }
+@media (min-width:940px) and (min-height:500px) {
+  .stage.ui-c .detail-info { max-width:1000px; }
+  .stage.ui-c .detail-info h2 { font-size:72px; line-height:1.08; letter-spacing:-.02em; }
+  .stage.ui-c .detail-plot { font-size:24px; line-height:1.55; max-width:900px; color:var(--fg); }
+}
 /* New look, TV Guide: shorter rows so ten channels fit, and the highlighted programme filled in the accent colour. */
 .stage.ui-c .guide-row { height:74px; }
 .stage.ui-c .guide-prog { top:6px; bottom:6px; padding:8px 14px; }
