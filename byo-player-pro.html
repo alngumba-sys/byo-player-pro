@@ -554,6 +554,33 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   .stage.ui-c #home-body.uc-home2 .uc-nl .poster-card .p-title { white-space:normal !important; overflow:visible !important; text-overflow:clip !important; line-height:1.25; }
   .stage.ui-c #home-body.uc-home2 .uc-tc-r { max-width:260px; }
   .stage.ui-c .uc-hr { display:block; padding-top:12px; margin-bottom:26px; }
+  .stage.ui-c .uc-mt { display:flex; gap:44px; align-items:flex-start; padding:6px 0 40px; }
+  .stage.ui-c .uc-mt-l { flex:0 0 560px; box-sizing:border-box; padding-right:44px; border-right:1px solid #30343c; display:flex; flex-direction:column; gap:14px; min-height:calc(100vh - 300px); }
+  .stage.ui-c .uc-mt-r { flex:1 1 0; min-width:0; display:flex; flex-direction:column; }
+  .stage.ui-c .uc-mt-k { font-size:20px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); display:flex; align-items:baseline; gap:14px; padding-bottom:4px; }
+  .stage.ui-c .uc-mt-k span { font-size:21px; font-weight:400; letter-spacing:0; text-transform:none; color:var(--fg-dim); }
+  .stage.ui-c .uc-mt-row { display:flex; align-items:center; gap:18px; padding:16px 20px; border-radius:14px; background:var(--bg-panel); cursor:pointer; }
+  .stage.ui-c .uc-mt-av { width:60px !important; height:60px !important; flex:0 0 60px; border-radius:12px !important; background:#f5f5f3 !important; color:#17191d !important; font-family:'Space Grotesk',Inter,sans-serif; font-weight:700; font-size:22px !important; display:flex; align-items:center; justify-content:center; overflow:hidden; box-sizing:border-box; padding:6px; }
+  .stage.ui-c .uc-mt-av { border:0 !important; box-shadow:none !important; }
+  .stage.ui-c .uc-mt-av img { width:100%; height:100%; object-fit:contain; }
+  .stage.ui-c .uc-mt-tx { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+  .stage.ui-c .uc-mt-tx b { font-size:28px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stage.ui-c .uc-mt-tx span { font-size:21px; color:var(--fg-dim); line-height:1.3; }
+  .stage.ui-c .uc-mt-live { font-style:normal; font-size:19px; font-weight:700; color:#1d1300; background:var(--accent); padding:5px 12px; border-radius:6px; flex:0 0 auto; }
+  .stage.ui-c .uc-mt-rm { display:none; font-style:normal; font-size:19px; font-weight:700; color:var(--accent); flex:0 0 auto; }
+  .stage.ui-c .uc-mt-row.focused .uc-mt-rm { display:block; } .stage.ui-c .uc-mt-row.focused .uc-mt-live { display:none; }
+  .stage.ui-c .uc-mt-row.focused, .stage.ui-c .uc-mt-t.focused { box-shadow:inset 0 0 0 3px var(--accent) !important; transform:none !important; outline:0 !important; }
+  .stage.ui-c .uc-mt-hint { font-size:21px; line-height:1.45; color:var(--fg-dim); padding:14px 4px 0; }
+  .stage.ui-c .uc-mt-gh { display:flex; align-items:baseline; gap:12px; padding:22px 0 12px; }
+  .stage.ui-c .uc-mt-gh b { font-family:'Space Grotesk',Inter,sans-serif; font-size:28px; font-weight:700; }
+  .stage.ui-c .uc-mt-gh span { font-size:20px; color:var(--fg-dim); }
+  .stage.ui-c .uc-mt-g { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+  .stage.ui-c .uc-mt-t { display:flex; align-items:center; gap:14px; height:64px; padding:0 16px; border-radius:12px; background:var(--bg-panel); cursor:pointer; min-width:0; box-sizing:border-box; }
+  .stage.ui-c .uc-mt-t .uc-mt-av { width:40px !important; height:40px !important; flex:0 0 40px; border-radius:8px !important; font-size:15px !important; padding:4px; }
+  .stage.ui-c .uc-mt-t > span:not(.sp-av) { flex:1; min-width:0; font-size:22px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stage.ui-c .uc-mt-t i { display:none; font-style:normal; font-size:17px; font-weight:700; color:var(--accent); flex:0 0 auto; }
+  .stage.ui-c .uc-mt-t.focused i { display:block; }
+  @media (max-width:1400px){ .stage.ui-c .uc-mt { flex-direction:column; } .stage.ui-c .uc-mt-l { flex:0 0 auto; width:100%; border-right:0; padding-right:0; min-height:0; } .stage.ui-c .uc-mt-g { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   .stage.ui-c #home-body.uc-home2 { overflow:visible !important; }
   .stage.ui-c #home-body.uc-home2 > .uc-qs { position:fixed !important; left:72px; width:452px; z-index:3; background:#17191d; padding:12px 36px 16px 0 !important; min-height:0 !important; height:calc(100vh - var(--tbh,93px)); overflow:hidden; gap:calc(16px*var(--qk,1)) !important; }
   .stage.ui-c #home-body.uc-home2 .uc-qs-h { flex:0 0 auto; }
@@ -600,11 +627,12 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
 @media (min-width:1100px) and (min-height:500px) {
   /* Movies and Series lists, placed as in the mockup: genres in a full height left column, then title row, info panel, six posters a row. */
   #stage.ui-c #view-movies.active-view, #stage.ui-c #view-series.active-view { display:grid !important; grid-template-columns:231px minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr); column-gap:40px; padding:0 72px 0 !important; box-sizing:border-box; }
-  #stage.ui-c #view-movies .uc-side, #stage.ui-c #view-series .uc-side { position:static !important; grid-column:1; grid-row:1 / span 3; width:auto !important; box-sizing:border-box; padding:40px 24px 30px 0; border-right:1px solid #30343c; gap:0; overflow-y:auto; }
+  #stage.ui-c #view-movies .uc-side, #stage.ui-c #view-series .uc-side { position:static !important; grid-column:1; grid-row:1 / span 3; width:auto !important; box-sizing:border-box; padding:40px 24px 30px 8px; margin-left:-8px; overflow-x:hidden; border-right:1px solid #30343c; gap:0; overflow-y:auto; }
   #stage.ui-c #view-movies .uc-side::before, #stage.ui-c #view-series .uc-side::before { content:'GENRES'; flex:0 0 auto; font-size:20px; font-weight:600; letter-spacing:.12em; color:var(--fg-dim); padding:0 22px 16px; }
   #stage.ui-c .uc-side .uc-g { height:auto !important; min-height:60px; padding:12px 22px !important; border-radius:10px !important; font-size:24px !important; font-weight:500 !important; line-height:1.25; text-align:left; white-space:normal; }
   #stage.ui-c .uc-side .uc-g.on { background:var(--accent) !important; color:#1d1300 !important; font-weight:700 !important; }
-  #stage.ui-c .uc-side .uc-g.focused { box-shadow:inset 0 0 0 3px var(--accent) !important; }
+  #stage.ui-c .uc-side .uc-g.focused { box-shadow:inset 0 0 0 3px var(--accent) !important; outline:0 !important; transform:none !important; }
+  #stage.ui-c .uc-side .uc-g { flex:0 0 auto; width:100%; box-sizing:border-box; margin:0 !important; }
   #stage.ui-c #view-movies .filter-row, #stage.ui-c #view-series .filter-row { grid-column:2; grid-row:1; display:flex !important; align-items:center !important; gap:12px !important; margin:0 !important; padding:34px 0 22px !important; min-height:0; }
   #stage.ui-c #view-movies .filter-row > .count-tag, #stage.ui-c #view-series .filter-row > .count-tag { display:none !important; }
   #stage.ui-c #view-movies .filter-row > .uc-vh, #stage.ui-c #view-series .filter-row > .uc-vh { font-size:50px !important; order:1; margin:0 !important; }
@@ -639,15 +667,16 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   #stage.ui-c #view-live.has-side.active-view { display:grid !important; grid-template-columns:minmax(0,1fr) 548px; grid-template-rows:auto minmax(0,1fr); column-gap:40px; padding:0 72px 0 !important; box-sizing:border-box; }
   #stage.ui-c #view-live.has-side > .view-head { display:none !important; }
   #stage.ui-c #view-live.has-side > .scroll-body { grid-column:1; grid-row:1 / span 2; margin:0 !important; padding:0 4px 30px 0 !important; min-height:0; overflow-y:auto !important; }
-  #stage.ui-c #view-live.has-side .live-layout { grid-template-columns:329px minmax(0,1fr) !important; gap:40px !important; padding:0 !important; margin:0 !important; }
-  #stage.ui-c #view-live.has-side .live-side { box-sizing:border-box; padding:40px 28px 30px 0 !important; border-right:1px solid #30343c !important; border-radius:0 !important; min-height:calc(100vh - 110px); }
+  #stage.ui-c #view-live.has-side .live-layout { grid-template-columns:372px minmax(0,1fr) !important; gap:40px !important; padding:0 !important; margin:0 !important; }
+  #stage.ui-c #view-live.has-side .live-side { box-sizing:border-box; padding:40px 22px 30px 0 !important; overflow-x:hidden !important; border-right:1px solid #30343c !important; border-radius:0 !important; min-height:calc(100vh - 110px); }
   #stage.ui-c #view-live.has-side .ls-head { padding:0 22px 14px !important; }
   #stage.ui-c #view-live.has-side .ls-head .ls-t { font-size:20px !important; font-weight:600 !important; }
   #stage.ui-c #view-live.has-side .ls-head .ls-n { display:none; }
   #stage.ui-c #view-live.has-side .ls-row { min-height:62px; padding:0 22px !important; font-size:26px !important; font-weight:500 !important; border-radius:12px !important; display:flex; align-items:center; gap:10px; }
   #stage.ui-c #view-live.has-side .ls-row .ls-ic { display:none !important; }
-  #stage.ui-c #view-live.has-side .ls-row .ls-name { flex:1; min-width:0; font-size:26px !important; white-space:normal !important; overflow:visible !important; text-overflow:clip !important; overflow-wrap:anywhere; line-height:1.2; text-align:left; }
-  #stage.ui-c #view-live.has-side .ls-row { height:auto !important; padding-top:10px !important; padding-bottom:10px !important; }
+  #stage.ui-c #view-live.has-side .ls-row .ls-name { flex:1; min-width:0; font-size:23px !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; line-height:1.3; text-align:left; }
+  #stage.ui-c #view-live.has-side .ls-row { height:58px !important; min-height:58px !important; padding:0 16px 0 18px !important; flex:0 0 auto; box-sizing:border-box; overflow:hidden; }
+  #stage.ui-c #view-live.has-side .ls-row.focused { box-shadow:inset 0 0 0 3px var(--accent) !important; }
   #stage.ui-c #view-live.has-side .ls-row .ls-c { font-size:20px !important; color:var(--fg-dim); background:none !important; padding:0 !important; }
   #stage.ui-c #view-live.has-side .ls-row.on .ls-name { font-weight:700; }
   #stage.ui-c #view-live.has-side .live-main { padding-top:104px !important; }
@@ -8879,6 +8908,45 @@ var Pin=(function(){
         qs.style.top=tb+'px'; qs.style.height=Math.max(240,(window.innerHeight||document.documentElement.clientHeight)-tb)+'px';
         for(var k=1;k>=0.45;k-=0.05){ qs.style.setProperty('--qk',k.toFixed(2)); if(row.scrollHeight<=row.clientHeight+1) break; } }
     window.addEventListener('resize',function(){ try{ if(uiC()) uicHomeFit(); }catch(_e){} });
+    // Live groups: every name sits on one row. A name that is too long for the column steps its text down (to 16px
+    // at the smallest) and only then is cut with dots, so nothing wraps or spills over.
+    // New look "My teams" (as in the Paper mockup): the teams you follow on the left with their next match, and on the
+    // right the teams playing on your channels in tidy equal tiles, grouped by competition.
+    function uicMyTeams(){ var body=$('sports-body'); if(!body) return; var mine=myTeams(), evs=allSportEvents();
+        function tile(cls, name, T){ var el=document.createElement('div'); el.className=cls; el.setAttribute('data-focusable','true'); el.tabIndex=0; el.setAttribute('data-team',name); el.__av=teamAvatarHTML(name,T,'sp-av uc-mt-av'); return el; }
+        function refocus(sel){ setTimeout(function(){ try{ var t=document.querySelector(sel); if(t&&window.Nav&&Nav.setFocus) Nav.setFocus(t); }catch(_e){} },60); }
+        var info={}; evs.forEach(function(e){ [[e.home,e.homeT],[e.away,e.awayT]].forEach(function(p){ var n=p[0]; if(!n) return; var o=info[n]||(info[n]={ n:n, T:null, sport:e.sport||'', comps:{} }); if(p[1]&&!o.T) o.T=p[1]; var c=e.competition||''; if(c) o.comps[c]=(o.comps[c]||0)+1; }); });
+        var wrap=document.createElement('div'); wrap.className='uc-mt'; var L=document.createElement('div'); L.className='uc-mt-l'; var R=document.createElement('div'); R.className='uc-mt-r'; wrap.appendChild(L); wrap.appendChild(R);
+        L.innerHTML='<div class="uc-mt-k">Following<span>'+(mine.length?(mine.length+(mine.length===1?' team':' teams')):'No teams yet')+'</span></div>';
+        mine.forEach(function(tm){ var next=evs.filter(function(e){ return teamInEvent(tm,e)&&evStatus(e)!=='finished'; }).sort(function(a,b){ return (+a.start)-(+b.start); })[0];
+            var line='No match on your channels yet', live=false;
+            if(next){ live=evStatus(next)==='live'; var opp=(norm(next.home||'').indexOf(norm(tm))>-1)?next.away:next.home; line=(live?'Live now':String(fmtEvTime(next.start)))+(opp?(' v '+opp):'')+(next.competition?('. '+next.competition):''); }
+            var T=(info[tm]&&info[tm].T)||null; if(!T&&next){ T=(norm(next.home||'').indexOf(norm(tm))>-1)?next.homeT:next.awayT; }
+            var el=tile('uc-mt-row',tm,T);
+            el.innerHTML=el.__av+'<div class="uc-mt-tx"><b>'+esc(tm)+'</b><span>'+esc(line)+'</span></div>'+(live?'<i class="uc-mt-live">LIVE</i>':'')+'<i class="uc-mt-rm">OK to remove</i>';
+            el.addEventListener('click',function(){ Store.settings.myTeams=myTeams().filter(function(x){ return x!==tm; }); Store.save(); renderSports(); setToast('Removed '+tm+'.'); refocus('#sports-body .uc-mt-row, #sports-body .uc-mt-t'); });
+            L.appendChild(el); });
+        var hint=document.createElement('div'); hint.className='uc-mt-hint'; hint.textContent=mine.length?'Matches for these teams show on Home and you get a reminder before kick-off.':'Follow a team to see its matches on Home and get a reminder before kick-off. Pick one on the right.'; L.appendChild(hint);
+        R.innerHTML='<div class="uc-mt-k">Add a team<span>Teams playing on your channels. Press OK to follow.</span></div>';
+        var groups={}, order=[]; function put(g, t){ if(mine.indexOf(t.n)>-1) return; if(!groups[g]){ groups[g]=[]; order.push(g); } groups[g].push(t); }
+        Object.keys(info).forEach(function(n){ var o=info[n], best='', bn=0; Object.keys(o.comps).forEach(function(c){ if(o.comps[c]>bn){ bn=o.comps[c]; best=c; } }); put(best||o.sport||'Other', o); });
+        order.sort(function(a,b){ return (groups[b].length-groups[a].length)||(a<b?-1:1); });
+        TEAM_SUGGESTIONS.forEach(function(t){ if(!info[t.n]) put('Popular', { n:t.n, T:null, sport:t.s }); });
+        order.forEach(function(g){ var list=groups[g]; if(!list||!list.length) return; list.sort(function(a,b){ return a.n<b.n?-1:1; });
+            var gh=document.createElement('div'); gh.className='uc-mt-gh'; gh.innerHTML='<b>'+esc(g)+'</b><span>'+list.length+(list.length===1?' team':' teams')+'</span>'; R.appendChild(gh);
+            var gr=document.createElement('div'); gr.className='uc-mt-g';
+            list.forEach(function(t){ var el=tile('uc-mt-t',t.n,t.T); el.innerHTML=el.__av+'<span>'+esc(t.n)+'</span><i>Follow</i>';
+                el.addEventListener('click',function(){ var m=myTeams(); if(m.indexOf(t.n)<0) m.push(t.n); Store.settings.myTeams=m; Store.save(); renderSports(); setToast('Following '+t.n+'.'); refocus('#sports-body .uc-mt-t'); });
+                gr.appendChild(el); }); R.appendChild(gr); });
+        if(!order.length){ var no=document.createElement('div'); no.className='uc-mt-hint'; no.textContent='No teams found on your channels right now.'; R.appendChild(no); }
+        body.appendChild(wrap); }
+    var _uicRMT=renderMyTeams; renderMyTeams=function(){ if(!uiC()) return _uicRMT.apply(this,arguments); try{ uicMyTeams(); }catch(_e){ return _uicRMT.apply(this,arguments); } };
+    function uicSideFit(){ try{ var sd=$('live-side'); if(!sd||!uiC()) return; var ns=sd.querySelectorAll('.ls-row .ls-name'), need=[], i;
+            for(i=0;i<ns.length;i++){ if(ns[i].style.fontSize) ns[i].style.fontSize=''; }
+            for(i=0;i<ns.length;i++){ var cw=ns[i].clientWidth, sw=ns[i].scrollWidth; if(cw>0&&sw>cw+1) need.push([ns[i], Math.max(16, Math.floor(23*cw/sw))]); }
+            need.forEach(function(x){ x[0].style.setProperty('font-size', x[1]+'px', 'important'); }); }catch(_e){} }
+    try{ var _sfT=null, _sfEl=$('live-side'); if(_sfEl&&window.MutationObserver){ new MutationObserver(function(){ clearTimeout(_sfT); _sfT=setTimeout(uicSideFit,80); }).observe(_sfEl,{ childList:true, subtree:true }); } }catch(_e){}
+    var _uicSV2=showView; showView=function(v){ var r=_uicSV2.apply(this,arguments); if(v==='live') setTimeout(uicSideFit,60); return r; };
     // Library loading (new look). Two cases: nothing on screen yet, or live TV is in and movies and series are still
     // coming in the background. On a refresh the old library is still on screen, so that case is one quiet line.
     function uicLoad(){ var body=$('home-body'); if(!body) return;

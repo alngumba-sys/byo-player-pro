@@ -37,7 +37,7 @@
         // After a full load the library is kept on the TV (IndexedDB). On the next launch it is shown
         // straight away; it is only downloaded again when the copy is more than 6 hours old, and then
         // quietly in the background, swapped in when you are not in the middle of browsing.
-        var SNAP_MAX_AGE=6*3600e3, lastKeyAt=0;
+        var SNAP_MAX_AGE=24*3600e3, lastKeyAt=0;
         try{ document.addEventListener('keydown',function(){ lastKeyAt=Date.now(); },true); document.addEventListener('pointerdown',function(){ lastKeyAt=Date.now(); },true); }catch(_e){}
         var Snap={
             open:function(cb){ try{ if(!window.indexedDB) return cb(null); var r=indexedDB.open('byo_lib',1); r.onupgradeneeded=function(){ try{ r.result.createObjectStore('snap'); }catch(_e){} }; r.onsuccess=function(){ cb(r.result); }; r.onerror=function(){ cb(null); }; r.onblocked=function(){ cb(null); }; }catch(e){ cb(null); } },
@@ -55,7 +55,7 @@
         // The saved copy is kept small: empty fields and the default channel text are left out, and the long
         // start of every link and picture address (server, username, password) is stored once in a table.
         // Smaller copy = less memory while saving (a big save could close the screen engine on a TV) and a faster start.
-        var snapT=null;
+        var snapT=null, snapAtNext=0;   // snapAtNext: keep the copy's age when playlists were kept from it, so they still refresh after a day
         function saveSnap(list){ if(!list.length||!list.some(snapOk)) return;
             clearTimeout(snapT); snapT=setTimeout(function(){ snapT=null; try{
                 if(S._libHead&&!pendingSwap) return;          // only the small quick-start lists are loaded right now: never save those as the library
@@ -76,7 +76,7 @@
                 var mb=(json.length/1048576).toFixed(1);
                 var part={}; Object.keys(PARTIAL).forEach(function(k){ var P=PARTIAL[k]; if(!P) return; part[k]={ cats:P.cats||null, lim:P.lim, web:!!P.web,
                     movies:P.movies?{ full:P.movies.full, kept:P.movies.kept, total:P.movies.total }:null, series:P.series?{ full:P.series.full, kept:P.series.kept, total:P.series.total }:null }; });
-                Snap.put({ v:2, sig:libSig(list), at:Date.now(), pre:pre, keys:keys, part:part, json:json }, function(ok){ libLog(ok?('saved copy '+mb+' MB in '+(Date.now()-t0)+'ms'):('saving copy FAILED ('+mb+' MB)')); });
+                Snap.put({ v:2, sig:libSig(list), at:(snapAtNext||Date.now()), pre:pre, keys:keys, part:part, json:json }, function(ok){ libLog(ok?('saved copy '+mb+' MB in '+(Date.now()-t0)+'ms'):('saving copy FAILED ('+mb+' MB)')); });
                 json=null;
                 // Quick-start copy: only the titles Home showed (a few hundred KB), so Home can open at once on the next
                 // launch while the whole library is still being read. Written only when Home has been drawn this session.
@@ -674,6 +674,10 @@
                 renderPlaylists(); renderActive(); publish();
                 cb(resultFor(pl)); }); }
         // Load every included source (combined mode), or just `only` (single-source relaunch).
+        function fromScreen(pl, i){ try{ var k=keyOf(pl), src=null;
+                function mine(a){ return (a||[]).filter(function(x){ if(x&&x._src&&x._src.key===k){ if(!src) src=x._src; return true; } return false; }); }
+                var lv=mine(S.live), mv=mine(S.movies), sr=mine(S.series); if(!src||!(lv.length||mv.length||sr.length)) return null;
+                src.idx=i; return { ok:true, src:src, live:lv, movies:mv, series:sr, err:'' }; }catch(e){ return null; } }
         function reload(opts){ opts=opts||{};
             var list=opts.only?[opts.only]:included();
             if(!list.length){ if(!opts.quiet) setStatus('Switch on at least one saved connection.','err'); return; }
@@ -684,7 +688,12 @@
             var results=new Array(list.length), left=list.length; curLoad={ results:results, tok:my, opts:opts };
             if(!opts.silent&&(!opts.only||opts.quiet)){ window.__byoLib={ total:list.length, done:0, failed:0 }; try{ window.__byoLibTick&&window.__byoLibTick(); }catch(_e){} }
             var early=false;
-            list.forEach(function(pl,i){ loadOne(pl, i, function(r){ results[i]=r; try{ if(window.__byoLib){ window.__byoLib.done++; if(!(r&&r.ok)) window.__byoLib.failed++; window.__byoLibTick&&window.__byoLibTick(); } }catch(_e){} if(--left>0){
+            list.forEach(function(pl,i){ (function(run){
+                // Start from the saved copy with a media server in the mix: playlists and provider accounts keep what is
+                // already on screen (nothing is downloaded for them); only the other connections are loaded.
+                var kept=(opts.keepSnap&&snapOk(pl))?fromScreen(pl,i):null;
+                if(kept){ crumb('kept '+kept.src.name+' from the saved copy: '+kept.live.length+' ch, '+kept.movies.length+' movies, '+kept.series.length+' series'); setTimeout(function(){ run(kept); },0); }
+                else loadOne(pl, i, run); })(function(r){ results[i]=r; try{ if(window.__byoLib){ window.__byoLib.done++; if(!(r&&r.ok)) window.__byoLib.failed++; window.__byoLibTick&&window.__byoLibTick(); } }catch(_e){} if(--left>0){
                     // First connection ready while others still load: show it now, add the rest when they arrive.
                     if(opts.early&&!opts.refresh&&!early&&r&&r.ok&&my===tok){ early=true; try{ apply(results.filter(Boolean), opts); opts.keepFilters=true; if(opts.onEarly) opts.onEarly(); setToast('Ready. Loading '+left+' more connection'+(left===1?'':'s')+' in the background\u2026'); }catch(_e){} }
                     return; }
@@ -697,8 +706,8 @@
                 finish(); }); });
             function finish(){
                 loading=false; if(curLoad&&curLoad.tok===my) curLoad=null; if(mtok!==null&&mtok!==_connectToken){ renderPlaylists(); return; }
-                var done=apply(results, opts);
-                if(done&&results.every(function(r){ return r&&r.ok; })) saveSnap(list);
+                var done=apply(results, opts); snapAtNext=(opts.keepSnap&&S._snapAt)?S._snapAt:0;
+                if(done&&results.every(function(r,i){ return (r&&r.ok)||!snapOk(list[i]); })) saveSnap(list);
                 if(!opts.only){ if(done) Store.cfg=cfgKeep({mode:'multi',name:'All connections'}); Store.save(); }
                 if(mtok!==null) hideConnectModal();
                 if(!opts.only){ if(done){ setStatus(summary(), report.some(function(r){ return !r.ok; })?'info':'ok'); if(opts.quiet&&!opts.silent) setToast(summary()); }
@@ -896,7 +905,11 @@
         function boot(){
             crashCheck();
             var list=bootList();
-            if(!list.length||!list.every(snapOk)){ libLog('no saved copy for this kind of source; downloading'); return bootLoad(); }
+            // The saved copy is used whenever at least one connection is a playlist or provider account. With an Emby,
+            // Jellyfin or Plex connection in the mix the copy still opens at once (it used to be skipped, so the whole
+            // library was downloaded again on every start); those connections are then signed in quietly behind it.
+            if(!list.length||!list.some(snapOk)){ libLog('no saved copy for this kind of source; downloading'); return bootLoad(); }
+            var mixed=!list.every(snapOk);
             // Wait for the saved copy. A big library (tens of MB of JSON) can take well over the old
             // 4s limit to read + parse on a TV, and that limit meant the whole library was downloaded
             // again on EVERY launch. 25s now only guards against IndexedDB never answering at all.
@@ -918,12 +931,12 @@
                     S.live=d.live; S.movies=d.movies||[]; S.series=d.series||[]; S.replay=[]; S.emby=null; S.xtream=fx;
                     S._libLoading=false; S._libFailed=false; S._libFromSaved=true;
                     S._libHead=false;
-                    var ageMin=Math.round((Date.now()-(v.at||0))/60000);
+                    var ageMin=Math.round((Date.now()-(v.at||0))/60000); S._snapAt=v.at||0; var fresh=Date.now()-(v.at||0)<SNAP_MAX_AGE;
                     libLog('opened saved copy: read '+tRead+'ms, parse '+(Date.now()-t1)+'ms, '+(v.json.length/1048576).toFixed(1)+' MB, '+ageMin+' min old');
                     try{ renderAll(); }catch(_e){} try{ window.__byoLibTick&&window.__byoLibTick(); }catch(_e){}
-                    if(Date.now()-(v.at||0)<SNAP_MAX_AGE) return;           // recent enough: no download at all
-                    libLog('copy older than 6h; refreshing quietly in the background');
-                    setTimeout(function(){ reload({ quiet:true, silent:true, refresh:true, keepFilters:true, noRetry:false, only:on()?null:list[0], noPublish:true }); }, 8000);
+                    if(!mixed&&Date.now()-(v.at||0)<SNAP_MAX_AGE) return;           // recent enough: no download at all
+                    libLog(mixed&&Date.now()-(v.at||0)<SNAP_MAX_AGE?'library kept on screen; signing in to the other connections in the background':'copy older than 24h; refreshing quietly in the background');
+                    setTimeout(function(){ reload({ quiet:true, silent:true, refresh:true, keepSnap:(mixed&&fresh), keepFilters:true, noRetry:false, only:on()?null:list[0], noPublish:true }); }, 8000);
                 }catch(e){ if(!started){ started=true; clearTimeout(giveUp); } S._libFromSnapWait=false; libLog('saved copy could not be read ('+(e&&e.message||'bad data')+'); downloading'); bootLoad(); } }); }
         function bootLoad(){ try{ var tb=Date.now(); libLog('downloading library from provider');
             if(on()){ if(included().length) reload({quiet:true, early:true, onEarly:function(){ S._libLoading=false; try{ window.__byoLibTick&&window.__byoLibTick(); }catch(_e){} try{ if($('view-home').classList.contains('active-view')) renderHome(); }catch(_e){} }, done:function(r,ok){ S._libLoading=false; if(!ok){ S._libFailed=true; try{ renderHome(); }catch(_e){} } try{ window.__byoLibTick&&window.__byoLibTick(); }catch(_e){} }}); else S._libLoading=false; return; }

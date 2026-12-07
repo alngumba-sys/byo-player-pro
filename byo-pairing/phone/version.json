@@ -1,6 +1,6 @@
 {
-  "versionCode": 303,
-  "versionName": "3.37.119",
+  "versionCode": 304,
+  "versionName": "3.37.120",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Series show as soon as they are loaded, and a slow connection no longer holds movies and series back."
+  "notes": "Library opens from the saved copy even with Emby connected. New My teams screen. Live group names on one row. Genre highlight fixed."
 }
