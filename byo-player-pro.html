@@ -602,6 +602,9 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   .stage.ui-c .uc-ag-g.post .uc-ag-t .uc-ag-a { height:auto !important; flex:0 0 auto; aspect-ratio:2/3; background-color:#22252b !important; background-size:cover !important; background-position:center !important; color:#b3b6bc !important; }
   .stage.ui-c .uc-ag-g.post .uc-ag-t .uc-ag-a img { object-fit:cover; padding:0; }
   .stage.ui-c .uc-ag-t .ac-live { position:absolute; left:12px; top:12px; font-size:15px; font-weight:700; color:#1d1300 !important; background:var(--accent) !important; padding:3px 9px; border-radius:5px; letter-spacing:.04em; z-index:1; }
+  .stage.ui-c .uc-ag-t.uc-ag-more { align-items:center; justify-content:center; gap:8px; min-height:150px; text-align:center; padding:16px; box-sizing:border-box; border:2px dashed #30343c; background:transparent; }
+  .stage.ui-c .uc-ag-more b { font-size:26px; font-weight:700; color:var(--accent); }
+  .stage.ui-c .uc-ag-more span { font-size:19px; color:var(--fg-dim); }
   .stage.ui-c .uc-ag-x { display:flex; align-items:center; gap:10px; padding:14px 16px 16px; min-width:0; }
   .stage.ui-c .uc-ag-x > div { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
   .stage.ui-c .uc-ag-x b { font-size:24px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -8993,7 +8996,10 @@ var Pin=(function(){
             var gh=document.createElement('div'); gh.className='uc-ag-h'; gh.innerHTML='<b>'+esc(gr.label||'')+'</b><span>'+gr.entries.length+(gr.live?' live now':'')+'</span>'; body.appendChild(gh);
             var k0=gr.entries[0].kind, wide=(k0==='live'||k0==='soon'||k0==='sport');
             var grid=document.createElement('div'); grid.className='uc-ag-g'+(wide?'':' post');
-            gr.entries.forEach(function(en){ var card; try{ card=askCard(en); }catch(_e){ return; }
+            // Only the first rows are built; "Show more" adds the next batch. A question like "What's on now" can match
+            // every channel in the playlist, and building thousands of tiles at once froze the TV.
+            var at=0, FIRST=wide?16:18, STEP=wide?32:36;
+            function mk(en){ var card; try{ if(en._lazy) en=liveEntry(en._lazy); card=askCard(en); }catch(_e){ return null; }
                 var btn=card.querySelector('.ac-btn.primary')||card.querySelector('.ac-btn'); var art=card.querySelector('.ac-art');
                 var t=document.createElement('div'); t.className='uc-ag-t'; t.setAttribute('data-focusable','true'); t.tabIndex=0;
                 if(art){ art.classList.add('uc-ag-a'); art.style.fontSize=''; t.appendChild(art); }
@@ -9001,11 +9007,34 @@ var Pin=(function(){
                 var hint=en.kind==='live'?'OK to watch':en.kind==='soon'?'OK to remind':en.kind==='resume'?'OK to continue':en.kind==='movie'?'OK to play':en.kind==='series'?'OK to open':(en.kind==='sport'&&en.live&&en.channel)?'OK to watch':'OK to open';
                 var tx=document.createElement('div'); tx.className='uc-ag-x'; tx.innerHTML='<div><b>'+esc(en.title||'')+'</b><span>'+esc(meta)+'</span></div><i>'+hint+'</i>'; t.appendChild(tx);
                 t.addEventListener('click',function(){ if(btn) btn.click(); });
-                grid.appendChild(t); });
+                return t; }
+            function add(n, focusNew){ var first=null, end=Math.min(gr.entries.length, at+n);
+                for(; at<end; at++){ var t=mk(gr.entries[at]); if(t){ grid.appendChild(t); if(!first) first=t; } }
+                var left=gr.entries.length-at;
+                if(left>0){ var m=document.createElement('div'); m.className='uc-ag-t uc-ag-more'; m.setAttribute('data-focusable','true'); m.tabIndex=0;
+                    m.innerHTML='<b>Show '+Math.min(STEP,left).toLocaleString()+' more</b><span>'+left.toLocaleString()+' left in '+esc(gr.label||'this list')+'</span>';
+                    m.addEventListener('click',function(){ m.remove(); add(STEP,true); }); grid.appendChild(m); }
+                if(focusNew&&first) setTimeout(function(){ try{ Nav.setFocus(first); }catch(_e){} },30); }
+            add(FIRST,false);
             body.appendChild(grid); });
         setTimeout(function(){ Nav.setFocus(body.querySelector('[data-focusable="true"]')||$('ask-back')); },30); }
+    // "What's on now" in the new look: channels are only sorted into their groups up front. The programme details
+    // of a channel are looked up when its tile is built, not for the whole playlist before anything shows.
+    var _uicWON=whatsOnNowModel; whatsOnNowModel=function(title){ if(!uiC()) return _uicWON.apply(this,arguments);
+        try{ var names=['Sports','News','Entertainment','Movies','Kids','Other'], buckets={}; names.forEach(function(k){ buckets[k]=[]; });
+            liveChannels().forEach(function(c){ var g=norm(c.genre), b='Other';
+                if(g.indexOf('sport')>-1) b='Sports'; else if(g.indexOf('news')>-1) b='News'; else if(g.indexOf('movie')>-1||g.indexOf('cinema')>-1) b='Movies'; else if(KIDS_SAFE_GENRES[c.genre]) b='Kids'; else if(g.indexOf('music')>-1||g.indexOf('lifestyle')>-1||g.indexOf('entertain')>-1||g.indexOf('drama')>-1) b='Entertainment';
+                buckets[b].push({ kind:'live', _lazy:c, title:c.name }); });
+            var groups=[]; names.forEach(function(k){ if(buckets[k].length) groups.push({ label:k, live:true, entries:buckets[k] }); });
+            return { title:title||'What’s on now', groups:groups }; }catch(_e){ return _uicWON.apply(this,arguments); } };
     var _uicRAR=renderAskResults; renderAskResults=function(model){ if(!uiC()){ try{ $('ask-results').classList.remove('uc-ag'); }catch(_e){} return _uicRAR.apply(this,arguments); }
         try{ uicAskGrid(model||{groups:[]}); }catch(_e){ try{ $('ask-results').classList.remove('uc-ag'); }catch(_x){} return _uicRAR.apply(this,arguments); } };
+    // Slow presses are written to the TV's "Last steps" (support console), with what was pressed and on which
+    // screen, so a hang can be traced to the screen that caused it instead of guessed at.
+    (function(){ var AB=window.ByoAndroid; if(!AB||!AB.crumb) return;
+        document.addEventListener('click',function(ev){ try{ var t0=Date.now(), tg=ev.target, el=tg&&tg.closest?tg.closest('[data-focusable="true"]'):tg;
+                var what=(el&&(el.id||String(el.className||'').replace(/\bfocused\b/g,'').trim().split(/\s+/).slice(0,2).join('.')))||'', v=((document.querySelector('.view.active-view')||{}).id||'').replace('view-','');
+                setTimeout(function(){ (window.requestAnimationFrame||setTimeout)(function(){ var d=Date.now()-t0; if(d>900){ try{ AB.crumb('slow press: '+(Math.round(d/100)/10)+'s on '+what+' ('+v+' screen)'); }catch(_e){} } }); },0); }catch(_e){} },true); })();
     function uicSideFit(){ try{ var sd=$('live-side'); if(!sd||!uiC()) return; var ns=sd.querySelectorAll('.ls-row .ls-name'), need=[], i;
             for(i=0;i<ns.length;i++){ if(ns[i].style.fontSize) ns[i].style.fontSize=''; }
             for(i=0;i<ns.length;i++){ var cw=ns[i].clientWidth, sw=ns[i].scrollWidth; if(cw>0&&sw>cw+1) need.push([ns[i], Math.max(16, Math.floor(23*cw/sw))]); }
