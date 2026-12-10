@@ -9068,6 +9068,18 @@ var Pin=(function(){
         try{ if(TMDB.enabled()&&TMDB.seasonStills){ TMDB.lookupItem(s,'series',function(r){ if(!r||!r.id||!cur()) return; if(r.backdrop&&!s._bd) s._bd=r.backdrop;
                 TMDB.seasonStills(r.id, seNo, function(map){ if(!cur()) return; rows.forEach(function(row){ var n=parseInt((row.querySelector('.ep-num')||{}).textContent,10); if(map[n]) setImg(row, map[n], 'still'); }); wide(); }); }); } }catch(_e){} }
     var _uicRSn=renderSeasons; renderSeasons=function(s){ var r=_uicRSn.apply(this,arguments); if(uiC()){ try{ uicEpArt(s); }catch(_e){} } return r; };
+    // New look: where the highlight lands when a tab is opened from the top bar. Live: All channels. Sports: the
+    // live game on top. Movies and Series: All in Genres. On now: the big featured live game.
+    var UIC_LAND={ live:['#live-side .ls-row','#live-genres [data-focusable="true"]'], sports:['#sports-body .uc-sp-hero','#sports-body [data-focusable="true"]'],
+        movies:['#view-movies .uc-side .uc-g'], series:['#view-series .uc-side .uc-g'], now:['#view-now .won-hero [data-focusable="true"]','#view-now .won-hero','#view-now .won-card'] };
+    var _uicLandAt=0, _uicLandView='', _uicKeyAt=0;
+    function uicLand(view){ var sels=UIC_LAND[view]; if(!sels||!uiC()) return false; var vEl=$('view-'+view); if(!vEl||!vEl.classList.contains('active-view')) return false;
+        for(var i=0;i<sels.length;i++){ var list=document.querySelectorAll(sels[i]); for(var j=0;j<list.length;j++){ var t=list[j]; if(t.offsetParent!==null&&!t.classList.contains('hidden')){ if(Nav.current!==t) Nav.setFocus(t); return true; } } }
+        return false; }
+    document.addEventListener('keydown',function(){ _uicKeyAt=Date.now(); },true);
+    document.addEventListener('click',function(ev){ try{ var b=ev.target&&ev.target.closest?ev.target.closest('.topbar [data-view], .nav-dd-item[data-view]'):null; if(!b) return; var v=b.getAttribute('data-view'); if(!UIC_LAND[v]||!uiC()) return;
+            var at=Date.now(); _uicLandAt=at; _uicLandView=v;
+            [120,420,1100,2200].forEach(function(ms){ setTimeout(function(){ if(_uicLandAt!==at) return; if(_uicKeyAt>at+60&&ms>120) return; try{ uicLand(v); }catch(_e){} }, ms); }); }catch(_e){} },true);
     function uicSideFit(){ try{ var sd=$('live-side'); if(!sd||!uiC()) return; var ns=sd.querySelectorAll('.ls-row .ls-name'), need=[], i;
             for(i=0;i<ns.length;i++){ if(ns[i].style.fontSize) ns[i].style.fontSize=''; }
             for(i=0;i<ns.length;i++){ var cw=ns[i].clientWidth, sw=ns[i].scrollWidth; if(cw>0&&sw>cw+1) need.push([ns[i], Math.max(16, Math.floor(23*cw/sw))]); }

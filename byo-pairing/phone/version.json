@@ -1,6 +1,6 @@
 {
-  "versionCode": 308,
-  "versionName": "3.37.124",
+  "versionCode": 309,
+  "versionName": "3.37.125",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Lighter start with a media server connected, better episode pictures, cleaner live player messages."
+  "notes": "Opening a tab now highlights the most useful place first."
 }
