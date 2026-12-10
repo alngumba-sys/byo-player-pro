@@ -692,7 +692,15 @@
                 // Start from the saved copy with a media server in the mix: playlists and provider accounts keep what is
                 // already on screen (nothing is downloaded for them); only the other connections are loaded.
                 var kept=(opts.keepSnap&&snapOk(pl))?fromScreen(pl,i):null;
-                if(kept){ crumb('kept '+kept.src.name+' from the saved copy: '+kept.live.length+' ch, '+kept.movies.length+' movies, '+kept.series.length+' series'); setTimeout(function(){ run(kept); },0); }
+                // A media server (Emby, Jellyfin) kept from the saved copy only signs in again, so its titles play.
+                // Its library is not downloaded at every start (on a TV with little memory that download, on top of
+                // a large playlist, got the screen closed and reloaded by Android); it refreshes with the daily refresh.
+                var keptMs=(!kept&&opts.keepSnap&&isEmbyMode(pl.mode))?fromScreen(pl,i):null;
+                if(kept){ kept._kept=true; crumb('kept '+kept.src.name+' from the saved copy: '+kept.live.length+' ch, '+kept.movies.length+' movies, '+kept.series.length+' series'); setTimeout(function(){ run(kept); },0); }
+                else if(keptMs){ keptMs._kept=true; var gone=false, fin2=function(okIn){ if(gone) return; gone=true; crumb((okIn?'signed in to ':'could not sign in to ')+keptMs.src.name+'; kept its '+(keptMs.movies.length+keptMs.series.length)+' titles from the saved copy'); run(keptMs); };
+                    try{ var ea=embyApi(pl.server,pl.user,pl.pass); ea.authenticate(function(){ try{ keptMs.src.api=ea;
+                                [keptMs.live,keptMs.movies,keptMs.series].forEach(function(a){ a.forEach(function(x){ if(x.embyId) REG[x.embyId]=ea; (x.seasons||[]).forEach(function(se){ (se.episodes||[]).forEach(function(ep){ if(ep.embyId) REG[ep.embyId]=ea; }); }); }); }); }catch(_e){} fin2(true); }, function(){ fin2(false); }); }catch(_e){ fin2(false); }
+                    setTimeout(function(){ fin2(false); }, 25000); }
                 else loadOne(pl, i, run); })(function(r){ results[i]=r; try{ if(window.__byoLib){ window.__byoLib.done++; if(!(r&&r.ok)) window.__byoLib.failed++; window.__byoLibTick&&window.__byoLibTick(); } }catch(_e){} if(--left>0){
                     // First connection ready while others still load: show it now, add the rest when they arrive.
                     if(opts.early&&!opts.refresh&&!early&&r&&r.ok&&my===tok){ early=true; try{ apply(results.filter(Boolean), opts); opts.keepFilters=true; if(opts.onEarly) opts.onEarly(); setToast('Ready. Loading '+left+' more connection'+(left===1?'':'s')+' in the background\u2026'); }catch(_e){} }
@@ -706,6 +714,10 @@
                 finish(); }); });
             function finish(){
                 loading=false; if(curLoad&&curLoad.tok===my) curLoad=null; if(mtok!==null&&mtok!==_connectToken){ renderPlaylists(); return; }
+                // Everything was kept from the saved copy: nothing to merge or save again, only the sessions to set.
+                if(opts.keepSnap&&results.length&&results.every(function(r){ return r&&r._kept; })){
+                    try{ results.forEach(function(r){ if(r.src.kind==='emby'&&r.src.api&&!S.emby) S.emby=r.src.api; }); }catch(_e){}
+                    lastList=list; lastResults=results; lastTok=my; crumb('library kept as saved; no download at this start'); return; }
                 var done=apply(results, opts); snapAtNext=(opts.keepSnap&&S._snapAt)?S._snapAt:0;
                 if(done&&results.every(function(r,i){ return (r&&r.ok)||!snapOk(list[i]); })) saveSnap(list);
                 if(!opts.only){ if(done) Store.cfg=cfgKeep({mode:'multi',name:'All connections'}); Store.save(); }

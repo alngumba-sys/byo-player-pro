@@ -328,6 +328,14 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   .stage.ui-c .uc-zap-r.on .uc-zap-n, .stage.ui-c .uc-zap-r.on .uc-zap-s { color:#1d1300; }
   .stage.ui-c .player-overlay.uc-live .uc-pclock { display:block; position:absolute; right:72px; top:40px; font-size:34px; font-weight:700; padding:12px 22px; border-radius:12px; background:rgba(23,25,29,.94); font-variant-numeric:tabular-nums; }
   .stage.ui-c .player-overlay.uc-live .np-sport { position:absolute; left:560px; top:40px; margin:0; }
+  /* Live TV has no rewinding: no time line, no Rewind or Forward, no key hints. Fewer things on screen. */
+  .stage.ui-c .player-overlay.uc-live ~ .transport .seek-line, .stage.ui-c .player-overlay.uc-live ~ .transport #tb-rwd, .stage.ui-c .player-overlay.uc-live ~ .transport #tb-ffwd, .stage.ui-c .player-overlay.uc-live .player-hint { display:none !important; }
+  .stage.ui-c .player-overlay.uc-live .uc-pbar { padding-bottom:150px; }
+  /* A channel that does not answer: only the message and the channel list stay. The controls come back with the picture. */
+  .stage.ui-c #view-player.uc-perr .transport, .stage.ui-c #view-player.uc-perr .uc-pbar, .stage.ui-c #view-player.uc-perr .overlay-bottom, .stage.ui-c #view-player.uc-perr .overlay-top, .stage.ui-c #view-player.uc-perr #player-spinner { display:none !important; }
+  .stage.ui-c #view-player.uc-perr .player-overlay.uc-live ~ .player-msg { left:calc(50% + 250px) !important; max-width:1100px; }
+  .stage.ui-c #view-player.uc-perr .player-msg .pm-sub { font-size:26px; }
+
 }
 .uc-ph, .uc-day, .uc-act { display:none; }
 .stage.ui-c .uc-ph { display:flex; flex-direction:column; gap:6px; flex:0 0 auto; margin:0 4px 18px; }
@@ -515,6 +523,8 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   #stage.ui-c #view-detail .episode-list { gap:10px !important; }
   #stage.ui-c #view-detail .episode { display:flex !important; align-items:center; gap:22px; min-height:126px; box-sizing:border-box; padding:14px 20px !important; border-radius:16px !important; background:#22252b !important; border:0 !important; }
   #stage.ui-c #view-detail .episode .ep-thumb img { position:absolute !important; left:0; top:0; width:100% !important; height:100% !important; max-width:none !important; object-fit:cover !important; object-position:center 20%; border-radius:10px !important; }
+  #stage.ui-c #view-detail .episode .ep-thumb.uc-ep-tall { background:#0d0f12 !important; }
+  #stage.ui-c #view-detail .episode .ep-thumb.uc-ep-tall img { object-fit:contain !important; object-position:center !important; filter:none !important; }
   #stage.ui-c #view-detail .episode .ep-thumb { position:relative; flex:0 0 176px; width:176px !important; height:98px !important; margin-left:66px; border-radius:10px !important; overflow:visible !important; }
   #stage.ui-c #view-detail .episode .ep-num { position:absolute !important; left:-66px; top:50%; transform:translateY(-50%); width:50px; text-align:left; background:none !important; padding:0 !important; font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:30px !important; font-weight:700; color:var(--fg-dim) !important; }
   #stage.ui-c #view-detail .episode .ep-play { display:none !important; }
@@ -623,7 +633,7 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   .stage.ui-c #home-body.uc-home2 .uc-qt-k { font-size:calc(20px*var(--qk,1)) !important; }
   .stage.ui-c #home-body.uc-home2 .uc-qt-t { font-size:calc(34px*var(--qk,1)) !important; }
   .stage.ui-c #home-body.uc-home2 .uc-qt-s { font-size:calc(23px*var(--qk,1)) !important; line-height:1.3; }
-  .stage.ui-c #home-body.uc-home2 .uc-qt.focused { box-shadow:0 0 0 3px #17191d, 0 0 0 6px var(--accent) !important; }
+  .stage.ui-c #home-body.uc-home2 .uc-qt.focused { box-shadow:none !important; transform:none !important; outline:0 !important; }
   .stage.ui-c .uc-wait { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; height:calc(100vh - var(--tbh,93px) - 60px); color:#8b8f97; }
   .stage.ui-c .uc-wait svg, .stage.ui-c .uc-wait img { width:150px; height:150px; color:#8b8f97; fill:currentColor; filter:grayscale(1) brightness(1.5); opacity:.9; animation:ucWait 1.4s ease-in-out infinite; }
   .stage.ui-c .uc-wait span { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:30px; font-weight:600; letter-spacing:.02em; }
@@ -5079,6 +5089,12 @@ var TMDB=(function(){
             var cast=(r.cast||[]).slice(0,8).map(function(c){ return { name:c.name||'', character:c.character||'', photo:c.profile_path?(PFACE+c.profile_path):'' }; }).filter(function(c){ return c.name; });
             creditsCache[ck]=cast; saveCredits(); cb(cast);
         }, function(){ cb([]); }); }
+    // Episode stills for one season of a matched series: { episodeNumber: imageUrl }. Kept in memory for the session.
+    var stillsCache={};
+    function seasonStills(id, seasonNo, cb){ if(!enabled()||!id||seasonNo==null){ cb({}); return; } var ck=id+':'+seasonNo; if(stillsCache[ck]){ cb(stillsCache[ck]); return; }
+        get('https://api.themoviedb.org/3/tv/'+id+'/season/'+encodeURIComponent(seasonNo)+'?api_key='+encodeURIComponent(KEY), function(r){ var m={};
+            (r&&r.episodes||[]).forEach(function(e){ if(e&&e.still_path&&e.episode_number!=null) m[e.episode_number]='https://image.tmdb.org/t/p/w300'+e.still_path; });
+            stillsCache[ck]=m; cb(m); }, function(){ cb({}); }); }
     // Title logo (the clean wordmark studios publish) for a matched title: English first, else any.
     var logoCache={}; try{ logoCache=JSON.parse(localStorage.getItem('byo_tmdb_logos_v1')||'{}')||{}; }catch(_e){} var _lcT=null; function saveLogos(){ if(_lcT) return; _lcT=setTimeout(function(){ _lcT=null; try{ var ks=Object.keys(logoCache); if(ks.length>400) ks.slice(0,ks.length-400).forEach(function(k){ delete logoCache[k]; }); localStorage.setItem('byo_tmdb_logos_v1',JSON.stringify(logoCache)); }catch(e){} },2000); }
     function titleLogo(kind,id,cb){ if(!enabled()||!id){ cb(''); return; } var k=(kind==='series'?'tv':'movie'); var ck=k+':'+id;
@@ -5192,7 +5208,7 @@ var TMDB=(function(){
     }
     return { configure:configure, setEnabled:setEnabled, enabled:enabled, lookup:lookup, lookupItem:lookupItem, hintsOf:hintsOf, diagnostics:diagnostics, noteBadUrl:noteBadUrl, clearArtCache:clearArtCache, test:test,
         candidates:candidates, setOverride:setOverride, normaliseTitle:normaliseTitle, MIN_CONFIDENCE:MIN_CONFIDENCE,
-        popularFaces:popularFaces, titleLogo:titleLogo, avatarCategories:avatarCategories, heroBackdrop:heroBackdrop, heroBackdropPool:heroBackdropPool, credits:credits,
+        popularFaces:popularFaces, titleLogo:titleLogo, avatarCategories:avatarCategories, heroBackdrop:heroBackdrop, heroBackdropPool:heroBackdropPool, credits:credits, seasonStills:seasonStills,
         fetchById:function(kind,id,cb){ fetchById(kind==='series'?'tv':'movie', id, cb); } };
 })();
 /* ============ Emby / Jellyfin connector ============
@@ -9035,6 +9051,23 @@ var Pin=(function(){
         document.addEventListener('click',function(ev){ try{ var t0=Date.now(), tg=ev.target, el=tg&&tg.closest?tg.closest('[data-focusable="true"]'):tg;
                 var what=(el&&(el.id||String(el.className||'').replace(/\bfocused\b/g,'').trim().split(/\s+/).slice(0,2).join('.')))||'', v=((document.querySelector('.view.active-view')||{}).id||'').replace('view-','');
                 setTimeout(function(){ (window.requestAnimationFrame||setTimeout)(function(){ var d=Date.now()-t0; if(d>900){ try{ AB.crumb('slow press: '+(Math.round(d/100)/10)+'s on '+what+' ('+v+' screen)'); }catch(_e){} } }); },0); }catch(_e){} },true); })();
+    // New look series page: better episode pictures. In order: the episode's own still (from the film database, when
+    // the series is matched), else the series' wide picture, else the poster shown whole instead of cropped.
+    function uicEpArt(s){ if(!s||!s.seasons||!s.seasons[S.currentSeason]) return; var body=$('detail-body'); if(!body) return;
+        var seNo=s.seasons[S.currentSeason].n, rows=Array.prototype.slice.call(body.querySelectorAll('.episode'));
+        function cur(){ return S.currentDetail&&S.currentDetail.data===s&&s.seasons[S.currentSeason]&&s.seasons[S.currentSeason].n===seNo; }
+        function thumbOf(row){ return row.querySelector('.ep-thumb'); }
+        function setImg(row, src, kind){ var th=thumbOf(row); if(!th||!src) return; if(th.__k==='still'&&kind!=='still') return; var pre=new Image();
+            pre.onload=function(){ if(!cur()||!th.isConnected) return; if(th.__k==='still'&&kind!=='still') return; var im=th.querySelector('img'); if(!im){ im=document.createElement('img'); th.insertBefore(im, th.firstChild); }
+                im.style.display=''; im.classList.remove('ep-art-fb'); im.src=src; th.__k=kind; th.classList.remove('uc-ep-tall'); if(pre.naturalHeight>pre.naturalWidth*1.1) th.classList.add('uc-ep-tall'); };
+            pre.src=src; }
+        // whatever is showing now: a tall poster is shown whole, not cropped to a forehead
+        rows.forEach(function(row){ var th=thumbOf(row), im=th&&th.querySelector('img'); if(!im) return; function chk(){ if(im.naturalHeight>im.naturalWidth*1.1) th.classList.add('uc-ep-tall'); } if(im.complete) chk(); else im.addEventListener('load',chk); });
+        function wide(){ if(s._bd) rows.forEach(function(row){ var th=thumbOf(row); if(th&&th.__k!=='still'&&(th.classList.contains('uc-ep-tall')||!th.querySelector('img'))) setImg(row, s._bd, 'wide'); }); }
+        setTimeout(function(){ if(cur()) wide(); },400); setTimeout(function(){ if(cur()) wide(); },2500);
+        try{ if(TMDB.enabled()&&TMDB.seasonStills){ TMDB.lookupItem(s,'series',function(r){ if(!r||!r.id||!cur()) return; if(r.backdrop&&!s._bd) s._bd=r.backdrop;
+                TMDB.seasonStills(r.id, seNo, function(map){ if(!cur()) return; rows.forEach(function(row){ var n=parseInt((row.querySelector('.ep-num')||{}).textContent,10); if(map[n]) setImg(row, map[n], 'still'); }); wide(); }); }); } }catch(_e){} }
+    var _uicRSn=renderSeasons; renderSeasons=function(s){ var r=_uicRSn.apply(this,arguments); if(uiC()){ try{ uicEpArt(s); }catch(_e){} } return r; };
     function uicSideFit(){ try{ var sd=$('live-side'); if(!sd||!uiC()) return; var ns=sd.querySelectorAll('.ls-row .ls-name'), need=[], i;
             for(i=0;i<ns.length;i++){ if(ns[i].style.fontSize) ns[i].style.fontSize=''; }
             for(i=0;i<ns.length;i++){ var cw=ns[i].clientWidth, sw=ns[i].scrollWidth; if(cw>0&&sw>cw+1) need.push([ns[i], Math.max(16, Math.floor(23*cw/sw))]); }
@@ -9411,8 +9444,9 @@ var Pin=(function(){
     var _uicSPE=showPlayerError; showPlayerError=function(info){ var r=_uicSPE.apply(this,arguments);
         try{ var bx=$('player-msg'); bx.removeAttribute('data-k');
             if(uiC()&&!bx.classList.contains('hidden')){ var lp=S.lastPlay||{}; if(lp.title) bx.setAttribute('data-k', isLiveContent()?uicChan(lp.title).name:lp.title);
-                var pt=$('pm-title'); if(pt.textContent==='Stream unavailable') pt.textContent='This channel is not answering'; } }catch(_u){}
+                var pt=$('pm-title'); if(pt.textContent==='Stream unavailable') pt.textContent='This channel is not answering'; var ps=$('pm-sub'); if(ps&&/^could not start playback\.?$/i.test(ps.textContent.trim())) ps.textContent=isLiveContent()?'It may be off air or your provider may be busy. Try again, or pick another channel.':'It may have been removed or your provider may be busy. Try again in a moment.'; } }catch(_u){}
         return r; };
+    try{ var _pmEl=$('player-msg'), _pvEl=$('view-player'); if(_pmEl&&_pvEl&&window.MutationObserver){ new MutationObserver(function(){ _pvEl.classList.toggle('uc-perr', uiC()&&!_pmEl.classList.contains('hidden')); }).observe(_pmEl,{ attributes:true, attributeFilter:['class'] }); } }catch(_e){}
     var _uicRenderHome=renderHome; renderHome=function(){ var r=_uicRenderHome.apply(this,arguments); if(uiC()){ try{ uicHome(); }catch(_u){} } return r; };
     // League page: lift the next match (or the one being played) into a large card next to the latest results.
     function uicLeague(body,sn){
