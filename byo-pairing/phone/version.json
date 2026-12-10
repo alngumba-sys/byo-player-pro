@@ -1,6 +1,6 @@
 {
-  "versionCode": 312,
-  "versionName": "3.37.128",
+  "versionCode": 313,
+  "versionName": "3.37.129",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Multi-View test: channels are asked for in a form the tiles can play."
+  "notes": "Multi-View test: the Change channel list can be browsed with the remote."
 }

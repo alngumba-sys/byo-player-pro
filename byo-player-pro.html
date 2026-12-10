@@ -9006,6 +9006,11 @@ var Pin=(function(){
         try{ var st=$('mvp-stage'); st.classList.toggle('uc-pip', uiC()&&MV.session&&MV.session.streams.length===2); if(st.classList.contains('uc-pip')) uicNote('multi-view started: 2 channels, one on top of the other'); else if(uiC()) uicNote('multi-view started: '+((MV.session&&MV.session.streams.length)||0)+' channels'); }catch(_e){} return r; };
     document.addEventListener('keydown',function(ev){ try{ var k=ev.keyCode; if(k<37||k>40) return; var st=$('mvp-stage'); if(!st||!st.classList.contains('uc-pip')||!$('view-mvplay').classList.contains('active-view')) return;
             var m=$('mvt-menu'); if(m&&!m.classList.contains('hidden')&&m.offsetParent!==null) return; if(!MV.tiles||MV.tiles.length!==2) return;
+            // The channel picker (or any other panel over the pictures) keeps the arrows for itself.
+            var pk=$('mv-picker'); if(pk&&!pk.classList.contains('hidden')) return;
+            var cur=Nav.current; if(cur&&cur!==st&&!st.contains(cur)) return;
+            // On a button inside a picture (Retry, Change channel): Left and Right move between the buttons, Up and Down swap.
+            if(cur&&cur!==st&&!cur.classList.contains('mvp-tile')&&(k===37||k===39)) return;
             ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation();
             var to=MV.focusIdx===0?1:0; setMVFocus(to); try{ setActiveAudio(to); }catch(_a){} try{ Nav.setFocus(MV.tiles[to].el); }catch(_n){} }catch(_e){} },true);
     // Multi-View tiles play inside the app's page, which cannot play the raw ".ts" form most providers hand out for
