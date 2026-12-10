@@ -8991,12 +8991,21 @@ var Pin=(function(){
     var _uicRMT=renderMyTeams; renderMyTeams=function(){ if(!uiC()) return _uicRMT.apply(this,arguments); try{ uicMyTeams(); }catch(_e){ return _uicRMT.apply(this,arguments); } };
     // New look player on Android TV: its Guide, Multi-View and Record reminder buttons close the player with a
     // word; the player's normal return handling runs first, then the app goes where the button said.
-    window.addEventListener('load',function(){ setTimeout(function(){ try{ var o=window.__byoNativeResult; if(!o||o.__c) return;
+    function uicNativeHook(){ try{ var o=window.__byoNativeResult; if(!o||o.__c) return;
         var w=function(status){ var act=(status==='cguide'||status==='cmulti'||status==='cremind')?status:null; var args=Array.prototype.slice.call(arguments); if(act) args[0]='ok';
             var r=o.apply(this,args);
-            if(act) setTimeout(function(){ try{ if(act==='cmulti'){ openMultiView(); } else { goTo('guide'); if(act==='cremind') setToast('Pick a programme, then choose Remind me or Record.'); } }catch(_e){} },400);
+            if(act){ var tries=0, go=function(){ tries++; try{
+                    if(act==='cmulti'){ if(!$('view-multiview').classList.contains('active-view')){ openMultiView();
+                            // the channel that was playing is already ticked: one more pick and Multi-View can start
+                            try{ var cur=chanById(Store.cfg&&Store.cfg.lastChannelId); if(cur&&MV.streamAvailable(cur)&&!mvSelection.length){ mvSelection.push({ channel:cur, event:MV.eventForChannel(cur) }); renderMVSelect(); setToast((cur.name||'This channel')+' is picked. Choose one more channel to watch beside it.'); } }catch(_m){} } }
+                    else if(!$('view-guide').classList.contains('active-view')){ goTo('guide'); if(act==='cremind') setToast('Pick a programme, then choose Remind me or Record.'); }
+                }catch(_e){} if(tries<3) setTimeout(go, 900); };
+                setTimeout(go, 450); }
             return r; };
-        w.__c=true; window.__byoNativeResult=w; }catch(_e){} },0); });
+        w.__c=true; window.__byoNativeResult=w; }catch(_e){} }
+    // The player's own return handler is added to the page after this code, and this code can start after the page
+    // has finished loading, so the hook is tried now, on load, and a few times after.
+    try{ uicNativeHook(); window.addEventListener('load',function(){ setTimeout(uicNativeHook,0); }); [300,1000,3000,8000].forEach(function(ms){ setTimeout(uicNativeHook,ms); }); }catch(_e){}
     // New look Ask results (as in the Paper mockup): how many were found, then a grid of tiles instead of a list.
     // Each tile does the entry's main action on OK (watch, play, open, continue, remind).
     function uicAskGrid(model){
