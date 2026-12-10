@@ -1,6 +1,6 @@
 {
-  "versionCode": 313,
-  "versionName": "3.37.129",
+  "versionCode": 314,
+  "versionName": "3.37.130",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Multi-View test: the Change channel list can be browsed with the remote."
+  "notes": "Multi-View: second picture can be a movie or episode, pictures spread across connections, clearer message when a connection is busy"
 }

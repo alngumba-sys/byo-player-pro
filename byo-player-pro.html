@@ -632,6 +632,9 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   .stage.ui-c .mvp-stage.uc-pip .mvp-tile:not(.focused-tile) .mvt-overlay { opacity:1; padding:10px 12px; }
   .stage.ui-c .mvp-stage.uc-pip .mvp-tile:not(.focused-tile) .mvt-title { font-size:18px; }
   .stage.ui-c .mvp-stage.uc-pip .mvp-tile:not(.focused-tile) .mvt-meta, .stage.ui-c .mvp-stage.uc-pip .mvp-tile:not(.focused-tile) .mvt-next, .stage.ui-c .mvp-stage.uc-pip .mvp-tile:not(.focused-tile) .mvt-bar { display:none; }
+  .stage.ui-c .uc-mv-vod { display:inline-block; padding:2px 10px; border-radius:6px; background:#ffb020; color:#1d1300; font-weight:700; font-size:.8em; letter-spacing:.06em; }
+  .stage.ui-c .mvt-fail h4 { font-family:'Space Grotesk',sans-serif; color:#ffb020; }
+  .stage.ui-c .mvt-fail p { max-width:760px; line-height:1.4; }
   .stage.ui-c #home-body.uc-home2 { overflow:visible !important; }
   .stage.ui-c #home-body.uc-home2 > .uc-qs { position:fixed !important; left:72px; width:452px; z-index:3; background:#17191d; padding:12px 36px 16px 0 !important; min-height:0 !important; height:calc(100vh - var(--tbh,93px)); overflow:hidden; gap:calc(16px*var(--qk,1)) !important; }
   .stage.ui-c #home-body.uc-home2 .uc-qs-h { flex:0 0 auto; }
@@ -9018,6 +9021,52 @@ var Pin=(function(){
     // can play (".m3u8"). Each failure is written to the TV's "Last steps".
     var _uicSTS=startTileStream; startTileStream=function(rt,i){ try{ var st=rt&&rt.stream; if(uiC()&&st&&st.url&&!st._ucHls&&window.Hls&&window.Hls.isSupported()&&/\/live\/[^\/]+\/[^\/]+\/\d+\.ts(\?|$)/i.test(st.url)){ st._ucTs=st.url; st.url=st.url.replace(/\.ts(\?|$)/i,'.m3u8$1'); st._ucHls=true; uicNote('multi-view: channel '+(i+1)+' opened in streaming form'); } }catch(_e){} return _uicSTS.apply(this,arguments); };
     var _uicTF=tileFail; tileFail=function(i,msg){ try{ var rt=MV.tiles[i]; uicNote('multi-view: channel '+(i+1)+' failed ('+(msg||'')+')'+(rt&&rt.stream&&rt.stream._ucHls?' in streaming form':'')+(rt&&rt.video&&rt.video.error?' code '+rt.video.error.code:'')); }catch(_e){} return _uicTF.apply(this,arguments); };
+    // ---- Multi-View, new look: spread pictures across connections, movies and episodes as a picture, plain reason when a
+    // connection is already busy. Each connection (playlist or media server) normally allows one stream at a time.
+    function uicMvKey(c){ try{ var s=c&&c._src; return s?String(s.key||('i'+s.idx)):'main'; }catch(_e){ return 'main'; } }
+    function uicMvKind(c){ try{ return (c&&c._src&&c._src.kind)||''; }catch(_e){ return ''; } }
+    function uicMvAlt(c, used){ try{ if(!c||c._vod||used.indexOf(uicMvKey(c))<0) return c; var alts=c._alts||[];
+            for(var a=0;a<alts.length;a++){ var x=alts[a]; if(x&&x.url&&used.indexOf(uicMvKey(x))<0){ var n={}; for(var k in c) n[k]=c[k]; n.url=x.url; n._src=x._src; n._ucFrom=(x._src&&x._src.name)||''; return n; } }
+        }catch(_e){} return c; }
+    function uicMvUsed(skip){ var u=[]; try{ (MV.session.streams||[]).forEach(function(st,j){ if(j!==skip&&st&&st._channel) u.push(uicMvKey(st._channel)); }); }catch(_e){} return u; }
+    var _uicBMS2=buildMVStage; buildMVStage=function(){ try{ if(uiC()&&MV.session){ var ss=MV.session.streams||[]; for(var i=1;i<ss.length;i++){ var used=[]; for(var j=0;j<i;j++){ if(ss[j]&&ss[j]._channel) used.push(uicMvKey(ss[j]._channel)); }
+                    var c=ss[i]&&ss[i]._channel, n=uicMvAlt(c,used); if(n&&n!==c){ ss[i]._channel=n; ss[i].url=n.url; ss[i]._ucHls=false; uicNote('multi-view: picture '+(i+1)+' taken from another connection'); } } } }catch(_e){}
+        return _uicBMS2.apply(this,arguments); };
+    function uicMvPick(o){ return { id:o.id, name:o.name, logo:o.logo||'', url:o.url||'', genre:o.genre||'', _src:o._src, _vod:o._vod, _ser:o._ser, _back:o._back }; }
+    function uicMvMovies(q){ var out=[], rest=[], all=S.movies||[], CAP=240; q=(q||'').toLowerCase();
+        for(var i=0;i<all.length&&out.length<CAP;i++){ var m=all[i]; if(!m||!m.url) continue; if(q&&String(m.title||'').toLowerCase().indexOf(q)<0) continue;
+            if(uicMvKind(m)==='emby'||m._plex) out.push(m); else if(rest.length<CAP) rest.push(m); }
+        out=out.concat(rest).slice(0,CAP); try{ out=profFilter(out); }catch(_e){}
+        return out.map(function(m){ return uicMvPick({ id:m.id, name:(m.title||'Movie')+(m.year?' ('+m.year+')':''), logo:m.logo, url:m.url, genre:'Movie', _src:m._src, _vod:'MOVIE' }); }); }
+    function uicMvSeries(q){ var out=[], all=S.series||[], CAP=240; q=(q||'').toLowerCase();
+        for(var i=0;i<all.length&&out.length<CAP;i++){ var s=all[i]; if(!s) continue; if(q&&String(s.title||'').toLowerCase().indexOf(q)<0) continue; out.push(s); }
+        try{ out=profFilter(out); }catch(_e){}
+        return out.map(function(s){ return uicMvPick({ id:s.id, name:(s.title||'Series'), logo:s.logo, url:'', genre:'Series', _src:s._src, _ser:s }); }); }
+    function uicMvEpisodes(s){ var out=[uicMvPick({ id:'uc-back', name:'Back to all series', logo:'', _back:true })];
+        (s.seasons||[]).forEach(function(se){ (se.episodes||[]).forEach(function(ep){ if(!ep||!ep.url) return;
+            out.push(uicMvPick({ id:ep.id, name:(s.title||'')+' S'+se.n+' E'+ep.n+(ep.title?' '+ep.title:''), logo:ep.thumb||s.logo, url:ep.url, genre:'Series', _src:ep._src||s._src, _vod:'EPISODE' })); }); });
+        return out; }
+    var _uicPCats=pickerCategories; pickerCategories=function(){ var a=_uicPCats.apply(this,arguments); try{ if(uiC()){ a=a.slice(); if((S.movies||[]).length) a.push('Movies'); if((S.series||[]).length) a.push('Series'); } }catch(_e){} return a; };
+    var _uicPCh=pickerChannels; pickerChannels=function(){ try{ if(uiC()){ var cat=MV._pickerCat(), q=(MV._pickerQ&&MV._pickerQ())||'';
+                if(cat==='Movies') return uicMvMovies(q);
+                if(cat==='Series'){ if(S._ucMvSer){ var eps=uicMvEpisodes(S._ucMvSer); if(q){ var ql=q.toLowerCase(), any=eps.some(function(e){ return !e._back&&e.name.toLowerCase().indexOf(ql)>-1; }); if(!any){ S._ucMvSer=null; return uicMvSeries(q); } } return eps; } return uicMvSeries(q); } } }catch(_e){}
+        return _uicPCh.apply(this,arguments); };
+    function uicMvFirstCard(){ setTimeout(function(){ try{ var g=$('mv-picker-grid').querySelector('.mv-pick-card'); if(g) Nav.setFocus(g); }catch(_e){} },30); }
+    var _uicOCP=openChannelPicker; openChannelPicker=function(){ S._ucMvSer=null; return _uicOCP.apply(this,arguments); };
+    var _uicCTC=changeTileChannel; changeTileChannel=function(i,c){ try{ if(uiC()&&c){
+                if(c._back){ S._ucMvSer=null; MV._pickerQ(''); var qi=$('mv-picker-q'); if(qi) qi.value=''; renderPickerGrid(); uicMvFirstCard(); return; }
+                if(c._ser){ var g=$('mv-picker-grid'); if(g) g.innerHTML='<p class="empty-msg" style="grid-column:1/-1">Loading episodes...</p>';
+                    ensureSeriesLoaded(c._ser,function(){ S._ucMvSer=c._ser; MV._pickerQ(''); var q2=$('mv-picker-q'); if(q2) q2.value=''; renderPickerGrid(); uicMvFirstCard(); }); return; }
+                if(!c._vod){ var n=uicMvAlt(c,uicMvUsed(i)); if(n!==c){ uicNote('multi-view: picture '+(i+1)+' taken from another connection'); c=n; } }
+                else uicNote('multi-view: picture '+(i+1)+' is a '+String(c._vod).toLowerCase()); } }catch(_e){}
+        return _uicCTC.call(this,i,c); };
+    var _uicRTO=renderTileOverlay; renderTileOverlay=function(i){ var r=_uicRTO.apply(this,arguments); try{ var rt=MV.tiles[i], c=rt&&rt.stream&&rt.stream._channel; if(uiC()&&c&&c._vod){ var b=rt.el.querySelector('[data-ov] .live'); if(b){ b.className='uc-mv-vod'; b.textContent=c._vod; } } }catch(_e){} return r; };
+    var _uicTF2=tileFail; tileFail=function(i,msg){ var r=_uicTF2.apply(this,arguments); try{ var rt=MV.tiles[i], c=rt&&rt.stream&&rt.stream._channel; if(uiC()&&c){ var k=uicMvKey(c), kind=uicMvKind(c), busy=false;
+                (MV.tiles||[]).forEach(function(o,j){ if(j!==i&&o&&!o.failed&&o.stream&&o.stream._channel&&uicMvKey(o.stream._channel)===k) busy=true; });
+                var f=rt.el.querySelector('.mvt-fail'); if(f&&busy&&kind!=='emby'&&!c._plex){ var nm=(c._src&&c._src.name)||'This connection'; var h=f.querySelector('h4'), p=f.querySelector('p');
+                    if(h) h.textContent='One picture at a time on this connection';
+                    if(p) p.textContent=nm+' is already playing the other picture, and most provider plans allow 1 stream at a time. Choose Change channel, then pick Movies or Series, or a channel from another connection.';
+                    uicNote('multi-view: picture '+(i+1)+' refused, same connection already in use'); } } }catch(_e){} return r; };
     function uicNote(m){ try{ if(window.ByoAndroid&&ByoAndroid.crumb) ByoAndroid.crumb(String(m)); }catch(_e){} }
     // Multi-View opened from the player: for a few seconds, nothing but a key press may move the app off it. Whatever
     // tries is written to the TV's "Last steps" so it can be found.
