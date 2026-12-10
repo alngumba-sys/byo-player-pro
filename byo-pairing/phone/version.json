@@ -1,6 +1,6 @@
 {
-  "versionCode": 305,
-  "versionName": "3.37.121",
+  "versionCode": 306,
+  "versionName": "3.37.122",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "New look: redesigned player for movies, series and live TV on Android TV."
+  "notes": "Ask results now show as a grid with a count of what was found."
 }
