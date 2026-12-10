@@ -1,6 +1,6 @@
 {
-  "versionCode": 304,
-  "versionName": "3.37.120",
+  "versionCode": 305,
+  "versionName": "3.37.121",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Library opens from the saved copy even with Emby connected. New My teams screen. Live group names on one row. Genre highlight fixed."
+  "notes": "New look: redesigned player for movies, series and live TV on Android TV."
 }

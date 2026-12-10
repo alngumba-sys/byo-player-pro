@@ -8941,6 +8941,14 @@ var Pin=(function(){
         if(!order.length){ var no=document.createElement('div'); no.className='uc-mt-hint'; no.textContent='No teams found on your channels right now.'; R.appendChild(no); }
         body.appendChild(wrap); }
     var _uicRMT=renderMyTeams; renderMyTeams=function(){ if(!uiC()) return _uicRMT.apply(this,arguments); try{ uicMyTeams(); }catch(_e){ return _uicRMT.apply(this,arguments); } };
+    // New look player on Android TV: its Guide, Multi-View and Record reminder buttons close the player with a
+    // word; the player's normal return handling runs first, then the app goes where the button said.
+    window.addEventListener('load',function(){ setTimeout(function(){ try{ var o=window.__byoNativeResult; if(!o||o.__c) return;
+        var w=function(status){ var act=(status==='cguide'||status==='cmulti'||status==='cremind')?status:null; var args=Array.prototype.slice.call(arguments); if(act) args[0]='ok';
+            var r=o.apply(this,args);
+            if(act) setTimeout(function(){ try{ if(act==='cmulti'){ openMultiView(); } else { goTo('guide'); if(act==='cremind') setToast('Pick a programme, then choose Remind me or Record.'); } }catch(_e){} },400);
+            return r; };
+        w.__c=true; window.__byoNativeResult=w; }catch(_e){} },0); });
     function uicSideFit(){ try{ var sd=$('live-side'); if(!sd||!uiC()) return; var ns=sd.querySelectorAll('.ls-row .ls-name'), need=[], i;
             for(i=0;i<ns.length;i++){ if(ns[i].style.fontSize) ns[i].style.fontSize=''; }
             for(i=0;i<ns.length;i++){ var cw=ns[i].clientWidth, sw=ns[i].scrollWidth; if(cw>0&&sw>cw+1) need.push([ns[i], Math.max(16, Math.floor(23*cw/sw))]); }

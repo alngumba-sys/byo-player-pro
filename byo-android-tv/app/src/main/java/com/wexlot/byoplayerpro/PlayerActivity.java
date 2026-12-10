@@ -124,7 +124,7 @@ public class PlayerActivity extends Activity {
 
         Intent in = getIntent();
         // New look: the web side records the chosen look; the player follows it (amber on graphite).
-        try { if ("c".equals(getSharedPreferences("byo_ui", MODE_PRIVATE).getString("look", ""))) { ACC = 0xFFB020; ACC2 = 0xFFB020; PBG = 0x17191D; } } catch (Exception ignored) {}
+        try { if ("c".equals(getSharedPreferences("byo_ui", MODE_PRIVATE).getString("look", ""))) { ACC = 0xFFB020; ACC2 = 0xFFB020; PBG = 0x17191D; lookC = isTvDevice(); } } catch (Exception ignored) {}
         try { String gj = in.getStringExtra(EXTRA_GUARD); if (gj != null) guard = new JSONObject(gj); } catch (Exception ignored) {}
         if (guard != null) h.postDelayed(accessCheck, 20000);
         String url = in.getStringExtra(EXTRA_URL);
@@ -300,7 +300,7 @@ public class PlayerActivity extends Activity {
             }
         }
         @Override public void onIsPlayingChanged(boolean isPlaying) { }
-        @Override public void onPlayWhenReadyChanged(boolean pwr, int reason) { h.post(() -> { if (!pwr && view != null) view.showController(); }); }
+        @Override public void onPlayWhenReadyChanged(boolean pwr, int reason) { h.post(() -> { if (!pwr && view != null) view.showController(); if (!pwr) cShow(); }); }
         @Override public void onPositionDiscontinuity(Player.PositionInfo o, Player.PositionInfo n, int reason) {
             if (reason == Player.DISCONTINUITY_REASON_SEEK) lastSeekAt = System.currentTimeMillis();
         }
@@ -603,7 +603,7 @@ public class PlayerActivity extends Activity {
     }
 
     private void switchTo(int idx) {
-        chIndex = idx; useBrowserUa = false; lastErr = "";
+        if (idx != chIndex) prevCh = chIndex; chIndex = idx; useBrowserUa = false; lastErr = "";
         Ch c = channels.get(chIndex);
         titleView.setText(c.title); subView.setText(c.sub); subView.setVisibility(c.sub.isEmpty() ? View.GONE : View.VISIBLE);
         everPlayed = false; retries = 0; capBitrate = Long.MAX_VALUE; rebuffers.clear(); lastStallAt = 0; slowNoteShown = false; if (loadCtl != null) loadCtl.reset();
@@ -612,7 +612,7 @@ public class PlayerActivity extends Activity {
         try { if (c.quals != null) for (int i = 0; i < c.quals.length(); i++) { JSONObject q = c.quals.getJSONObject(i);
             qualities.add(new Q(q.optString("label"), q.optString("url"), q.optLong("bitrate"))); } } catch (Exception ignored) {}
         load(c.url, 0);
-        view.showController();
+        view.showController(); cShow();
     }
 
     // ---------------------------------------------------------------- quality menu
@@ -740,6 +740,7 @@ public class PlayerActivity extends Activity {
         addControlButtons();
         view.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener) visibility -> {
             topBar.setVisibility(visibility); if (visibility != View.VISIBLE) hideSystemUi(); else armAutoHide(); });
+        if (lookC) { try { buildC(); } catch (Exception ex) { lookC = false; cOv = null; try { view.setUseController(true); } catch (Exception ignored) {} } }
     }
 
     // ---- Extra controls inside the player bar (reachable with the remote) + a clear focus highlight ----
@@ -1115,6 +1116,7 @@ public class PlayerActivity extends Activity {
             }
             return true;
         }
+        if (lookC && cOv != null) return cKey(e);
         // Remote, movies and episodes: Down from the play row lands on the long seek bar (Left/Right then scrub),
         // Down again reaches the button row, and Up walks back the same way. Without this the seek bar was skipped.
         if (e.getAction() == KeyEvent.ACTION_DOWN && !live && view != null && view.isControllerFullyVisible() && (kc == KeyEvent.KEYCODE_DPAD_UP || kc == KeyEvent.KEYCODE_DPAD_DOWN)) {
@@ -1379,6 +1381,218 @@ public class PlayerActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
                 | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                 | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+
+    // ================================================================= New look player (Option C, TVs only)
+    // With the new look switched on, the stock controller is replaced by this layer: a graphite panel along the
+    // bottom with word buttons (movies and series: time line, Back 10 s / Play / Forward 10 s, Subtitles, Audio,
+    // Speed, Episodes, Up next; live TV: channel name, Guide / Favourite / Subtitles / Audio / Multi-View /
+    // Record reminder / Last channel, and a channel list on the left that Up and Down zap through).
+    private boolean lookC = false;
+    private FrameLayout cOv; private LinearLayout cBottom, cList, cNextRow; private CSeek cSeek;
+    private TextView cClock, cTitle, cSubT, cTimeL, cTimeR, cPlay, cSubs, cAudio, cSpeed, cQual, cFav, cChName, cChMeta, cNow, cNextT, cLast;
+    private View cDefault; private int prevCh = -1, cListFor = -2, cStartCh = -1, cSpeedIdx = 0;
+    private static final float[] C_SPEEDS = { 1f, 1.25f, 1.5f, 2f, 0.75f };
+    private static final int C_TXT = 0xFFF5F5F3, C_MUTE = 0xFFB3B6BC, C_AMB = 0xFFFFB020, C_DARK = 0xFF1D1300, C_TILE = 0xFF22252B, C_PANEL = 0xF21A1C20, C_LINE = 0xFF30343C;
+    private GradientDrawable cBg(int color, int radiusDp) { GradientDrawable g = new GradientDrawable(); g.setColor(color); g.setCornerRadius(dp(radiusDp)); return g; }
+    private TextView cText(String s, float sizeDp, int color, boolean bold) {
+        TextView t = new TextView(this); t.setText(s == null ? "" : s); t.setTextColor(color); t.setTextSize(TypedValue.COMPLEX_UNIT_DIP, sizeDp);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD); t.setMaxLines(1); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setIncludeFontPadding(false); return t; }
+    /** A word button: flat until the remote lands on it, then amber with dark text. */
+    private TextView cBtn(String s, boolean boxed, View.OnClickListener l) {
+        final TextView b = cText(s, 12f, C_TXT, true); b.setGravity(Gravity.CENTER); b.setPadding(dp(11), dp(8), dp(11), dp(8));
+        final int rest = boxed ? C_TILE : 0x00000000; b.setBackground(cBg(rest, 6));
+        b.setFocusable(true); b.setFocusableInTouchMode(false); b.setClickable(true);
+        b.setOnClickListener(v -> { cArm(); try { l.onClick(v); } catch (Exception ignored) {} cTick.run(); });
+        b.setOnFocusChangeListener((v, has) -> { b.setBackground(cBg(has ? C_AMB : rest, 6)); b.setTextColor(has ? C_DARK : C_TXT); });
+        return b; }
+    private LinearLayout.LayoutParams cLp(int w, int hgt, float weight, int ml, int mt, int mr, int mb) { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, hgt, weight); lp.setMargins(dp(ml), dp(mt), dp(mr), dp(mb)); return lp; }
+    /** The time line: a thin track with an amber played part and a knob; Left and Right move 10 s when it has focus. */
+    private class CSeek extends View {
+        float frac = 0f; final android.graphics.Paint pt = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        CSeek(android.content.Context c) { super(c); setFocusable(true); setOnFocusChangeListener((v, has) -> invalidate()); }
+        @Override protected void onDraw(android.graphics.Canvas cv) {
+            float w = getWidth(), hh = getHeight(), cy = hh / 2f, th = dp(3), r = dp(isFocused() ? 8 : 6), x0 = r, x1 = w - r, x = x0 + (x1 - x0) * Math.max(0f, Math.min(1f, frac));
+            pt.setStyle(android.graphics.Paint.Style.FILL);
+            pt.setColor(C_LINE); cv.drawRoundRect(new android.graphics.RectF(x0, cy - th / 2f, x1, cy + th / 2f), th, th, pt);
+            pt.setColor(C_AMB); cv.drawRoundRect(new android.graphics.RectF(x0, cy - th / 2f, x, cy + th / 2f), th, th, pt);
+            cv.drawCircle(x, cy, r, pt);
+            if (isFocused()) { pt.setStyle(android.graphics.Paint.Style.STROKE); pt.setStrokeWidth(dp(2)); pt.setColor(C_TXT); cv.drawCircle(x, cy, r + dp(2), pt); }
+        }
+    }
+    private void buildC() {
+        view.setUseController(false); if (topBar != null) topBar.setVisibility(View.GONE);
+        cStartCh = chIndex;
+        cOv = new FrameLayout(this);
+        // ---- top row: Back, title, clock ----
+        LinearLayout top = new LinearLayout(this); top.setOrientation(LinearLayout.HORIZONTAL); top.setGravity(Gravity.CENTER_VERTICAL); top.setPadding(dp(36), dp(22), dp(36), dp(30));
+        top.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{ 0xCC0B0C0F, 0x000B0C0F }));
+        cClock = cText("", 17f, C_TXT, true); cClock.setPadding(dp(11), dp(7), dp(11), dp(7)); cClock.setBackground(cBg(C_TILE, 6));
+        if (!live) {
+            top.addView(cBtn("Back", true, v -> finishWith("ok")), cLp(-2, -2, 0, 0, 0, 12, 0));
+            LinearLayout tx = new LinearLayout(this); tx.setOrientation(LinearLayout.VERTICAL);
+            cTitle = cText("", 20f, C_TXT, true); cSubT = cText("", 11.5f, C_MUTE, false); tx.addView(cTitle); tx.addView(cSubT, cLp(-2, -2, 0, 0, 2, 0, 0));
+            top.addView(tx, cLp(0, -2, 1f, 0, 0, 16, 0));
+        } else top.addView(new View(this), cLp(0, 1, 1f, 0, 0, 0, 0));
+        top.addView(cClock, cLp(-2, -2, 0, 0, 0, 0, 0));
+        cOv.addView(top, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
+        // ---- live: the channel list on the left ----
+        if (live && channels.size() > 1) {
+            cList = new LinearLayout(this); cList.setOrientation(LinearLayout.VERTICAL); cList.setPadding(dp(8), dp(10), dp(8), dp(8)); cList.setBackground(cBg(C_PANEL, 10));
+            FrameLayout.LayoutParams llp = new FrameLayout.LayoutParams(dp(246), -2, Gravity.TOP | Gravity.START); llp.setMargins(dp(36), dp(20), 0, 0); cOv.addView(cList, llp);
+        }
+        // ---- bottom panel ----
+        cBottom = new LinearLayout(this); cBottom.setOrientation(LinearLayout.VERTICAL); cBottom.setBackgroundColor(C_PANEL); cBottom.setPadding(dp(36), dp(16), dp(36), dp(20));
+        LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER_VERTICAL);
+        if (!live) {
+            LinearLayout tl = new LinearLayout(this); tl.setOrientation(LinearLayout.HORIZONTAL); tl.setGravity(Gravity.CENTER_VERTICAL);
+            cTimeL = cText("0:00", 16f, C_TXT, true); cTimeR = cText("", 16f, C_MUTE, true); cTimeR.setGravity(Gravity.END);
+            cSeek = new CSeek(this);
+            tl.addView(cTimeL, cLp(dp(66), -2, 0, 0, 0, 0, 0)); tl.addView(cSeek, cLp(0, dp(22), 1f, 0, 0, 0, 0)); tl.addView(cTimeR, cLp(dp(76), -2, 0, 0, 0, 0, 0));
+            cBottom.addView(tl, cLp(-1, -2, 0, 0, 0, 0, 8));
+            row.addView(cBtn("Back 10 s", false, v -> cSeekBy(-10000)), cLp(-2, -2, 0, 0, 0, 4, 0));
+            cPlay = cBtn("Play", false, v -> { if (player != null) player.setPlayWhenReady(!player.getPlayWhenReady()); }); cPlay.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13.5f); cPlay.setMinWidth(dp(72));
+            row.addView(cPlay, cLp(-2, -2, 0, 0, 0, 4, 0)); cDefault = cPlay;
+            row.addView(cBtn("Forward 10 s", false, v -> cSeekBy(10000)), cLp(-2, -2, 0, 0, 0, 0, 0));
+            row.addView(new View(this), cLp(0, 1, 1f, 0, 0, 0, 0));
+            cSubs = cBtn("Subtitles: Off", false, v -> cCycleSubs()); row.addView(cSubs, cLp(-2, -2, 0, 4, 0, 0, 0));
+            cAudio = cBtn("Audio", false, v -> showAudioLanguages()); row.addView(cAudio, cLp(-2, -2, 0, 4, 0, 0, 0));
+            cSpeed = cBtn("Speed: 1x", false, v -> { cSpeedIdx = (cSpeedIdx + 1) % C_SPEEDS.length; if (player != null) player.setPlaybackSpeed(C_SPEEDS[cSpeedIdx]); }); row.addView(cSpeed, cLp(-2, -2, 0, 4, 0, 0, 0));
+            cQual = cBtn("Quality", false, v -> showQualityMenu()); cQual.setVisibility(View.GONE); row.addView(cQual, cLp(-2, -2, 0, 4, 0, 0, 0));
+            String type = meta.optString("type", ""); final boolean isEp = "episode".equals(type);
+            if (isEp || "movie".equals(type)) row.addView(cBtn(isEp ? "Episodes" : "More movies", false, v -> { if (isEp && allEps != null) showEpisodes(); else finishWith("browse"); }), cLp(-2, -2, 0, 4, 0, 0, 0));
+            if (favBtn != null && favBtn.getVisibility() == View.VISIBLE) { cFav = cBtn("Favourite", false, v -> toggleFav()); row.addView(cFav, cLp(-2, -2, 0, 4, 0, 0, 0)); }
+            cBottom.addView(row, cLp(-1, -2, 0, 0, 0, 0, 0));
+            // Up next (series): the next episode and a button to play it now.
+            cNextRow = new LinearLayout(this); cNextRow.setOrientation(LinearLayout.HORIZONTAL); cNextRow.setGravity(Gravity.CENTER_VERTICAL); cNextRow.setPadding(dp(12), dp(9), dp(11), dp(9)); cNextRow.setBackground(cBg(C_TILE, 8));
+            LinearLayout nt = new LinearLayout(this); nt.setOrientation(LinearLayout.VERTICAL);
+            TextView nk = cText("UP NEXT", 10f, C_MUTE, true); nk.setLetterSpacing(0.14f); cNextT = cText("", 14f, C_TXT, true); nt.addView(nk); nt.addView(cNextT, cLp(-2, -2, 0, 0, 3, 0, 0));
+            cNextRow.addView(nt, cLp(0, -2, 1f, 0, 0, 12, 0));
+            TextView pn = cBtn("Play next episode", false, v -> { if (epAdvanced < nextEps.size()) playNextEpisode(); }); pn.setBackground(cBg(0xFF17191D, 6));
+            pn.setOnFocusChangeListener((v, has) -> { pn.setBackground(cBg(has ? C_AMB : 0xFF17191D, 6)); pn.setTextColor(has ? C_DARK : C_TXT); });
+            cNextRow.addView(pn, cLp(-2, -2, 0, 0, 0, 0, 0)); cNextRow.setVisibility(View.GONE);
+            cBottom.addView(cNextRow, cLp(-1, -2, 0, 0, 10, 0, 0));
+        } else {
+            LinearLayout nm = new LinearLayout(this); nm.setOrientation(LinearLayout.HORIZONTAL); nm.setGravity(Gravity.BOTTOM);
+            cChName = cText("", 22f, C_TXT, true); cChMeta = cText("", 12f, C_MUTE, false);
+            nm.addView(cChName, cLp(-2, -2, 0, 0, 0, 10, 0)); nm.addView(cChMeta, cLp(0, -2, 1f, 0, 0, 0, 2));
+            cBottom.addView(nm, cLp(-1, -2, 0, 0, 0, 0, 0));
+            cNow = cText("", 14f, C_TXT, false); cBottom.addView(cNow, cLp(-1, -2, 0, 0, 5, 0, 0));
+            View line = new View(this); line.setBackgroundColor(C_LINE); cBottom.addView(line, cLp(-1, dp(2), 0, 0, 10, 0, 10));
+            TextView g = cBtn("Guide", false, v -> finishWith("cguide")); row.addView(g, cLp(-2, -2, 0, 0, 0, 4, 0)); cDefault = g;
+            if (favBtn != null && favBtn.getVisibility() == View.VISIBLE) { cFav = cBtn("Favourite", false, v -> toggleFav()); row.addView(cFav, cLp(-2, -2, 0, 0, 0, 4, 0)); }
+            cSubs = cBtn("Subtitles: Off", false, v -> cCycleSubs()); row.addView(cSubs, cLp(-2, -2, 0, 0, 0, 4, 0));
+            cAudio = cBtn("Audio", false, v -> showAudioLanguages()); row.addView(cAudio, cLp(-2, -2, 0, 0, 0, 4, 0));
+            cQual = cBtn("Quality", false, v -> showQualityMenu()); cQual.setVisibility(View.GONE); row.addView(cQual, cLp(-2, -2, 0, 0, 0, 4, 0));
+            row.addView(cBtn("Multi-View", false, v -> finishWith("cmulti")), cLp(-2, -2, 0, 0, 0, 4, 0));
+            row.addView(cBtn("Record reminder", false, v -> finishWith("cremind")), cLp(-2, -2, 0, 0, 0, 4, 0));
+            row.addView(new View(this), cLp(0, 1, 1f, 0, 0, 0, 0));
+            cLast = cBtn("Last channel", false, v -> { if (prevCh >= 0 && prevCh < channels.size() && prevCh != chIndex) switchTo(prevCh); }); row.addView(cLast, cLp(-2, -2, 0, 0, 0, 0, 0));
+            cBottom.addView(row, cLp(-1, -2, 0, 0, 0, 0, 0));
+        }
+        cOv.addView(cBottom, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+        rootLayout.addView(cOv, 1, new FrameLayout.LayoutParams(-1, -1));   // above the picture, below the spinner, messages and pop-ups
+        h.post(cTick); h.post(this::cShow);
+    }
+    private boolean cShown() { return cOv != null && cOv.getVisibility() == View.VISIBLE; }
+    private void cShow() { if (!lookC || cOv == null) return; boolean was = cShown(); cOv.setVisibility(View.VISIBLE); if (!was) cTickNow();
+        View f = getCurrentFocus(); if ((f == null || !isInside(f, cOv)) && !epPanelShowing()) cFocusDefault(); cArm(); }
+    private void cFocusDefault() { final View d = cDefault; if (d != null) { d.requestFocus(); d.post(d::requestFocus); } }
+    private final Runnable cHide = new Runnable() { @Override public void run() {
+        if (cOv == null || finishing) return;
+        if (player != null && player.getPlayWhenReady() && !epPanelShowing() && !unavailableShown) { cOv.setVisibility(View.GONE); hideSystemUi(); }
+        else h.postDelayed(this, 4000); } };
+    private void cArm() { h.removeCallbacks(cHide); h.postDelayed(cHide, live ? 6000 : 5000); }
+    private void cSeekBy(long ms) { if (player == null || live) return; long d = player.getDuration(); long to = Math.max(0, player.getCurrentPosition() + ms); if (d > 0 && d != C.TIME_UNSET) to = Math.min(to, Math.max(0, d - 1000)); lastSeekAt = System.currentTimeMillis(); player.seekTo(to); cTickNow(); }
+    private String cClockStr(long ms) { long s = Math.max(0, ms / 1000); return fmtSecs(s); }
+    private void cCycleSubs() {
+        if (player == null) return; List<Tracks.Group> tg = new ArrayList<>();
+        for (Tracks.Group g : player.getCurrentTracks().getGroups()) if (g.getType() == C.TRACK_TYPE_TEXT && g.length > 0) tg.add(g);
+        if (tg.isEmpty()) { Toast.makeText(this, "No subtitles come with this " + (live ? "channel" : "video"), Toast.LENGTH_SHORT).show(); return; }
+        boolean off = player.getTrackSelectionParameters().disabledTrackTypes.contains(C.TRACK_TYPE_TEXT); int cur = -1;
+        if (!off) for (int i = 0; i < tg.size(); i++) if (tg.get(i).isSelected()) { cur = i; break; }
+        int nx = cur + 1;
+        androidx.media3.common.TrackSelectionParameters.Builder b = player.getTrackSelectionParameters().buildUpon().clearOverridesOfType(C.TRACK_TYPE_TEXT);
+        if (nx >= tg.size()) b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true);
+        else b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).setOverrideForType(new TrackSelectionOverride(tg.get(nx).getMediaTrackGroup(), 0));
+        player.setTrackSelectionParameters(b.build());
+    }
+    private String cShortLang(Format f, String fallback) {
+        try { String lang = f.language; if (lang != null && lang.length() > 0 && !"und".equals(lang)) { String d = new java.util.Locale(lang).getDisplayLanguage(java.util.Locale.ENGLISH); if (d != null && d.length() > 0) return d.equalsIgnoreCase(lang) ? lang.toUpperCase(java.util.Locale.ROOT) : d; }
+            if (f.label != null && f.label.trim().length() > 0) return f.label.trim(); } catch (Exception ignored) {}
+        return fallback; }
+    private void cTickNow() { h.removeCallbacks(cTick); cTick.run(); }
+    private final Runnable cTick = new Runnable() { @Override public void run() {
+        if (cOv == null || finishing) return;
+        h.removeCallbacks(this); h.postDelayed(this, 500);
+        if (!cShown() || player == null) return;
+        try {
+            cClock.setText(new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(new java.util.Date()));
+            String subOff = "Subtitles: Off", aud = "Audio"; boolean off = player.getTrackSelectionParameters().disabledTrackTypes.contains(C.TRACK_TYPE_TEXT); int nText = 0;
+            for (Tracks.Group g : player.getCurrentTracks().getGroups()) {
+                if (g.getType() == C.TRACK_TYPE_TEXT && g.length > 0) { nText++; if (!off && g.isSelected()) subOff = "Subtitles: " + cShortLang(g.getTrackFormat(0), "On"); }
+                if (g.getType() == C.TRACK_TYPE_AUDIO) for (int i = 0; i < g.length; i++) if (g.isTrackSelected(i)) aud = "Audio: " + cShortLang(g.getTrackFormat(i), "Original"); }
+            if (cSubs != null) cSubs.setText(subOff); if (cAudio != null) cAudio.setText(aud);
+            if (cQual != null && qualityBtn != null) { boolean q = qualityBtn.getVisibility() == View.VISIBLE; cQual.setVisibility(q ? View.VISIBLE : View.GONE); if (q) cQual.setText("Quality: " + qualityBtn.getText()); }
+            if (cFav != null) { cFav.setText(favOn ? "In favourites" : "Favourite"); if (live) cFav.setVisibility(chIndex == cStartCh ? View.VISIBLE : View.GONE); }
+            if (!live) {
+                cTitle.setText(titleView.getText()); cSubT.setText(subView.getText()); cSubT.setVisibility(subView.getText().length() > 0 ? View.VISIBLE : View.GONE);
+                long pos = Math.max(0, player.getCurrentPosition()), dur = player.getDuration(); boolean known = dur > 0 && dur != C.TIME_UNSET;
+                cTimeL.setText(cClockStr(pos)); cTimeR.setText(known ? "-" + cClockStr(Math.max(0, dur - pos)) : "");
+                cSeek.frac = known ? (float) pos / (float) dur : 0f; cSeek.invalidate();
+                cPlay.setText(player.getPlayWhenReady() ? "Pause" : "Play");
+                float sp = C_SPEEDS[cSpeedIdx]; cSpeed.setText("Speed: " + (sp == Math.round(sp) ? String.valueOf(Math.round(sp)) : String.valueOf(sp)) + "x");
+                boolean nx = epAdvanced < nextEps.size();
+                if (nx) { Ep n = nextEps.get(epAdvanced); String a = n.sub != null && n.sub.length() > 0 ? n.sub : (n.title == null ? "" : n.title); cNextT.setText(a); }
+                cNextRow.setVisibility(nx ? View.VISIBLE : View.GONE);
+            } else {
+                Ch c = (!channels.isEmpty() && chIndex < channels.size()) ? channels.get(chIndex) : null;
+                cChName.setText(c != null ? c.title : titleView.getText());
+                int vh = player.getVideoSize().height; String q = vh >= 2000 ? "4K" : vh >= 1000 ? "Full HD" : vh >= 700 ? "HD" : vh > 0 ? "SD" : "";
+                String st = unavailableShown ? "Not available right now" : (player.getPlaybackState() == Player.STATE_BUFFERING ? "Loading" : (player.isPlaying() ? "Stream is steady" : ""));
+                String m = channels.size() > 1 ? String.valueOf(chIndex + 1) : ""; if (q.length() > 0) m += (m.length() > 0 ? ". " : "") + q; if (st.length() > 0) m += (m.length() > 0 ? ". " : "") + st;
+                cChMeta.setText(m);
+                String sb = c != null ? c.sub : String.valueOf(subView.getText()); cNow.setText(sb == null ? "" : sb); cNow.setVisibility(sb != null && sb.length() > 0 ? View.VISIBLE : View.GONE);
+                if (cLast != null) cLast.setVisibility(prevCh >= 0 && prevCh != chIndex ? View.VISIBLE : View.INVISIBLE);
+                if (cList != null && cListFor != chIndex) cFillList();
+            }
+        } catch (Exception ignored) {}
+    } };
+    private void cFillList() {
+        cListFor = chIndex; cList.removeAllViews();
+        TextView hd = cText("CHANNELS. UP AND DOWN TO ZAP", 9.5f, C_MUTE, true); hd.setLetterSpacing(0.12f); cList.addView(hd, cLp(-1, -2, 0, 9, 2, 9, 6));
+        int n = channels.size(), show = Math.min(6, n), from = Math.max(0, Math.min(chIndex - 2, n - show));
+        for (int i = from; i < from + show; i++) { Ch c = channels.get(i); boolean on = i == chIndex;
+            LinearLayout r = new LinearLayout(this); r.setOrientation(LinearLayout.HORIZONTAL); r.setGravity(Gravity.CENTER_VERTICAL); r.setPadding(dp(9), dp(7), dp(9), dp(7)); if (on) r.setBackground(cBg(C_AMB, 6));
+            TextView num = cText(String.valueOf(i + 1), 11f, on ? C_DARK : C_MUTE, true); r.addView(num, cLp(dp(34), -2, 0, 0, 0, 0, 0));
+            LinearLayout tx = new LinearLayout(this); tx.setOrientation(LinearLayout.VERTICAL);
+            tx.addView(cText(c.title, 13f, on ? C_DARK : C_TXT, true)); if (c.sub != null && c.sub.length() > 0) tx.addView(cText(c.sub, 10.5f, on ? C_DARK : C_MUTE, false), cLp(-2, -2, 0, 0, 1, 0, 0));
+            r.addView(tx, cLp(0, -2, 1f, 0, 0, 0, 0)); cList.addView(r, cLp(-1, -2, 0, 0, 0, 0, 0)); }
+    }
+    /** Remote keys in the new look. Hidden layer: any arrow or OK brings it back (Up/Down zap on live, Left/Right skip 10 s on video). */
+    private boolean cKey(KeyEvent e) {
+        int kc = e.getKeyCode(); boolean down = e.getAction() == KeyEvent.ACTION_DOWN, up = e.getAction() == KeyEvent.ACTION_UP;
+        boolean ok = kc == KeyEvent.KEYCODE_DPAD_CENTER || kc == KeyEvent.KEYCODE_ENTER || kc == KeyEvent.KEYCODE_NUMPAD_ENTER;
+        boolean arrow = kc == KeyEvent.KEYCODE_DPAD_LEFT || kc == KeyEvent.KEYCODE_DPAD_RIGHT || kc == KeyEvent.KEYCODE_DPAD_UP || kc == KeyEvent.KEYCODE_DPAD_DOWN;
+        if (kc == KeyEvent.KEYCODE_BACK || kc == KeyEvent.KEYCODE_ESCAPE) { if (up) { if (cShown() && player != null && player.getPlayWhenReady() && everPlayed) { cOv.setVisibility(View.GONE); h.removeCallbacks(cHide); } else finishWith("ok"); } return true; }
+        if (kc == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || kc == KeyEvent.KEYCODE_MEDIA_PLAY || kc == KeyEvent.KEYCODE_MEDIA_PAUSE) {
+            if (up && player != null) { player.setPlayWhenReady(kc == KeyEvent.KEYCODE_MEDIA_PLAY ? true : kc == KeyEvent.KEYCODE_MEDIA_PAUSE ? false : !player.getPlayWhenReady()); cShow(); } return true; }
+        if (!live && (kc == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || kc == KeyEvent.KEYCODE_MEDIA_REWIND)) { if (down) { cSeekBy(kc == KeyEvent.KEYCODE_MEDIA_REWIND ? -10000 : 10000); cShow(); } return true; }
+        boolean chUp = kc == KeyEvent.KEYCODE_CHANNEL_UP || kc == KeyEvent.KEYCODE_DPAD_UP, chDown = kc == KeyEvent.KEYCODE_CHANNEL_DOWN || kc == KeyEvent.KEYCODE_DPAD_DOWN;
+        if (live && channels.size() > 1 && (chUp || chDown)) { if (down && e.getRepeatCount() == 0) { zap(chUp ? -1 : 1); cShow(); } return true; }
+        if (!arrow && !ok) return super.dispatchKeyEvent(e);
+        if (!cShown()) {
+            if (down && e.getRepeatCount() == 0) { cShow();
+                if (!live && (kc == KeyEvent.KEYCODE_DPAD_LEFT || kc == KeyEvent.KEYCODE_DPAD_RIGHT)) cSeekBy(kc == KeyEvent.KEYCODE_DPAD_LEFT ? -10000 : 10000);
+                else if (!live && ok && player != null) player.setPlayWhenReady(!player.getPlayWhenReady()); }
+            else if (down && !live && (kc == KeyEvent.KEYCODE_DPAD_LEFT || kc == KeyEvent.KEYCODE_DPAD_RIGHT)) cSeekBy(kc == KeyEvent.KEYCODE_DPAD_LEFT ? -10000 : 10000);
+            return true; }
+        if (down) cArm();
+        View f = getCurrentFocus();
+        if (f == null || !isInside(f, cOv)) { if (down) cFocusDefault(); return true; }
+        if (f == cSeek && (kc == KeyEvent.KEYCODE_DPAD_LEFT || kc == KeyEvent.KEYCODE_DPAD_RIGHT)) {
+            if (down) { int rp = e.getRepeatCount(); long step = rp > 12 ? 60000 : rp > 4 ? 30000 : 10000; cSeekBy(kc == KeyEvent.KEYCODE_DPAD_LEFT ? -step : step); } return true; }
+        return super.dispatchKeyEvent(e);
     }
 
     private int dp(int v) { return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics())); }
