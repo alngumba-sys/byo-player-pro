@@ -9008,6 +9008,11 @@ var Pin=(function(){
             var m=$('mvt-menu'); if(m&&!m.classList.contains('hidden')&&m.offsetParent!==null) return; if(!MV.tiles||MV.tiles.length!==2) return;
             ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation();
             var to=MV.focusIdx===0?1:0; setMVFocus(to); try{ setActiveAudio(to); }catch(_a){} try{ Nav.setFocus(MV.tiles[to].el); }catch(_n){} }catch(_e){} },true);
+    // Multi-View tiles play inside the app's page, which cannot play the raw ".ts" form most providers hand out for
+    // live channels (the main TV player can). Ask the provider for the same channel in the streaming form the page
+    // can play (".m3u8"). Each failure is written to the TV's "Last steps".
+    var _uicSTS=startTileStream; startTileStream=function(rt,i){ try{ var st=rt&&rt.stream; if(uiC()&&st&&st.url&&!st._ucHls&&window.Hls&&window.Hls.isSupported()&&/\/live\/[^\/]+\/[^\/]+\/\d+\.ts(\?|$)/i.test(st.url)){ st._ucTs=st.url; st.url=st.url.replace(/\.ts(\?|$)/i,'.m3u8$1'); st._ucHls=true; uicNote('multi-view: channel '+(i+1)+' opened in streaming form'); } }catch(_e){} return _uicSTS.apply(this,arguments); };
+    var _uicTF=tileFail; tileFail=function(i,msg){ try{ var rt=MV.tiles[i]; uicNote('multi-view: channel '+(i+1)+' failed ('+(msg||'')+')'+(rt&&rt.stream&&rt.stream._ucHls?' in streaming form':'')+(rt&&rt.video&&rt.video.error?' code '+rt.video.error.code:'')); }catch(_e){} return _uicTF.apply(this,arguments); };
     function uicNote(m){ try{ if(window.ByoAndroid&&ByoAndroid.crumb) ByoAndroid.crumb(String(m)); }catch(_e){} }
     // Multi-View opened from the player: for a few seconds, nothing but a key press may move the app off it. Whatever
     // tries is written to the TV's "Last steps" so it can be found.

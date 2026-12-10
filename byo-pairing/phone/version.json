@@ -1,6 +1,6 @@
 {
-  "versionCode": 311,
-  "versionName": "3.37.127",
+  "versionCode": 312,
+  "versionName": "3.37.128",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Multi-View is back as a test in the new look, with two channels shown one on top of the other."
+  "notes": "Multi-View test: channels are asked for in a form the tiles can play."
 }
