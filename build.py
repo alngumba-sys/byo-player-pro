@@ -1068,8 +1068,9 @@ _rep("        Nav.onBack=function(){ if(Pin.isOpen()){ Pin.cancel(); return; }",
             try{ var _nf=$('nf-sheet'); if(_nf&&_nf.classList.contains('open')){ _nf.querySelector('.nf-cancel').click(); return; } }catch(_e){}
             try{ var _bw=$('billing-wall'); if(_bw&&!_bw.classList.contains('hidden')){ var _nn=[].filter.call(_bw.querySelectorAll('button,a,[data-focusable]'),function(b){ return /^(not now|close|cancel|back)$/i.test((b.textContent||'').trim()); })[0]; if(_nn){ _nn.click(); return; } } }catch(_e){}""", 'navhist4')
 # ================= Multi-View removed from the app =================
-_rep("    function mvAvailable(){ return MV.enoughStreams(); }", "    function mvAvailable(){ return false; }", 'nomv1')
-_rep("    function openMultiView(preset){", "    function openMultiView(preset){ return; }\n    function __openMultiViewOld(preset){", 'nomv2')
+# 2026-12-10: back on as a test, only with the new look switched on (old look: still removed).
+_rep("    function mvAvailable(){ return MV.enoughStreams(); }", "    function mvAvailable(){ return (typeof uiC==='function'&&uiC())?MV.enoughStreams():false; }", 'nomv1')
+_rep("    function openMultiView(preset){", "    function openMultiView(preset){ if(!(typeof uiC==='function'&&uiC())) return; return __openMultiViewOld(preset); }\n    function __openMultiViewOld(preset){", 'nomv2')
 # ================= Parental: block programmes by content (sex, nudity, violence ...) =================
 _rep('<div class="chip-picker" id="pc-genres"></div>', """<div class="chip-picker" id="pc-genres"></div>
                                 <p class="sec-sub" style="margin:22px 0 6px">Hide programmes, films and channels with:</p>

@@ -623,6 +623,15 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   .stage.ui-c .uc-ag-t.focused .uc-ag-x i { display:block; }
   .stage.ui-c .uc-ag-g.post .uc-ag-x b { font-size:21px; } .stage.ui-c .uc-ag-g.post .uc-ag-x span { font-size:17px; } .stage.ui-c .uc-ag-g.post .uc-ag-x i { display:none !important; }
   @media (max-width:1400px){ .stage.ui-c .uc-ag-g { grid-template-columns:repeat(2,minmax(0,1fr)); } .stage.ui-c .uc-ag-g.post { grid-template-columns:repeat(3,minmax(0,1fr)); } .stage.ui-c .ask-results.uc-ag .ask-query b { font-size:30px; } }
+  /* Multi-View is hidden everywhere else in the app; the new look brings its two screens back (test). */
+  #stage.ui-c #view-multiview.active-view, #stage.ui-c #view-mvplay.active-view { display:flex !important; }
+  .stage.ui-c .mvp-stage.uc-pip .mvp-tile, .stage.ui-c .mvp-stage.uc-pip .mvp-tile.focused { transform:none !important; outline:0 !important; }
+  .stage.ui-c .mvp-stage.uc-pip { display:block !important; padding:0 !important; }
+  .stage.ui-c .mvp-stage.uc-pip .mvp-tile { position:absolute !important; right:56px; bottom:56px; width:30%; height:30%; z-index:4; border-radius:14px !important; border:3px solid #30343c !important; box-shadow:0 12px 40px rgba(0,0,0,.6) !important; transition:none; }
+  .stage.ui-c .mvp-stage.uc-pip .mvp-tile.focused-tile { left:0; top:0; right:0; bottom:0; width:100%; height:100%; z-index:1; border:0 !important; border-radius:0 !important; box-shadow:none !important; }
+  .stage.ui-c .mvp-stage.uc-pip .mvp-tile:not(.focused-tile) .mvt-overlay { opacity:1; padding:10px 12px; }
+  .stage.ui-c .mvp-stage.uc-pip .mvp-tile:not(.focused-tile) .mvt-title { font-size:18px; }
+  .stage.ui-c .mvp-stage.uc-pip .mvp-tile:not(.focused-tile) .mvt-meta, .stage.ui-c .mvp-stage.uc-pip .mvp-tile:not(.focused-tile) .mvt-next, .stage.ui-c .mvp-stage.uc-pip .mvp-tile:not(.focused-tile) .mvt-bar { display:none; }
   .stage.ui-c #home-body.uc-home2 { overflow:visible !important; }
   .stage.ui-c #home-body.uc-home2 > .uc-qs { position:fixed !important; left:72px; width:452px; z-index:3; background:#17191d; padding:12px 36px 16px 0 !important; min-height:0 !important; height:calc(100vh - var(--tbh,93px)); overflow:hidden; gap:calc(16px*var(--qk,1)) !important; }
   .stage.ui-c #home-body.uc-home2 .uc-qs-h { flex:0 0 auto; }
@@ -8991,15 +9000,29 @@ var Pin=(function(){
     var _uicRMT=renderMyTeams; renderMyTeams=function(){ if(!uiC()) return _uicRMT.apply(this,arguments); try{ uicMyTeams(); }catch(_e){ return _uicRMT.apply(this,arguments); } };
     // New look player on Android TV: its Guide, Multi-View and Record reminder buttons close the player with a
     // word; the player's normal return handling runs first, then the app goes where the button said.
+    // New look Multi-View with two channels: one on top of the other. The highlighted channel fills the screen and
+    // has the sound; the other sits small in the bottom right corner. Any arrow key swaps them.
+    var _uicBMS=buildMVStage; buildMVStage=function(){ var r=_uicBMS.apply(this,arguments);
+        try{ var st=$('mvp-stage'); st.classList.toggle('uc-pip', uiC()&&MV.session&&MV.session.streams.length===2); if(st.classList.contains('uc-pip')) uicNote('multi-view started: 2 channels, one on top of the other'); else if(uiC()) uicNote('multi-view started: '+((MV.session&&MV.session.streams.length)||0)+' channels'); }catch(_e){} return r; };
+    document.addEventListener('keydown',function(ev){ try{ var k=ev.keyCode; if(k<37||k>40) return; var st=$('mvp-stage'); if(!st||!st.classList.contains('uc-pip')||!$('view-mvplay').classList.contains('active-view')) return;
+            var m=$('mvt-menu'); if(m&&!m.classList.contains('hidden')&&m.offsetParent!==null) return; if(!MV.tiles||MV.tiles.length!==2) return;
+            ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+            var to=MV.focusIdx===0?1:0; setMVFocus(to); try{ setActiveAudio(to); }catch(_a){} try{ Nav.setFocus(MV.tiles[to].el); }catch(_n){} }catch(_e){} },true);
+    function uicNote(m){ try{ if(window.ByoAndroid&&ByoAndroid.crumb) ByoAndroid.crumb(String(m)); }catch(_e){} }
+    // Multi-View opened from the player: for a few seconds, nothing but a key press may move the app off it. Whatever
+    // tries is written to the TV's "Last steps" so it can be found.
+    var _uicSVmv=showView; showView=function(v){ try{ if(S._ucMvAt&&Date.now()-S._ucMvAt<6000&&v!=='multiview'&&v!=='mvplay'&&v!=='player'&&_uicKeyAt<S._ucMvAt&&$('view-multiview').classList.contains('active-view')){ uicNote('kept multi-view open: something tried to switch to '+v+' with no key press'); return; } }catch(_e){} return _uicSVmv.apply(this,arguments); };
     function uicNativeHook(){ try{ var o=window.__byoNativeResult; if(!o||o.__c) return;
         var w=function(status){ var act=(status==='cguide'||status==='cmulti'||status==='cremind')?status:null; var args=Array.prototype.slice.call(arguments); if(act) args[0]='ok';
             var r=o.apply(this,args);
-            if(act){ var tries=0, go=function(){ tries++; try{
-                    if(act==='cmulti'){ if(!$('view-multiview').classList.contains('active-view')){ openMultiView();
+            if(act){ var tries=0, opened=false; uicNote('player button: '+act.slice(1));
+                var go=function(){ tries++; try{
+                    if(act==='cmulti'){ if(!opened&&!$('view-multiview').classList.contains('active-view')&&!$('view-mvplay').classList.contains('active-view')){ openMultiView(); opened=$('view-multiview').classList.contains('active-view'); S._ucMvAt=Date.now();
+                            uicNote(opened?'multi-view picker opened':'multi-view picker did not open');
                             // the channel that was playing is already ticked: one more pick and Multi-View can start
                             try{ var cur=chanById(Store.cfg&&Store.cfg.lastChannelId); if(cur&&MV.streamAvailable(cur)&&!mvSelection.length){ mvSelection.push({ channel:cur, event:MV.eventForChannel(cur) }); renderMVSelect(); setToast((cur.name||'This channel')+' is picked. Choose one more channel to watch beside it.'); } }catch(_m){} } }
-                    else if(!$('view-guide').classList.contains('active-view')){ goTo('guide'); if(act==='cremind') setToast('Pick a programme, then choose Remind me or Record.'); }
-                }catch(_e){} if(tries<3) setTimeout(go, 900); };
+                    else if(!opened&&!$('view-guide').classList.contains('active-view')){ goTo('guide'); opened=$('view-guide').classList.contains('active-view'); uicNote(opened?'guide opened':'guide did not open'); if(act==='cremind') setToast('Pick a programme, then choose Remind me or Record.'); }
+                }catch(_e){ uicNote('player button failed: '+(_e&&_e.message)); } if(!opened&&tries<3) setTimeout(go, 900); };
                 setTimeout(go, 450); }
             return r; };
         w.__c=true; window.__byoNativeResult=w; }catch(_e){} }
