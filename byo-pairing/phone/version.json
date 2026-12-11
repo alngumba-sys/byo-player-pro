@@ -1,6 +1,6 @@
 {
-  "versionCode": 315,
-  "versionName": "3.37.131",
+  "versionCode": 316,
+  "versionName": "3.37.132",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Player switches channel at once on Up and Down, one start-up screen, Refresh library setting, sport cards keep one height"
+  "notes": "Channel list: highlight then OK, no accidental Guide, steady Guide, promo banner, Sports card names in full"
 }

@@ -433,6 +433,7 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
         <div class="sums" id="fl-sums"></div>
         <input class="inp fsearch" id="fl-q" type="search" placeholder="Search TV ID, model, country, version" aria-label="Search TVs">
         <button class="btn sm gh" id="fl-ref">Refresh</button>
+        <button class="btn sm gh" id="pm-open">Promo banner</button>
         <div class="fnote" id="fl-note"></div>
       </div>
       <div class="card flex flist-card">
@@ -946,6 +947,21 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
     [].forEach.call(L.querySelectorAll('[data-code]'),function(b){ b.onclick=function(){ api('support.claim',{ code:b.getAttribute('data-code') }).then(function(j){ if(j.ok){ open(j); loadActive(); } else $('fl-note').textContent=j.error||'Could not open'; }); }; }); }
   var fqT=null; $('fl-q').addEventListener('input',function(){ clearTimeout(fqT); fqT=setTimeout(function(){ fQ=$('fl-q').value.trim(); loadFleet(); },300); });
   $('fl-ref').onclick=loadFleet;
+  // ---- Promo banner (advert strip during playback) ----
+  (function(){ function g(id){ return document.getElementById(id); }
+    function shut(){ g('pm-drw').classList.remove('on'); g('pm-bg').classList.remove('on'); }
+    function fill(p){ p=p||{}; g('pm-on').value=p.enabled===false?'0':'1'; g('pm-every').value=p.every_min||20; g('pm-secs').value=p.show_sec||12; g('pm-first').value=(p.first_min==null?5:p.first_min); g('pm-aud').value=p.audience==='trial'?'trial':'all';
+      g('pm-head').value=p.headline||''; g('pm-line').value=p.line||''; g('pm-label').value=p.label||''; g('pm-phone').value=p.phone||''; g('pm-email').value=p.email||''; }
+    g('pm-open').onclick=function(){ g('pm-msg').textContent='Loading...'; g('pm-drw').classList.add('on'); g('pm-bg').classList.add('on');
+      api('fleet.promo_get',{}).then(function(r){ if(r&&r.ok){ fill(r.promo); g('pm-msg').textContent=''; } else g('pm-msg').textContent=(r&&r.error)||'Could not load. Has the database update for the promo banner been run?'; }); };
+    g('pm-x').onclick=shut; g('pm-cancel').onclick=shut; g('pm-bg').onclick=shut;
+    g('pm-save').onclick=function(){ var b=g('pm-save'); var body={ enabled:g('pm-on').value==='1', every_min:parseInt(g('pm-every').value,10)||20, show_sec:parseInt(g('pm-secs').value,10)||12, first_min:parseInt(g('pm-first').value,10)||0, audience:g('pm-aud').value,
+        headline:g('pm-head').value.trim(), line:g('pm-line').value.trim(), label:g('pm-label').value.trim(), phone:g('pm-phone').value.trim(), email:g('pm-email').value.trim() };
+      if(!body.headline){ g('pm-msg').textContent='Write a headline first.'; return; }
+      b.disabled=true; g('pm-msg').textContent='Saving...';
+      api('fleet.promo_set',body).then(function(r){ b.disabled=false; if(r&&r.ok){ fill(r.promo); g('pm-msg').textContent=''; toast('Saved. TVs pick it up at their next start, or within an hour.'); shut(); } else g('pm-msg').textContent=(r&&r.error)||'Could not save.'; }); };
+  })();
+
 
   // ---------- payments ----------
   var payT=null, pcfg=null, pCtry='KE', pDirty=false;
@@ -1287,5 +1303,26 @@ document.addEventListener('change',function(e){ if(e.target&&e.target.id==='gate
   if(cfg.key) toCode(); else show('v-login');
 })();
 </script>
+
+<!-- Promo banner: the advert strip shown during playback on every TV. Saved with fleet.promo_set, read by the TVs with byo_promo_config. -->
+<div class="dbg" id="pm-bg"></div>
+<aside class="drw" id="pm-drw" aria-label="Promo banner">
+  <div class="dh"><h3>Promo banner</h3><button class="btn sm gh" id="pm-x">Close</button></div>
+  <div class="dbody">
+    <div class="fg">
+      <div class="full fgi"><label class="lbl" for="pm-on">Banner</label><select class="inp" id="pm-on"><option value="1">On</option><option value="0">Off (no TV shows it)</option></select></div>
+      <div class="fgi"><label class="lbl" for="pm-every">Show every (minutes of playback)</label><input class="inp" id="pm-every" type="number" min="1" max="720"></div>
+      <div class="fgi"><label class="lbl" for="pm-secs">Stay for (seconds)</label><input class="inp" id="pm-secs" type="number" min="5" max="120"></div>
+      <div class="fgi"><label class="lbl" for="pm-first">First one after (minutes)</label><input class="inp" id="pm-first" type="number" min="0" max="720"><small>0 means the first one comes after the normal interval.</small></div>
+      <div class="fgi"><label class="lbl" for="pm-aud">Who sees it</label><select class="inp" id="pm-aud"><option value="all">Everyone</option><option value="trial">Only TVs on a free trial</option></select></div>
+      <div class="full fgi"><label class="lbl" for="pm-head">Headline</label><input class="inp" id="pm-head" maxlength="60"></div>
+      <div class="full fgi"><label class="lbl" for="pm-line">Line under the headline</label><input class="inp" id="pm-line" maxlength="110"></div>
+      <div class="fgi"><label class="lbl" for="pm-label">Small label above the number</label><input class="inp" id="pm-label" maxlength="30"></div>
+      <div class="fgi"><label class="lbl" for="pm-phone">Phone number</label><input class="inp" id="pm-phone" maxlength="30"></div>
+      <div class="full fgi"><label class="lbl" for="pm-email">Email or website (small line under the number)</label><input class="inp" id="pm-email" maxlength="60"><small>TVs pick up changes when the app starts, and within an hour if it is already open.</small></div>
+    </div>
+  </div>
+  <div class="dfoot"><span class="msg" id="pm-msg"></span><button class="btn" id="pm-cancel">Cancel</button><button class="btn pri" id="pm-save">Save</button></div>
+</aside>
 </body>
 </html>

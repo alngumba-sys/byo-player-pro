@@ -794,6 +794,13 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   #stage.ui-c .uc-sp-hero .uc-sp-team { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:42px !important; }
   #stage.ui-c .uc-sp-hero .uc-sp-watch { flex:0 1 270px; align-self:center !important; margin:0 !important; font-size:24px; line-height:1.2; padding:16px 26px; }
   #stage.ui-c .uc-sp-hero.focused { box-shadow:0 0 0 4px #17191d, 0 0 0 7px var(--accent); }
+  /* Hero card: names are never cut mid-word. They wrap onto more rows, long ones in smaller type, and the left block stays narrow. */
+  #stage.ui-c .uc-sp-hero .uc-sp-a { max-width:300px !important; min-width:0 !important; }
+  #stage.ui-c .uc-sp-hero .uc-sp-comp { white-space:normal !important; overflow:hidden !important; display:-webkit-box !important; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-height:1.25; }
+  #stage.ui-c .uc-sp-hero .uc-sp-team > span:last-child { white-space:normal !important; overflow:hidden !important; text-overflow:clip; display:-webkit-box !important; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-height:1.12; overflow-wrap:break-word; }
+  #stage.ui-c .uc-sp-hero .uc-sp-team:only-child > span:last-child { -webkit-line-clamp:4; }
+  #stage.ui-c .uc-sp-hero .uc-sp-teams.uc-long .uc-sp-team { font-size:34px !important; }
+  #stage.ui-c .uc-sp-hero .uc-sp-teams.uc-xlong .uc-sp-team { font-size:28px !important; }
   #stage.ui-c .uc-sp .uc-sp-lh { padding:8px 0 2px !important; font-size:20px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--fg-dim); margin:0 !important; }
   #stage.ui-c .uc-sp .uc-sp-row { display:flex; align-items:center; gap:0; min-height:72px; box-sizing:border-box; padding:0 26px !important; border-radius:12px; background:#22252b; }
   #stage.ui-c .uc-sp .uc-sp-rt { flex:0 0 120px; font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:28px !important; font-weight:700; color:var(--accent) !important; }
@@ -2369,6 +2376,18 @@ body { margin:0; background:var(--page-bg); color:var(--chrome-fg); font-family:
 .splash-status { font-size:20px; color:var(--fg-dim); min-height:26px; }
 @keyframes bootpop { 0%{ transform:scale(.6); opacity:0; } 70%{ transform:scale(1.08); } 100%{ transform:scale(1); opacity:1; } }
 @keyframes bootload { 0%{ width:6%; } 60%{ width:72%; } 100%{ width:100%; } }
+/* Promo banner: advert strip over the picture in the built-in player. Never focusable, never blocks the remote. */
+#promo-bar { position:absolute; left:96px; right:96px; bottom:54px; height:136px; z-index:30; display:flex; align-items:stretch; border-radius:18px; overflow:hidden; background:#ffb020; color:#1d1300; box-shadow:0 18px 60px rgba(0,0,0,.6); pointer-events:none; opacity:0; transform:translateY(60px); transition:opacity .45s ease, transform .45s ease; visibility:hidden; }
+#promo-bar.pm-on { opacity:1; transform:none; visibility:visible; }
+#promo-bar .pm-brand { background:#17191d; color:#f5f5f3; display:flex; align-items:center; gap:18px; padding:0 34px; flex:0 0 auto; font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:42px; font-weight:700; white-space:nowrap; }
+#promo-bar .pm-brand img { width:68px; height:68px; object-fit:contain; }
+#promo-bar .pm-mid { flex:1; min-width:0; padding:0 32px; display:flex; flex-direction:column; justify-content:center; }
+#promo-bar .pm-h { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:38px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#promo-bar .pm-l { font-size:25px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#promo-bar .pm-c { background:#1d1300; color:#ffb020; padding:0 36px; display:flex; flex-direction:column; justify-content:center; text-align:right; flex:0 0 auto; }
+#promo-bar .pm-c small { font-size:20px; font-weight:700; letter-spacing:.14em; color:#f5f5f3; text-transform:uppercase; }
+#promo-bar .pm-c b { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:50px; font-weight:700; line-height:1.05; white-space:nowrap; }
+#promo-bar .pm-c span { font-size:21px; font-weight:600; color:#f5f5f3; white-space:nowrap; }
 /* One start-up screen for everyone, from the very first frame: graphite with the yellow loading line. */
 .splash { background:#17191d !important; }
 .splash .splash-bar { background:#30343c !important; }
@@ -9095,6 +9114,42 @@ var Pin=(function(){
             var n=$('lib-refresh-note'); if(n) n.textContent={ start:'The app opens from the saved library, then downloads a fresh one in the background at every start.', day:'The app opens from the saved library. It downloads a fresh one in the background when the saved one is over a day old.', week:'The app opens from the saved library. It downloads a fresh one in the background when the saved one is over a week old.', manual:'The app always opens from the saved library and never downloads on its own. New channels and titles from your provider appear after you press Reload library.' }[cur]||''; }catch(_e){} }
     (function(){ try{ [].forEach.call(document.querySelectorAll('#lib-refresh-seg .seg-btn'),function(b){ b.addEventListener('click',function(){ if(!Store.settings) Store.settings={}; Store.settings.libRefresh=b.getAttribute('data-lr'); Store.save(); libRefreshDraw(); uicNote('refresh library set to '+Store.settings.libRefresh); }); }); }catch(_e){}
         [0,800,3000].forEach(function(t){ setTimeout(libRefreshDraw,t); }); })();
+    // ================= PROMO BANNER (advert strip during Live TV, movie and series playback) =================
+    // Built-in values. The support console (All TVs > Promo banner) overrides them for every TV; these apply when a TV
+    // has never reached the server. every_min = minutes of real playback between banners, show_sec = seconds on screen,
+    // first_min = minutes before the first one (0 = same as every_min), audience = 'all' or 'trial'.
+    // The logo is the app's own logo (the same image as the top bar).
+    var PROMO_DEFAULTS={ enabled:true, every_min:20, show_sec:12, first_min:5, audience:'all',
+        headline:'All your TV in one app.',
+        line:'Live channels, movies and series on your TV. Call us to get set up.',
+        label:'CALL OR WHATSAPP', phone:'0712 207 911', email:'info@byoplayer.com' };
+    var Promo=(function(){
+        var cfg=null, played=0, nextAt=0, hideAt=0, on=false, el=null;
+        function read(){ var o={}, k; for(k in PROMO_DEFAULTS) o[k]=PROMO_DEFAULTS[k]; try{ var sv=JSON.parse(localStorage.getItem('byo_promo')||'null'); if(sv&&typeof sv==='object'){ for(k in PROMO_DEFAULTS){ if(sv[k]!=null) o[k]=sv[k]; } } }catch(_e){}
+            o.every_min=Math.max(1,Math.min(720,parseInt(o.every_min,10)||20)); o.show_sec=Math.max(5,Math.min(120,parseInt(o.show_sec,10)||12)); o.first_min=Math.max(0,Math.min(720,parseInt(o.first_min,10)||0)); return o; }
+        function allowed(c){ if(!c||c.enabled===false||!c.headline) return false; if(c.audience==='trial'){ try{ return !!(window.Billing&&Billing.inTrial&&Billing.inTrial()); }catch(_e){ return false; } } return true; }
+        // The Android player draws its own copy: hand it the texts, the timing and whether this TV should show it at all.
+        function push(){ cfg=read(); try{ if(window.ByoAndroid&&ByoAndroid.setPromo){ var o={}, k; for(k in cfg) o[k]=cfg[k]; o.show=allowed(cfg); o.brand=(Store.theme&&Store.theme.appName)||'BYO Player'; ByoAndroid.setPromo(JSON.stringify(o)); } }catch(_e){} }
+        function fetchNow(){ try{ if(!Supa||!Supa.configured()) return; Supa.rpc('byo_promo_config',{},function(err,res){ if(err||!res||typeof res!=='object'||!res.headline) return; try{ localStorage.setItem('byo_promo',JSON.stringify(res)); }catch(_e){} push(); }); }catch(_e){} }
+        function ensure(){ if(el&&el.parentNode) return el; var vp=$('view-player'); if(!vp) return null; el=document.createElement('div'); el.id='promo-bar'; el.setAttribute('aria-hidden','true'); vp.appendChild(el); return el; }
+        function paint(){ var b=ensure(); if(!b) return; var lg=''; try{ var im=document.querySelector('.topbar .brand-mark, .brand-mark'); if(im&&im.src) lg='<img alt="" src="'+im.src+'"/>'; }catch(_e){}
+            b.innerHTML='<div class="pm-brand">'+lg+'<span>'+esc((Store.theme&&Store.theme.appName)||'BYO Player')+'</span></div><div class="pm-mid"><div class="pm-h">'+esc(cfg.headline||'')+'</div><div class="pm-l">'+esc(cfg.line||'')+'</div></div>'+
+                ((cfg.phone||cfg.email)?'<div class="pm-c"><small>'+esc(cfg.label||'')+'</small><b>'+esc(cfg.phone||'')+'</b><span>'+esc(cfg.email||'')+'</span></div>':''); }
+        function hide(){ on=false; if(el) el.classList.remove('pm-on'); nextAt=played+cfg.every_min*60; }
+        function reset(){ played=0; on=false; if(el) el.classList.remove('pm-on'); nextAt=(cfg&&cfg.first_min>0?cfg.first_min:(cfg?cfg.every_min:20))*60; }
+        function tick(){ try{ if(!cfg) return; var vp=$('view-player'); var open=!!(vp&&vp.classList.contains('active-view'));
+                if(!open){ if(played||on) reset(); return; }
+                if(!allowed(cfg)){ if(on) hide(); return; }
+                var v=$('html5-player'); var playing=!!(v&&!v.paused&&!v.ended&&v.readyState>2);
+                var busy=!!(vp.classList.contains('uc-perr')||document.querySelector('#view-player .player-overlay.visible, #next-toast:not(.hidden), #player-msg:not(.hidden)'));
+                if(on){ if(!playing||played>=hideAt) hide(); else played++; return; }
+                if(!playing) return; played++;
+                if(played>=nextAt&&!busy){ paint(); on=true; hideAt=played+cfg.show_sec; el.classList.add('pm-on'); uicNote('promo banner shown'); }
+            }catch(_e){} }
+        function start(){ push(); reset(); setInterval(tick,1000); setTimeout(fetchNow,6000); setInterval(fetchNow,3600e3); }
+        return { start:start, refresh:fetchNow, _state:function(){ return { cfg:cfg, played:played, nextAt:nextAt, on:on }; }, _set:function(p,n){ played=p; if(n!=null) nextAt=n; }, _tick:tick };
+    })();
+    try{ Promo.start(); }catch(_e){}
     function uicNote(m){ try{ if(window.ByoAndroid&&ByoAndroid.crumb) ByoAndroid.crumb(String(m)); }catch(_e){} }
     // Multi-View opened from the player: for a few seconds, nothing but a key press may move the app off it. Whatever
     // tries is written to the TV's "Last steps" so it can be found.
@@ -9330,7 +9385,7 @@ var Pin=(function(){
             : '<div class="uc-sp-team"><span>'+esc(e.title||'')+'</span></div>';
         var ch=chan(e);
         hero.innerHTML='<div class="uc-sp-a"><div class="uc-sp-k">'+esc(kick)+'</div><div class="uc-sp-time">'+esc(isLive?(e.minute||'Live'):clock(e))+'</div><div class="uc-sp-comp">'+esc(e.competition||e.sport||'')+'</div></div>'+
-            '<div class="uc-sp-teams">'+teams+'</div>'+(ch?'<div class="uc-sp-watch">Watch on '+esc(ch)+'</div>':'');
+            '<div class="uc-sp-teams'+(function(){ var n=(e.home&&e.away)?Math.max(String(e.home).length,String(e.away).length)*1.6:String(e.title||'').length; return n>60?' uc-xlong':n>30?' uc-long':''; })()+'">'+teams+'</div>'+(ch?'<div class="uc-sp-watch">Watch on '+esc(ch)+'</div>':'');
         hero.addEventListener('click',function(){ openSportEvent(e); }); L.appendChild(hero);
         function row(ev,t,sub){ var r=document.createElement('div'); r.className='uc-sp-row'; r.setAttribute('data-focusable','true'); r.tabIndex=0;
             r.innerHTML='<div class="uc-sp-rt">'+esc(t)+'</div><div class="uc-sp-rn">'+names(ev)+'</div><div class="uc-sp-rs">'+esc(sub)+'</div>'; r.addEventListener('click',function(){ openSportEvent(ev); }); L.appendChild(r); }
