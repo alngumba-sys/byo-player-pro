@@ -1128,21 +1128,49 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
         nm.textContent=name?(name+(size?' · '+Math.round(size/1024)+' KB':'')):url.split('/').pop();
         tile.classList.remove('empty'); }
       else { th.style.backgroundImage=''; th.textContent='+'; nm.textContent='Drop a picture here, or'; tile.classList.add('empty'); } }
+    function upNote(t,bad){ var m=g('pm-msg'); m.textContent=t||''; m.style.color=bad?'var(--bad)':'var(--muted)'; }
+    // A photo straight off a phone or camera is far too big for a TV panel, so it is shrunk here first.
+    function upPrep(file,cb){
+      try{
+        if(/svg/i.test(file.type||'')||file.size<=500*1024){ cb(file,file.type); return; }
+        var url=URL.createObjectURL(file), img=new Image();
+        img.onload=function(){
+          try{
+            var max=1920, k=Math.min(1,max/Math.max(img.width,img.height));
+            var c=document.createElement('canvas');
+            c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
+            c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+            URL.revokeObjectURL(url);
+            var png=/png/i.test(file.type||'');
+            c.toBlob(function(b){
+              if(!b){ cb(file,file.type); return; }
+              if(png&&b.size>3*1024*1024){ c.toBlob(function(b2){ cb(b2||b,(b2||b).type); },'image/jpeg',0.85); return; }
+              cb(b,b.type);
+            }, png?'image/png':'image/jpeg', 0.85);
+          }catch(_e){ cb(file,file.type); }
+        };
+        img.onerror=function(){ URL.revokeObjectURL(url); cb(file,file.type); };
+        img.src=url;
+      }catch(_e){ cb(file,file.type); }
+    }
     function upSend(slot,inputId,file){
       if(!file) return;
-      if(file.size>4*1024*1024){ g('pm-msg').textContent='That picture is over 4 MB. Use a smaller one.'; return; }
-      g('pm-msg').textContent='Uploading '+file.name+'...';
-      var r=new FileReader();
-      r.onload=function(){ var d=String(r.result||''), b64=d.slice(d.indexOf(',')+1);
-        api('fleet.promo_upload',{ slot:slot, name:file.name, mime:file.type||'image/png', data:b64 }).then(function(j){
-          if(j&&j.ok&&j.url){ g(inputId).value=j.url; upShow(slot,inputId,file.name,file.size); g('pm-msg').textContent=''; draw(); }
-          else g('pm-msg').textContent=(j&&j.error)||'Could not upload that picture.'; }); };
-      r.onerror=function(){ g('pm-msg').textContent='Could not read that file.'; };
-      r.readAsDataURL(file); }
+      var nm=file.name||'picture', nmEl=g('nm-'+slot);
+      upNote('Preparing '+nm+'...'); if(nmEl) nmEl.textContent='Preparing...';
+      upPrep(file,function(blob,mime){
+        if(blob.size>4*1024*1024){ upNote('That picture is still over 4 MB after shrinking. Save it smaller and try again.',1); upShow(slot,inputId); return; }
+        upNote('Uploading '+nm+'...'); if(nmEl) nmEl.textContent='Uploading...';
+        var r=new FileReader();
+        r.onload=function(){ var d=String(r.result||''), b64=d.slice(d.indexOf(',')+1);
+          api('fleet.promo_upload',{ slot:slot, name:nm, mime:mime||'image/png', data:b64 }).then(function(j){
+            if(j&&j.ok&&j.url){ g(inputId).value=j.url; upShow(slot,inputId,nm,blob.size); upNote(''); draw(); }
+            else { upShow(slot,inputId); upNote((j&&j.error)||'Could not upload that picture.',1); } }); };
+        r.onerror=function(){ upShow(slot,inputId); upNote('Could not read that file.',1); };
+        r.readAsDataURL(blob); }); }
     function upWire(slot,inputId){ var fl=g('f-'+slot), tile=g('upt-'+slot); if(!fl||!tile) return;
       var up=tile.querySelector('[data-up]'), rm=tile.querySelector('[data-rm]');
       up.onclick=function(){ fl.click(); };
-      rm.onclick=function(){ g(inputId).value=''; upShow(slot,inputId); draw(); };
+      rm.onclick=function(){ g(inputId).value=''; upShow(slot,inputId); upNote(''); draw(); };
       fl.onchange=function(){ if(fl.files&&fl.files[0]) upSend(slot,inputId,fl.files[0]); fl.value=''; };
       tile.addEventListener('dragover',function(e){ e.preventDefault(); tile.classList.add('over'); });
       tile.addEventListener('dragleave',function(){ tile.classList.remove('over'); });
