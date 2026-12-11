@@ -396,7 +396,8 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
 #pm-prev .pvart{ position:absolute; max-width:100%; max-height:100%; transform-origin:center center; cursor:grab; user-select:none; -webkit-user-drag:none; }
 #pm-prev .pvart:active{ cursor:grabbing; }
 #pm-prev .pvscrim{ position:absolute; inset:0; z-index:0; pointer-events:none; }
-#pm-prev .pvtx{ position:absolute; inset:0; z-index:1; box-sizing:border-box; cursor:grab; }
+/* Words sit above the pictures so the preview matches the TV and the “Text on top” setting. */
+#pm-prev .pvtx{ position:absolute; z-index:6; box-sizing:border-box; cursor:grab; }
 #pm-prev .pvtx:active{ cursor:grabbing; }
 #pm-prev.move-tx .pvart{ pointer-events:none; }
 #pm-prev:not(.move-tx) .pvtx{ pointer-events:none; }
@@ -768,19 +769,19 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
       <select class="inp sel hidden" id="pm-layout"><option value="overlay">Overlay</option><option value="l_frame">L-frame</option></select>
       <div class="pmr">
         <div class="fgi" style="flex:1"><label class="lbl" for="pm-style">Style</label><select class="inp sel" id="pm-style"><option value="amber">Amber block</option><option value="dark">Dark glass</option><option value="light">Light</option><option value="outline">Outline only</option></select></div>
-        <div class="fgi" style="width:96px"><label class="lbl" for="pm-txt">Text</label><select class="inp sel" id="pm-txt"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+        <div class="fgi" style="width:110px"><label class="lbl" for="pm-txt">Words tone</label><select class="inp sel" id="pm-txt"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
       </div>
       <div class="lbl">Colours</div>
       <div class="pmr">
         <div class="swt"><label class="swbx" id="sw-acc"><input type="color" id="pm-accent" value="#ffb020"></label><span class="swlb">Accent</span></div>
         <div class="swt"><label class="swbx" id="sw-sec"><input type="color" id="pm-secp"></label><span class="swlb">Strip <button type="button" class="swa" data-auto="pm-sec">auto</button></span><input class="inp hidden" id="pm-sec" maxlength="7"></div>
         <div class="swt pm-lf"><label class="swbx" id="sw-back"><input type="color" id="pm-backp"></label><span class="swlb">Backdrop <button type="button" class="swa" data-auto="pm-back">auto</button></span><input class="inp hidden" id="pm-back" maxlength="7"></div>
-        <div class="swt"><label class="swbx" id="sw-txt"><input type="color" id="pm-txtp"></label><span class="swlb">Words <button type="button" class="swa" data-auto="pm-txtc">auto</button></span><input class="inp hidden" id="pm-txtc" maxlength="7"></div>
+        <div class="swt"><label class="swbx" id="sw-txt"><input type="color" id="pm-txtp"></label><span class="swlb">Text colour <button type="button" class="swa" data-auto="pm-txtc">auto</button></span><input class="inp hidden" id="pm-txtc" maxlength="7"></div>
       </div>
       <div class="fgi pm-lf"><label class="lbl" for="pm-clay">Bullet points sit</label><select class="inp sel" id="pm-clay"><option value="bullets">One column</option><option value="two_col">Two columns</option><option value="headline">Headline and line only</option></select></div>
       <div class="pmr">
         <div class="fgi" style="flex:1"><label class="lbl" for="pm-pos">Position</label><select class="inp sel" id="pm-pos"><option value="bottom">Bottom</option><option value="top">Top</option></select></div>
-        <div class="fgi" style="width:104px"><label class="lbl" for="pm-size">Size</label><select class="inp sel" id="pm-size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></div>
+        <div class="fgi" style="width:120px"><label class="lbl" for="pm-size">Text size</label><select class="inp sel" id="pm-size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></div>
       </div>
       <div class="pmr">
         <div class="fgi" style="flex:1"><label class="lbl" for="pm-radius">Corners</label><input class="inp" id="pm-radius" type="number" min="0" max="40"></div>
@@ -1143,14 +1144,17 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
     // ---- the colour blocks; blank means the style chooses ----
     function swPaint(){ var st=g('pm-style').value, amber=st==='amber', light=st==='light';
       if(!/^#[0-9a-fA-F]{6}$/.test(g('pm-accent').value||'')) g('pm-accent').value='#ffb020';
-      var sec=g('pm-sec').value, bak=g('pm-back').value;
+      var sec=g('pm-sec').value, bak=g('pm-back').value, A=g('pm-accent').value;
       g('pm-secp').value=/^#[0-9a-fA-F]{6}$/.test(sec)?sec:(light?'#e7e7e4':(amber?'#1d1300':'#17191d'));
       g('pm-backp').value=/^#[0-9a-fA-F]{6}$/.test(bak)?bak:'#0a0c0e';
-      var tc=g('pm-txtc').value, st2=g('sw-txt');
-      g('pm-txtp').value=/^#[0-9a-fA-F]{6}$/.test(tc)?tc:(amber||light?'#1d1300':'#f5f5f3');
-      if(st2){ st2.style.background=g('pm-txtp').value; st2.style.opacity=tc?'1':'.6'; }
+      // Show the colour the left column actually paints, so Auto is not a misleading dark swatch on a red panel.
+      var tc=g('pm-txtc').value, theme=g('pm-txt').value, st2=g('sw-txt');
+      var sideBg=light?'#f5f5f3':(amber?A:'#101215');
+      var resolved=/^#[0-9a-fA-F]{6}$/.test(tc)?tc:(theme==='light'?'#f5f5f3':(theme==='dark'?'#17191d':(lumOf(sideBg)>0.55?'#1d1300':'#f5f5f3')));
+      g('pm-txtp').value=resolved;
+      if(st2){ st2.style.background=resolved; st2.style.opacity=tc?'1':'.6'; }
       var sw=g('sw-sec'), sb=g('sw-back'), sa=g('sw-acc');
-      if(sa) sa.style.background=g('pm-accent').value;
+      if(sa) sa.style.background=A;
       if(sw){ sw.style.background=g('pm-secp').value; sw.style.opacity=sec?'1':'.6'; }
       if(sb){ sb.style.background=g('pm-backp').value; sb.style.opacity=bak?'1':'.6'; } }
     // ---- uploaded pictures ----
@@ -1266,22 +1270,25 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
         var rd=(p.bstyle==='pill')?'999px':(p.bstyle==='ribbon'?'0 3px 3px 0':'3px');
         return '<div style="display:inline-block;'+st+';border-radius:'+rd+';font-size:'+sz+'px;font-weight:800;letter-spacing:.14em;padding:2px 6px;margin-bottom:3px;align-self:flex-start">'+esc2(p.badge.toUpperCase())+'</div>'; };
       if(p.layout==='l_frame'){
-        var bullets=(p.clay==='headline')?'':p.hi.map(function(t){ return '<div style="font-size:7px;font-weight:700;display:flex;gap:4px;align-items:center;min-width:0"><i style="width:3px;height:3px;border-radius:2px;background:'+(amber&&!p.sec?ink:A)+';display:block;flex:0 0 3px"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc2(t)+'</span></div>'; }).join('');
+        // Same Small/Medium/Large scale the overlay uses, so the preview matches the TV.
+        var sk=(p.size==='s'?0.84:(p.size==='l'?1.18:1)), px=function(n){ return Math.max(4,Math.round(n*sk)); };
+        var bullets=(p.clay==='headline')?'':p.hi.map(function(t){ return '<div style="font-size:'+px(7)+'px;font-weight:700;display:flex;gap:4px;align-items:center;min-width:0"><i style="width:3px;height:3px;border-radius:2px;background:'+(amber&&!p.sec?ink:A)+';display:block;flex:0 0 3px"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc2(t)+'</span></div>'; }).join('');
+        // Panels first, pictures next (may run past a panel edge), words last so they stay readable.
         w.innerHTML='<div style="position:absolute;left:26%;top:0;width:74%;height:78%;background:'+back+';display:flex;align-items:center;justify-content:center;color:#55606c;font-size:11px">picture</div>'+
-          '<div style="position:absolute;left:0;top:0;bottom:0;width:26%;box-sizing:border-box;padding:7% 6%;background:'+sideBg+';color:'+sideTx+';display:flex;flex-direction:column;gap:4px">'+
-            '<div class="pvtx" data-k="t1" style="display:flex;flex-direction:column;gap:4px;padding:7% 6%;transform:translate('+p.tx+'%,'+p.ty+'%)">'+
-            (hideTx&&p.simg?'':((p.badge&&p.bstyle!=='none'?'<div'+tpAttr('b',p.tp,'display:flex')+'>'+badge(5,sideBg)+'</div>':'')+
-            (p.logo?'<div'+tpAttr('g',p.tp,'height:12px;background-image:url('+esc2(p.logo)+');background-size:contain;background-repeat:no-repeat;background-position:left center;margin-bottom:3px')+'></div>':'')+
-            '<div'+tpAttr('h',p.tp,'font-size:'+(p.headline.length>52?8:(p.headline.length>34?9.5:11))+'px;font-weight:800;line-height:1.15')+'>'+esc2(p.headline)+'</div>'+
-            (p.line?'<div'+tpAttr('l',p.tp,'font-size:7px;opacity:.9;line-height:1.3')+'>'+esc2(p.line)+'</div>':'')+
-            (bullets?'<div'+tpAttr('u',p.tp,'display:'+(p.clay==='two_col'?'grid;grid-template-columns:1fr 1fr;gap:3px 6px':'flex;flex-direction:column;gap:3px'))+'>'+bullets+'</div>':'')))+
-            (p.qr?'<div'+tpAttr('q',p.tp,'margin-top:auto')+'>'+fakeQr(34)+(p.qrlab?'<div style="font-size:6px;font-weight:700;margin-top:2px">'+esc2(p.qrlab)+'</div>':'')+'</div>':'')+'</div></div>'+
-          '<div style="position:absolute;left:26%;right:0;bottom:0;height:22%;box-sizing:border-box;padding:0 3%;background:'+botBg+';color:'+botTx+';display:flex;align-items:center;justify-content:space-between">'+
-            '<div class="pvtx" data-k="t2" style="display:flex;align-items:center;justify-content:space-between;padding:0 3%;transform:translate('+p.tx2+'%,'+p.ty2+'%)">'+
-            (hideTx&&p.bimg?'':('<div'+tpAttr('p',p.tp)+'><div style="font-size:6px;font-weight:800;letter-spacing:.14em;color:'+A+'">'+esc2(p.label)+'</div><div style="font-size:15px;font-weight:800;color:'+A+';line-height:1.1">'+esc2(p.phone)+'</div></div>'+
-            '<div'+tpAttr('e',p.tp,'text-align:right;font-size:7px;font-weight:700')+'>'+esc2(p.email)+(p.foot?'<br>'+esc2(p.foot):'')+'</div>'))+'</div></div>'+
+          '<div style="position:absolute;left:0;top:0;bottom:0;width:26%;background:'+sideBg+'"></div>'+
+          '<div style="position:absolute;left:26%;right:0;bottom:0;height:22%;background:'+botBg+'"></div>'+
           art(p.simg,p.zoom,p.ax,p.ay,'1','left:0;top:0;width:26%;height:100%')+
-          art(p.bimg,p.zoom2,p.ax2,p.ay2,'2','left:26%;right:0;bottom:0;height:22%');
+          art(p.bimg,p.zoom2,p.ax2,p.ay2,'2','left:26%;right:0;bottom:0;height:22%')+
+          '<div class="pvtx" data-k="t1" style="left:0;top:0;bottom:0;width:26%;color:'+sideTx+';display:flex;flex-direction:column;gap:4px;padding:7% 6%;transform:translate('+p.tx+'%,'+p.ty+'%)">'+
+            (hideTx&&p.simg?'':((p.badge&&p.bstyle!=='none'?'<div'+tpAttr('b',p.tp,'display:flex')+'>'+badge(px(5),sideBg)+'</div>':'')+
+            (p.logo?'<div'+tpAttr('g',p.tp,'height:'+px(12)+'px;background-image:url('+esc2(p.logo)+');background-size:contain;background-repeat:no-repeat;background-position:left center;margin-bottom:3px')+'></div>':'')+
+            '<div'+tpAttr('h',p.tp,'font-size:'+px(p.headline.length>52?8:(p.headline.length>34?9.5:11))+'px;font-weight:800;line-height:1.15')+'>'+esc2(p.headline)+'</div>'+
+            (p.line?'<div'+tpAttr('l',p.tp,'font-size:'+px(7)+'px;opacity:.9;line-height:1.3')+'>'+esc2(p.line)+'</div>':'')+
+            (bullets?'<div'+tpAttr('u',p.tp,'display:'+(p.clay==='two_col'?'grid;grid-template-columns:1fr 1fr;gap:3px 6px':'flex;flex-direction:column;gap:3px'))+'>'+bullets+'</div>':'')))+
+            (p.qr?'<div'+tpAttr('q',p.tp,'margin-top:auto')+'>'+fakeQr(px(34))+(p.qrlab?'<div style="font-size:'+px(6)+'px;font-weight:700;margin-top:2px">'+esc2(p.qrlab)+'</div>':'')+'</div>':'')+'</div>'+
+          '<div class="pvtx" data-k="t2" style="left:26%;right:0;bottom:0;height:22%;color:'+botTx+';display:flex;align-items:center;justify-content:space-between;padding:0 3%;transform:translate('+p.tx2+'%,'+p.ty2+'%)">'+
+            (hideTx&&p.bimg?'':('<div'+tpAttr('p',p.tp)+'><div style="font-size:'+px(6)+'px;font-weight:800;letter-spacing:.14em;color:'+A+'">'+esc2(p.label)+'</div><div style="font-size:'+px(15)+'px;font-weight:800;color:'+A+';line-height:1.1">'+esc2(p.phone)+'</div></div>'+
+            '<div'+tpAttr('e',p.tp,'text-align:right;font-size:'+px(7)+'px;font-weight:700')+'>'+esc2(p.email)+(p.foot?'<br>'+esc2(p.foot):'')+'</div>'))+'</div>';
       } else {
         var k=(p.size==='s'?0.84:(p.size==='l'?1.18:1)); var bg=light?'#f5f5f3':(p.style==='outline'?'rgba(10,12,14,.78)':(p.style==='dark'?'rgba(16,18,21,.95)':A));
         var mtx=tx(light?'#f5f5f3':(amber?A:'#101215'));
@@ -1297,6 +1304,7 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
     [].forEach.call(document.querySelectorAll('#pm-drw .inp'),function(el){ el.addEventListener('input',draw); el.addEventListener('change',draw); });
     g('pm-layout').onchange=function(){ lfToggle(); segPaint(); draw(); };
     g('pm-style').addEventListener('change',swPaint);
+    g('pm-txt').addEventListener('change',swPaint);
     g('pm-accent').addEventListener('input',swPaint);
     g('pm-secp').oninput=function(){ g('pm-sec').value=g('pm-secp').value; swPaint(); draw(); };
     g('pm-backp').oninput=function(){ g('pm-back').value=g('pm-backp').value; swPaint(); draw(); };

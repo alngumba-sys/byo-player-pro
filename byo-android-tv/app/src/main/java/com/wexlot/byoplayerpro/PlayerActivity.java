@@ -1906,6 +1906,8 @@ public class PlayerActivity extends Activity {
         int botTx = pmTx(c, botBg);
         boolean secSet = c.optString("secondary", "").matches("#[0-9a-fA-F]{6}");
         String clay = c.optString("content_layout", "bullets");
+        // Same Small/Medium/Large scale as the overlay and the console preview.
+        final float sk = "s".equals(c.optString("size", "m")) ? 0.84f : ("l".equals(c.optString("size", "m")) ? 1.18f : 1f);
         pmLf = new FrameLayout(this); pmLf.setFocusable(false); pmLf.setVisibility(View.GONE);
         pmLf.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
 
@@ -1915,15 +1917,15 @@ public class PlayerActivity extends Activity {
         final FrameLayout sideWrap = new FrameLayout(this); sideWrap.setBackgroundColor(sideBg);
         pmSideWrap = sideWrap;
         final LinearLayout side = new LinearLayout(this); side.setOrientation(LinearLayout.VERTICAL);
-        side.setPadding(dp(22), dp(24), dp(22), dp(22));
+        side.setPadding(Math.round(dp(22) * sk), Math.round(dp(24) * sk), Math.round(dp(22) * sk), Math.round(dp(22) * sk));
         boolean sideText = !(artOnly && !sImg.isEmpty());
         TextView lfb = null, hd = null, ln = null; LinearLayout bulletBox = null;
         if (sideText) {
-        lfb = pmBadge(c, AMB, 11f, sideBg);
-        if (lfb != null) { LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(-2, -2); lp2.bottomMargin = dp(9); side.addView(lfb, lp2); }
+        lfb = pmBadge(c, AMB, 11f * sk, sideBg);
+        if (lfb != null) { LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(-2, -2); lp2.bottomMargin = Math.round(dp(9) * sk); side.addView(lfb, lp2); }
         int hlen = c.optString("headline").length();
-        hd = pmText(c.optString("headline"), hlen > 52 ? 17f : (hlen > 34 ? 20f : 23f), sideTx, true); hd.setSingleLine(false); hd.setMaxLines(4); side.addView(hd, cLp(-1, -2, 0, 0, 0, 0, 8));
-        if (!c.optString("line").isEmpty()) { ln = pmText(c.optString("line"), 12f, sideTx, false); ln.setSingleLine(false); ln.setMaxLines(4); side.addView(ln, cLp(-1, -2, 0, 0, 0, 0, 12)); }
+        hd = pmText(c.optString("headline"), (hlen > 52 ? 17f : (hlen > 34 ? 20f : 23f)) * sk, sideTx, true); hd.setSingleLine(false); hd.setMaxLines(4); side.addView(hd, cLp(-1, -2, 0, 0, 0, 0, Math.round(8 * sk)));
+        if (!c.optString("line").isEmpty()) { ln = pmText(c.optString("line"), 12f * sk, sideTx, false); ln.setSingleLine(false); ln.setMaxLines(4); side.addView(ln, cLp(-1, -2, 0, 0, 0, 0, Math.round(12 * sk))); }
         bulletBox = new LinearLayout(this); bulletBox.setOrientation(LinearLayout.VERTICAL); side.addView(bulletBox, cLp(-1, -2, 0, 0, 0, 0, 0));
         final LinearLayout bb = bulletBox;
         try { JSONArray hi = "headline".equals(clay) ? null : c.optJSONArray("highlights");
@@ -1933,10 +1935,10 @@ public class PlayerActivity extends Activity {
                 View dot = new View(this); android.graphics.drawable.GradientDrawable dg = new android.graphics.drawable.GradientDrawable();
                 dg.setColor(amber && !secSet ? ink : AMB); dg.setCornerRadius(dp(3)); dot.setBackground(dg);
                 r.addView(dot, new LinearLayout.LayoutParams(dp(6), dp(6)));
-                TextView t = pmText(hi.optString(i), two ? 11f : 12.5f, sideTx, true); r.addView(t, cLp(-2, -2, 0, 7, 0, 0, 0));
-                if (two) { if (i % 2 == 0) { pair = new LinearLayout(this); pair.setOrientation(LinearLayout.HORIZONTAL); bb.addView(pair, cLp(-1, -2, 0, 0, 0, 0, 7)); }
+                TextView t = pmText(hi.optString(i), (two ? 11f : 12.5f) * sk, sideTx, true); r.addView(t, cLp(-2, -2, 0, 7, 0, 0, 0));
+                if (two) { if (i % 2 == 0) { pair = new LinearLayout(this); pair.setOrientation(LinearLayout.HORIZONTAL); bb.addView(pair, cLp(-1, -2, 0, 0, 0, 0, Math.round(7 * sk))); }
                     pair.addView(r, new LinearLayout.LayoutParams(0, -2, 1f)); }
-                else bb.addView(r, cLp(-1, -2, 0, 0, 0, 0, 7)); } } catch (Exception ignored) {}
+                else bb.addView(r, cLp(-1, -2, 0, 0, 0, 0, Math.round(7 * sk))); } } catch (Exception ignored) {}
         }
         View spacer = new View(this); side.addView(spacer, cLp(-1, 0, 1f, 0, 0, 0, 0));
         LinearLayout qrBox = new LinearLayout(this); qrBox.setOrientation(LinearLayout.VERTICAL); side.addView(qrBox, cLp(-2, -2, 0, 0, 0, 0, 0));
@@ -1944,35 +1946,35 @@ public class PlayerActivity extends Activity {
             android.widget.ImageView qi = new android.widget.ImageView(this); qi.setImageBitmap(pmQrBm);
             android.graphics.drawable.GradientDrawable qb = new android.graphics.drawable.GradientDrawable(); qb.setColor(0xFFFFFFFF); qb.setCornerRadius(dp(7));
             qi.setBackground(qb); qi.setPadding(dp(5), dp(5), dp(5), dp(5));
-            qrBox.addView(qi, cLp(dp(84), dp(84), 0, 0, 0, 0, 6));
-            if (!c.optString("qr_label").isEmpty()) qrBox.addView(pmText(c.optString("qr_label"), 10.5f, sideTx, true), cLp(-2, -2, 0, 0, 0, 0, 0));
+            int qs = Math.round(dp(84) * sk);
+            qrBox.addView(qi, cLp(qs, qs, 0, 0, 0, 0, Math.round(6 * sk)));
+            if (!c.optString("qr_label").isEmpty()) qrBox.addView(pmText(c.optString("qr_label"), 10.5f * sk, sideTx, true), cLp(-2, -2, 0, 0, 0, 0, 0));
         }
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
         int scW = Math.max(640, dm.widthPixels), scH = Math.max(360, dm.heightPixels);
         pmLf.setClipChildren(false); pmLf.setClipToPadding(false);
-        sideWrap.addView(side, new FrameLayout.LayoutParams(-1, -1));
+        // Panel colour only — words are added after the pictures so they stay on top.
         pmLf.addView(sideWrap, new FrameLayout.LayoutParams(Math.round(scW * 0.26f), -1, Gravity.START));
 
         final FrameLayout botWrap = new FrameLayout(this); botWrap.setBackgroundColor(botBg);
         LinearLayout bot = new LinearLayout(this); bot.setOrientation(LinearLayout.HORIZONTAL); bot.setGravity(Gravity.CENTER_VERTICAL);
-        bot.setPadding(dp(24), 0, dp(24), 0);
+        bot.setPadding(Math.round(dp(24) * sk), 0, Math.round(dp(24) * sk), 0);
         boolean botText = !(artOnly && !bImg.isEmpty());
         LinearLayout ph = null, rt = null;
         if (botText) {
         ph = new LinearLayout(this); ph.setOrientation(LinearLayout.VERTICAL);
-        if (!c.optString("label").isEmpty()) { TextView lb = pmText(c.optString("label").toUpperCase(java.util.Locale.US), 9.5f, AMB, true); lb.setLetterSpacing(0.16f); ph.addView(lb); }
-        if (!c.optString("phone").isEmpty()) ph.addView(pmText(c.optString("phone"), 27f, AMB, true));
+        if (!c.optString("label").isEmpty()) { TextView lb = pmText(c.optString("label").toUpperCase(java.util.Locale.US), 9.5f * sk, AMB, true); lb.setLetterSpacing(0.16f); ph.addView(lb); }
+        if (!c.optString("phone").isEmpty()) ph.addView(pmText(c.optString("phone"), 27f * sk, AMB, true));
         bot.addView(ph, cLp(-2, -2, 0, 0, 0, 0, 0));
         View gap = new View(this); bot.addView(gap, cLp(0, 1, 1f, 0, 0, 0, 0));
         rt = new LinearLayout(this); rt.setOrientation(LinearLayout.VERTICAL); rt.setGravity(Gravity.END);
-        if (!c.optString("email").isEmpty()) { TextView em = pmText(c.optString("email"), 13f, botTx, true); em.setGravity(Gravity.END); rt.addView(em); }
-        if (!c.optString("footer_note").isEmpty()) { TextView fn = pmText(c.optString("footer_note"), 12f, botTx, false); fn.setGravity(Gravity.END); rt.addView(fn); }
+        if (!c.optString("email").isEmpty()) { TextView em = pmText(c.optString("email"), 13f * sk, botTx, true); em.setGravity(Gravity.END); rt.addView(em); }
+        if (!c.optString("footer_note").isEmpty()) { TextView fn = pmText(c.optString("footer_note"), 12f * sk, botTx, false); fn.setGravity(Gravity.END); rt.addView(fn); }
         bot.addView(rt, cLp(-2, -2, 0, 0, 0, 0, 0));
         }
-        botWrap.addView(bot, new FrameLayout.LayoutParams(-1, -1));
         FrameLayout.LayoutParams bLp = new FrameLayout.LayoutParams(-1, Math.round(scH * 0.22f), Gravity.BOTTOM);
         bLp.leftMargin = Math.round(scW * 0.26f); pmLf.addView(botWrap, bLp);
-        // the pictures sit behind the words and may run past the panel edge
+        // Pictures sit above the panel colour and may run past the panel edge.
         float dim = pmDim(c);
         if (!sImg.isEmpty()) {
             FrameLayout.LayoutParams ra = new FrameLayout.LayoutParams(Math.round(scW * 0.26f), -1, Gravity.START | Gravity.TOP);
@@ -1981,7 +1983,11 @@ public class PlayerActivity extends Activity {
             FrameLayout.LayoutParams rb = new FrameLayout.LayoutParams(-1, Math.round(scH * 0.22f), Gravity.BOTTOM);
             rb.leftMargin = Math.round(scW * 0.26f);
             pmArtB = pmArtAdd(false, rb, bImg, dim, c.optInt("art_zoom2", 100), c.optInt("art_x2", 0), c.optInt("art_y2", 0)); }
-        // the words can be nudged out from under the picture
+        // Words last — above the pictures, matching the console preview and “Text on top”.
+        pmSideTx = side; pmBotTx = bot;
+        pmLf.addView(side, new FrameLayout.LayoutParams(Math.round(scW * 0.26f), -1, Gravity.START));
+        FrameLayout.LayoutParams botTxLp = new FrameLayout.LayoutParams(-1, Math.round(scH * 0.22f), Gravity.BOTTOM);
+        botTxLp.leftMargin = Math.round(scW * 0.26f); pmLf.addView(bot, botTxLp);
         pmWordShift(side, c.optInt("text_x", 0), c.optInt("text_y", 0), Math.round(scW * 0.26f), scH);
         pmWordShift(bot, c.optInt("text_x2", 0), c.optInt("text_y2", 0), scW - Math.round(scW * 0.26f), Math.round(scH * 0.22f));
         // each piece of writing where it was put
@@ -2000,6 +2006,7 @@ public class PlayerActivity extends Activity {
     private android.widget.ImageView pmArtA, pmArtB;
     private int[] pmPlaceA = { 100, 0, 0 }, pmPlaceB = { 100, 0, 0 };
     private FrameLayout pmSideWrap, pmLayerA, pmLayerB;
+    private View pmSideTx, pmBotTx;
     private android.widget.ImageView pmArtAdd(boolean side, FrameLayout.LayoutParams rect, String url, float dim, int z, int ax, int ay) {
         try {
             FrameLayout layer = new FrameLayout(this); layer.setClipChildren(false); layer.setClipToPadding(false);
@@ -2026,6 +2033,8 @@ public class PlayerActivity extends Activity {
             final int fw = W, fh = H;
             if (pmLayerA != null) { FrameLayout.LayoutParams la = (FrameLayout.LayoutParams) pmLayerA.getLayoutParams(); la.width = Math.round(fw * 0.26f); pmLayerA.setLayoutParams(la); }
             if (pmLayerB != null) { FrameLayout.LayoutParams lb = (FrameLayout.LayoutParams) pmLayerB.getLayoutParams(); lb.height = Math.round(fh * 0.22f); lb.leftMargin = Math.round(fw * 0.26f); pmLayerB.setLayoutParams(lb); }
+            if (pmSideTx != null) { FrameLayout.LayoutParams st = (FrameLayout.LayoutParams) pmSideTx.getLayoutParams(); st.width = Math.round(fw * 0.26f); pmSideTx.setLayoutParams(st); }
+            if (pmBotTx != null) { FrameLayout.LayoutParams bt = (FrameLayout.LayoutParams) pmBotTx.getLayoutParams(); bt.height = Math.round(fh * 0.22f); bt.leftMargin = Math.round(fw * 0.26f); pmBotTx.setLayoutParams(bt); }
             h.post(new Runnable() { @Override public void run() { pmArtLayout(pmArtA); pmArtLayout(pmArtB); } });
         } catch (Exception ignored) {}
     }
