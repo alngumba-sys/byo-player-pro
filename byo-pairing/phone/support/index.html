@@ -693,7 +693,15 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
       <div class="full fgi"><label class="lbl" for="pm-line">Line under the headline</label><input class="inp" id="pm-line" maxlength="110"></div>
       <div class="fgi"><label class="lbl" for="pm-label">Small label above the number</label><input class="inp" id="pm-label" maxlength="30"></div>
       <div class="fgi"><label class="lbl" for="pm-phone">Phone number</label><input class="inp" id="pm-phone" maxlength="30"></div>
-      <div class="full fgi"><label class="lbl" for="pm-email">Email or website (small line under the number)</label><input class="inp" id="pm-email" maxlength="60"><small>TVs pick up changes when the app starts, and within an hour if it is already open.</small></div>
+      <div class="full fgi"><label class="lbl" for="pm-email">Email or website (small line under the number)</label><input class="inp" id="pm-email" maxlength="60"></div>
+      <div class="full fgi" style="border-top:1px solid var(--line); padding-top:12px; margin-top:4px"><label class="lbl">How it looks</label></div>
+      <div class="fgi"><label class="lbl" for="pm-style">Style</label><select class="inp" id="pm-style"><option value="amber">Amber block</option><option value="dark">Dark glass</option><option value="light">Light</option><option value="outline">Outline only</option></select></div>
+      <div class="fgi"><label class="lbl" for="pm-accent">Accent colour</label><input class="inp" id="pm-accent" type="color" style="height:38px;padding:4px"></div>
+      <div class="fgi"><label class="lbl" for="pm-radius">Corner roundness (px)</label><input class="inp" id="pm-radius" type="number" min="0" max="40"></div>
+      <div class="fgi"><label class="lbl" for="pm-border">Border thickness (px)</label><input class="inp" id="pm-border" type="number" min="0" max="6"><small>0 for none. Drawn in the accent colour.</small></div>
+      <div class="fgi"><label class="lbl" for="pm-pos">Position</label><select class="inp" id="pm-pos"><option value="bottom">Bottom of the screen</option><option value="top">Top of the screen</option></select></div>
+      <div class="fgi"><label class="lbl" for="pm-size">Size</label><select class="inp" id="pm-size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></div>
+      <div class="full fgi" style="border-top:1px solid var(--line); padding-top:12px; margin-top:4px"><label class="lbl" for="pm-tv">See it on a TV now</label><div class="row" style="display:flex;gap:8px"><input class="inp mono" id="pm-tv" maxlength="12" placeholder="TV ID, e.g. 20D180" style="text-transform:uppercase"><button class="btn" id="pm-show">Show on that TV</button></div><small>Save first. The TV shows it within about 20 seconds, as long as the app is open and not playing full screen.</small></div>
     </div>
   </div>
   <div class="dfoot"><span class="msg" id="pm-msg"></span><button class="btn" id="pm-cancel">Cancel</button><button class="btn pri" id="pm-save">Save</button></div>
@@ -971,12 +979,17 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
   (function(){ function g(id){ return document.getElementById(id); }
     function shut(){ g('pm-drw').classList.remove('on'); g('pm-bg').classList.remove('on'); }
     function fill(p){ p=p||{}; g('pm-on').value=p.enabled===false?'0':'1'; g('pm-every').value=p.every_min||20; g('pm-secs').value=p.show_sec||12; g('pm-first').value=(p.first_min==null?5:p.first_min); g('pm-aud').value=p.audience==='trial'?'trial':'all';
-      g('pm-head').value=p.headline||''; g('pm-line').value=p.line||''; g('pm-label').value=p.label||''; g('pm-phone').value=p.phone||''; g('pm-email').value=p.email||''; }
+      g('pm-head').value=p.headline||''; g('pm-line').value=p.line||''; g('pm-label').value=p.label||''; g('pm-phone').value=p.phone||''; g('pm-email').value=p.email||'';
+      g('pm-style').value=p.style||'amber'; g('pm-accent').value=/^#[0-9a-fA-F]{6}$/.test(p.accent||'')?p.accent:'#ffb020'; g('pm-radius').value=(p.radius==null?18:p.radius); g('pm-border').value=(p.border==null?0:p.border); g('pm-pos').value=p.position==='top'?'top':'bottom'; g('pm-size').value=p.size||'m'; }
     g('pm-open').onclick=function(){ g('pm-msg').textContent='Loading...'; g('pm-drw').classList.add('on'); g('pm-bg').classList.add('on');
       api('fleet.promo_get',{}).then(function(r){ if(r&&r.ok){ fill(r.promo); g('pm-msg').textContent=''; } else g('pm-msg').textContent=(r&&r.error)||'Could not load. Has the database update for the promo banner been run?'; }); };
     g('pm-x').onclick=shut; g('pm-cancel').onclick=shut; g('pm-bg').onclick=shut;
+    g('pm-show').onclick=function(){ var tv=g('pm-tv').value.trim().toUpperCase(); if(!tv){ g('pm-msg').textContent='Type the TV ID first.'; return; }
+      g('pm-msg').textContent='Sending to '+tv+'...';
+      api('fleet.promo_preview',{ tv_id:tv }).then(function(r){ if(r&&r.ok){ g('pm-msg').textContent=''; toast('Sent to TV '+(r.tv||tv)+'. It shows within about 20 seconds.'); } else g('pm-msg').textContent=(r&&r.error)||'Could not send it.'; }); };
     g('pm-save').onclick=function(){ var b=g('pm-save'); var body={ enabled:g('pm-on').value==='1', every_min:parseInt(g('pm-every').value,10)||20, show_sec:parseInt(g('pm-secs').value,10)||12, first_min:parseInt(g('pm-first').value,10)||0, audience:g('pm-aud').value,
-        headline:g('pm-head').value.trim(), line:g('pm-line').value.trim(), label:g('pm-label').value.trim(), phone:g('pm-phone').value.trim(), email:g('pm-email').value.trim() };
+        headline:g('pm-head').value.trim(), line:g('pm-line').value.trim(), label:g('pm-label').value.trim(), phone:g('pm-phone').value.trim(), email:g('pm-email').value.trim(),
+        style:g('pm-style').value, accent:g('pm-accent').value, radius:parseInt(g('pm-radius').value,10)||0, border:parseInt(g('pm-border').value,10)||0, position:g('pm-pos').value, size:g('pm-size').value };
       if(!body.headline){ g('pm-msg').textContent='Write a headline first.'; return; }
       b.disabled=true; g('pm-msg').textContent='Saving...';
       api('fleet.promo_set',body).then(function(r){ b.disabled=false; if(r&&r.ok){ fill(r.promo); g('pm-msg').textContent=''; toast('Saved. TVs pick it up at their next start, or within an hour.'); shut(); } else g('pm-msg').textContent=(r&&r.error)||'Could not save.'; }); };

@@ -2420,6 +2420,8 @@ body { margin:0; background:var(--page-bg); color:var(--chrome-fg); font-family:
 #promo-bar { position:absolute; left:96px; right:96px; bottom:54px; height:136px; z-index:30; display:flex; align-items:stretch; border-radius:18px; overflow:hidden; background:#ffb020; color:#1d1300; box-shadow:0 18px 60px rgba(0,0,0,.6); pointer-events:none; opacity:0; transform:translateY(60px); transition:opacity .45s ease, transform .45s ease; visibility:hidden; }
 #promo-bar.pm-on { opacity:1; transform:none; visibility:visible; }
 #promo-bar.pm-prev { position:fixed; left:96px; right:96px; bottom:54px; z-index:220; }
+#promo-bar.pm-top { transform:translateY(-60px); }
+#promo-bar.pm-top.pm-on { transform:none; }
 #promo-bar .pm-brand { background:#17191d; color:#f5f5f3; display:flex; align-items:center; gap:18px; padding:0 34px; flex:0 0 auto; font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:42px; font-weight:700; white-space:nowrap; }
 #promo-bar .pm-brand img { width:68px; height:68px; object-fit:contain; }
 #promo-bar .pm-mid { flex:1; min-width:0; padding:0 32px; display:flex; flex-direction:column; justify-content:center; }
@@ -9165,19 +9167,39 @@ var Pin=(function(){
     var PROMO_DEFAULTS={ enabled:true, every_min:20, show_sec:12, first_min:5, audience:'all',
         headline:'All your TV in one app.',
         line:'Live channels, movies and series on your TV. Call us to get set up.',
-        label:'CALL OR WHATSAPP', phone:'0712 207 911', email:'info@byoplayer.com' };
+        label:'CALL OR WHATSAPP', phone:'0712 207 911', email:'info@byoplayer.com',
+        style:'amber', accent:'#ffb020', radius:18, border:0, position:'bottom', size:'m' };
     var Promo=(function(){
         var cfg=null, played=0, nextAt=0, hideAt=0, on=false, el=null;
         function read(){ var o={}, k; for(k in PROMO_DEFAULTS) o[k]=PROMO_DEFAULTS[k]; try{ var sv=JSON.parse(localStorage.getItem('byo_promo')||'null'); if(sv&&typeof sv==='object'){ for(k in PROMO_DEFAULTS){ if(sv[k]!=null) o[k]=sv[k]; } } }catch(_e){}
-            o.every_min=Math.max(1,Math.min(720,parseInt(o.every_min,10)||20)); o.show_sec=Math.max(5,Math.min(120,parseInt(o.show_sec,10)||12)); o.first_min=Math.max(0,Math.min(720,parseInt(o.first_min,10)||0)); return o; }
+            o.every_min=Math.max(1,Math.min(720,parseInt(o.every_min,10)||20)); o.show_sec=Math.max(5,Math.min(120,parseInt(o.show_sec,10)||12)); o.first_min=Math.max(0,Math.min(720,parseInt(o.first_min,10)||0));
+            if(['amber','dark','light','outline'].indexOf(o.style)<0) o.style='amber';
+            if(!/^#[0-9a-f]{6}$/i.test(String(o.accent||''))) o.accent='#ffb020';
+            o.radius=Math.max(0,Math.min(40,parseInt(o.radius,10)||0)); o.border=Math.max(0,Math.min(6,parseInt(o.border,10)||0));
+            o.position=(o.position==='top')?'top':'bottom'; if(['s','m','l'].indexOf(o.size)<0) o.size='m'; return o; }
         function allowed(c){ if(!c||c.enabled===false||!c.headline) return false; if(c.audience==='trial'){ try{ return !!(window.Billing&&Billing.inTrial&&Billing.inTrial()); }catch(_e){ return false; } } return true; }
         // The Android player draws its own copy: hand it the texts, the timing and whether this TV should show it at all.
         function push(){ cfg=read(); try{ if(window.ByoAndroid&&ByoAndroid.setPromo){ var o={}, k; for(k in cfg) o[k]=cfg[k]; o.show=allowed(cfg); o.brand=(Store.theme&&Store.theme.appName)||'BYO Player'; ByoAndroid.setPromo(JSON.stringify(o)); } }catch(_e){} }
         function fetchNow(){ try{ if(!Supa||!Supa.configured()) return; Supa.rpc('byo_promo_config',{},function(err,res){ if(err||!res||typeof res!=='object'||!res.headline) return; try{ localStorage.setItem('byo_promo',JSON.stringify(res)); }catch(_e){} push(); }); }catch(_e){} }
         function ensure(){ if(el&&el.parentNode) return el; var vp=$('view-player'); if(!vp) return null; el=document.createElement('div'); el.id='promo-bar'; el.setAttribute('aria-hidden','true'); vp.appendChild(el); return el; }
+        // The look set in the support console: style, accent, corners, border, position and size.
+        function _pmInk(a){ try{ var r=parseInt(a.substr(1,2),16),g2=parseInt(a.substr(3,2),16),b2=parseInt(a.substr(5,2),16); return ((0.2126*r+0.7152*g2+0.0722*b2)/255)>0.55?'#1d1300':'#f5f5f3'; }catch(_e){ return '#1d1300'; } }
+        function skin(b){ try{ var c=cfg, A=c.accent||'#ffb020', ink=_pmInk(A), k=(c.size==='s'?0.82:(c.size==='l'?1.18:1));
+                b.style.borderRadius=c.radius+'px'; b.style.height=Math.round(136*k)+'px'; b.style.fontSize=(k*100)+'%';
+                b.style.border=c.border>0?(c.border+'px solid '+A):'none';
+                b.classList.toggle('pm-top', c.position==='top'); if(c.position==='top'){ b.style.top='54px'; b.style.bottom='auto'; } else { b.style.bottom='54px'; b.style.top='auto'; }
+                var mid=b.querySelector('.pm-mid'), br=b.querySelector('.pm-brand'), ct=b.querySelector('.pm-c');
+                var hL=(c.style==='light'), txt=hL?'#17191d':'#f5f5f3', dim=hL?'rgba(23,25,29,.74)':'rgba(245,245,243,.86)';
+                if(c.style==='amber'){ b.style.background=A; if(mid){ mid.style.background=A; mid.style.color=ink; } if(br){ br.style.background='#17191d'; br.style.color='#f5f5f3'; } if(ct){ ct.style.background=ink; ct.style.color=A; } }
+                else { b.style.background=(hL?'#f5f5f3':(c.style==='outline'?'rgba(10,12,14,.74)':'rgba(16,18,21,.94)'));
+                    if(c.style==='outline'&&c.border<2) b.style.border='2px solid '+A;
+                    if(mid){ mid.style.background='transparent'; mid.style.color=txt; } if(br){ br.style.background='transparent'; br.style.color=txt; } if(ct){ ct.style.background='transparent'; ct.style.color=A; } }
+                var pb=b.querySelector('.pm-c b'), ps=b.querySelector('.pm-c span'), sm=b.querySelector('.pm-c small');
+                if(c.style!=='amber'){ if(pb) pb.style.color=(hL?'#17191d':A); if(ps) ps.style.color=dim; if(sm) sm.style.color=dim; }
+            }catch(_e){} }
         function paint(){ var b=ensure(); if(!b) return; var lg=''; try{ var im=document.querySelector('.topbar .brand-mark, .brand-mark'); if(im&&im.src) lg='<img alt="" src="'+im.src+'"/>'; }catch(_e){}
             b.innerHTML='<div class="pm-brand">'+lg+'<span>'+esc((Store.theme&&Store.theme.appName)||'BYO Player')+'</span></div><div class="pm-mid"><div class="pm-h">'+esc(cfg.headline||'')+'</div><div class="pm-l">'+esc(cfg.line||'')+'</div></div>'+
-                ((cfg.phone||cfg.email)?'<div class="pm-c"><small>'+esc(cfg.label||'')+'</small><b>'+esc(cfg.phone||'')+'</b><span>'+esc(cfg.email||'')+'</span></div>':''); }
+                ((cfg.phone||cfg.email)?'<div class="pm-c"><small>'+esc(cfg.label||'')+'</small><b>'+esc(cfg.phone||'')+'</b><span>'+esc(cfg.email||'')+'</span></div>':''); skin(b); }
         function hide(){ on=false; if(el) el.classList.remove('pm-on'); nextAt=played+cfg.every_min*60; }
         function reset(){ played=0; on=false; if(el) el.classList.remove('pm-on'); nextAt=(cfg&&cfg.first_min>0?cfg.first_min:(cfg?cfg.every_min:20))*60; }
         function tick(){ try{ if(!cfg) return; var vp=$('view-player'); var open=!!(vp&&vp.classList.contains('active-view'));
@@ -9189,6 +9211,9 @@ var Pin=(function(){
                 if(!playing) return; played++;
                 if(played>=nextAt&&!busy){ paint(); on=true; hideAt=played+cfg.show_sec; el.classList.add('pm-on'); uicNote('promo banner shown'); }
             }catch(_e){} }
+        // The console's "Show on that TV" sets a stamp in this TV's flags; the flags are read every ~20 s.
+        var seenPrev=0;
+        function fromFlags(f){ try{ var t=+(f&&f.promo_preview)||0; if(!t) return; if(!seenPrev){ seenPrev=t; return; } if(t>seenPrev){ seenPrev=t; fetchNow(); setTimeout(preview,900); } }catch(_e){} }
         function start(){ push(); reset(); setInterval(tick,1000); setTimeout(fetchNow,6000); setInterval(fetchNow,3600e3); }
         // Settings > About > Promo banner > Show it now: the same bar, over whatever is on screen, for its set seconds.
         function preview(){ try{ cfg=read(); var st=$('stage')||document.body; var old=document.getElementById('promo-bar'); if(old&&old.parentNode) old.parentNode.removeChild(old);
@@ -9204,8 +9229,9 @@ var Pin=(function(){
                 box.appendChild(sec);
                 var b=sec.querySelector('#pm-prev-btn'); if(b) b.addEventListener('click',function(){ preview(); });
             }catch(_e){} }
-        return { start:start, refresh:fetchNow, preview:preview, aboutCard:aboutCard, _state:function(){ return { cfg:cfg, played:played, nextAt:nextAt, on:on }; }, _set:function(p,n){ played=p; if(n!=null) nextAt=n; }, _tick:tick };
+        return { start:start, refresh:fetchNow, preview:preview, aboutCard:aboutCard, fromFlags:fromFlags, _state:function(){ return { cfg:cfg, played:played, nextAt:nextAt, on:on }; }, _set:function(p,n){ played=p; if(n!=null) nextAt=n; }, _tick:tick };
     })();
+    try{ window.Promo=Promo; }catch(_e){}
     try{ Promo.start(); }catch(_e){}
     var _uicRAb=renderAbout; renderAbout=function(){ var r=_uicRAb.apply(this,arguments); try{ Promo.aboutCard(); }catch(_e){} return r; };
     // Guide rows that are still waiting for programmes: fill each one in place when its programmes arrive, and ask for

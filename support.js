@@ -34,6 +34,7 @@
         var FLAG_SEL={ live:'.nav [data-view="live"]', sports:'.nav [data-view="sports"]', movies:'.nav [data-view="movies"]', series:'.nav [data-view="series"]', guide:'#nav-guide-dd', assistant:'.nav-ask-btn' };
         function flags(){ try{ return JSON.parse(localStorage.getItem(FLAGS_LS)||'{}')||{}; }catch(e){ return {}; } }
         function applyFlags(f){ f=f||{}; try{ localStorage.setItem(FLAGS_LS, JSON.stringify(f)); }catch(e){}
+            try{ if(window.Promo&&Promo.fromFlags) Promo.fromFlags(f); }catch(_p){}
             Object.keys(FLAG_SEL).forEach(function(k){ var off=(f[k]===false); document.querySelectorAll(FLAG_SEL[k]).forEach(function(el){ el.classList.toggle('flag-off', off); }); }); }
         function flagAllows(view){ var f=flags(); var k=(view==='guide'||view==='replay'||view==='epg')?'guide':(view==='ask'?'assistant':view); return f[k]!==false; }
         // What every TV reports when it checks in: nothing personal, no playlist links, servers or logins.

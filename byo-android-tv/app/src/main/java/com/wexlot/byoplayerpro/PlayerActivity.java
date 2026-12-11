@@ -1636,37 +1636,52 @@ public class PlayerActivity extends Activity {
     // Texts and timing come from the app (ByoAndroid.setPromo -> prefs "byo_ui" / "promo"); the built-in values are
     // PROMO_DEFAULTS in byo-player-pro.html and the support console overrides them. It is never focusable, never
     // pauses or reloads the stream, only counts playing time, and stays away while the player's own panels are open.
-    private LinearLayout pmView; private JSONObject pmCfg; private long pmPlayed = 0, pmNextAt = 0, pmHideAt = 0; private boolean pmOn = false;
+    private LinearLayout pmView; private JSONObject pmCfg; private boolean pmTop = false; private long pmPlayed = 0, pmNextAt = 0, pmHideAt = 0; private boolean pmOn = false;
     private android.graphics.drawable.GradientDrawable pmBg(int color, float l, float r) { android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setColor(color); g.setCornerRadii(new float[]{ l, l, r, r, r, r, l, l }); return g; }
+    private int pmHex(String s, int fallback) { try { if (s != null && s.matches("#[0-9a-fA-F]{6}")) return android.graphics.Color.parseColor(s); } catch (Exception ignored) {} return fallback; }
+    private boolean pmLight(int c) { return (0.2126f * android.graphics.Color.red(c) + 0.7152f * android.graphics.Color.green(c) + 0.0722f * android.graphics.Color.blue(c)) / 255f > 0.55f; }
     private TextView pmText(String t, float sp, int color, boolean bold) { TextView v = new TextView(this); v.setText(t == null ? "" : t); v.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); v.setTextColor(color); v.setSingleLine(true); v.setEllipsize(android.text.TextUtils.TruncateAt.END); v.setIncludeFontPadding(false); if (bold) v.setTypeface(Typeface.DEFAULT_BOLD); return v; }
     private void pmLog(String m) { try { getSharedPreferences("byo_ui", MODE_PRIVATE).edit().putString("promo_log", m).apply(); } catch (Exception ignored) {} }
     private void promoInit() {
         try {
             String js = getSharedPreferences("byo_ui", MODE_PRIVATE).getString("promo", ""); if (js == null || js.isEmpty()) { pmLog("no settings reached the player"); return; }
             JSONObject c = new JSONObject(js); if (!c.optBoolean("show", false) || c.optString("headline").isEmpty()) { pmLog("switched off for this TV"); return; }
-            final int AMB = 0xFFFFB020, INK = 0xFF1D1300, GRAPH = 0xFF17191D, TXT = 0xFFF5F5F3; float rad = dp(9);
+            final int AMB = pmHex(c.optString("accent"), 0xFFFFB020);
+            final int INK = pmLight(AMB) ? 0xFF1D1300 : 0xFFF5F5F3, GRAPH = 0xFF17191D;
+            String style = c.optString("style", "amber"); boolean onLight = "light".equals(style), plain = !"amber".equals(style);
+            final int TXT = onLight ? 0xFF17191D : 0xFFF5F5F3;
+            float sc = "s".equals(c.optString("size", "m")) ? 0.84f : ("l".equals(c.optString("size", "m")) ? 1.18f : 1f);
+            float rad = dp(Math.max(0, Math.min(40, c.optInt("radius", 18)))) / 2f;
+            int bw = Math.max(0, Math.min(6, c.optInt("border", 0))); if ("outline".equals(style)) bw = Math.max(2, bw);
+            int barBg = onLight ? 0xFFF5F5F3 : ("outline".equals(style) ? 0xBC0A0C0E : ("dark".equals(style) ? 0xF0101215 : AMB));
             pmView = new LinearLayout(this); pmView.setOrientation(LinearLayout.HORIZONTAL); pmView.setFocusable(false); pmView.setClickable(false); pmView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
             if (Build.VERSION.SDK_INT >= 21) pmView.setElevation(dp(12));
-            LinearLayout brand = new LinearLayout(this); brand.setOrientation(LinearLayout.HORIZONTAL); brand.setGravity(Gravity.CENTER_VERTICAL); brand.setPadding(dp(17), 0, dp(17), 0); brand.setBackground(pmBg(GRAPH, rad, 0));
+            android.graphics.drawable.GradientDrawable bar = new android.graphics.drawable.GradientDrawable();
+            bar.setColor(barBg); bar.setCornerRadius(rad); if (bw > 0) bar.setStroke(dp(bw), AMB);
+            pmView.setBackground(bar); pmView.setClipToOutline(true);
+            LinearLayout brand = new LinearLayout(this); brand.setOrientation(LinearLayout.HORIZONTAL); brand.setGravity(Gravity.CENTER_VERTICAL); brand.setPadding(dp(17), 0, dp(17), 0); if (!plain) brand.setBackground(pmBg(GRAPH, rad, 0));
             View logo = new View(this) { final android.graphics.Paint pt = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG); final android.graphics.Path ph = new android.graphics.Path();
                 @Override protected void onDraw(android.graphics.Canvas cv) { float k = getWidth() / 48f; ph.reset(); ph.moveTo(11 * k, 7.5f * k); ph.lineTo(11 * k, 40.5f * k); ph.lineTo(43 * k, 24 * k); ph.close();
                     pt.setStyle(android.graphics.Paint.Style.STROKE); pt.setStrokeWidth(6 * k); pt.setStrokeJoin(android.graphics.Paint.Join.ROUND); pt.setColor(0xFF1AD9E6); cv.drawPath(ph, pt); } };
-            brand.addView(logo, new LinearLayout.LayoutParams(dp(34), dp(34)));
-            TextView bn = pmText(c.optString("brand", "BYO Player"), 21f, TXT, true); LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, -2); bl.leftMargin = dp(9); brand.addView(bn, bl);
+            brand.addView(logo, new LinearLayout.LayoutParams(Math.round(dp(34) * sc), Math.round(dp(34) * sc)));
+            TextView bn = pmText(c.optString("brand", "BYO Player"), 21f * sc, plain ? TXT : 0xFFF5F5F3, true); LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, -2); bl.leftMargin = dp(9); brand.addView(bn, bl);
             pmView.addView(brand, new LinearLayout.LayoutParams(-2, -1));
             LinearLayout mid = new LinearLayout(this); mid.setOrientation(LinearLayout.VERTICAL); mid.setGravity(Gravity.CENTER_VERTICAL); mid.setPadding(dp(16), 0, dp(16), 0);
             boolean hasC = !c.optString("phone").isEmpty() || !c.optString("email").isEmpty();
-            mid.setBackground(pmBg(AMB, 0, hasC ? 0 : rad));
-            mid.addView(pmText(c.optString("headline"), 19f, INK, true)); TextView ln = pmText(c.optString("line"), 12.5f, INK, true); if (!c.optString("line").isEmpty()) mid.addView(ln);
+            if (!plain) mid.setBackground(pmBg(AMB, 0, hasC ? 0 : rad));
+            int midTx = plain ? TXT : INK;
+            mid.addView(pmText(c.optString("headline"), 19f * sc, midTx, true)); TextView ln = pmText(c.optString("line"), 12.5f * sc, midTx, true); if (!c.optString("line").isEmpty()) mid.addView(ln);
             pmView.addView(mid, new LinearLayout.LayoutParams(0, -1, 1f));
-            if (hasC) { LinearLayout ct = new LinearLayout(this); ct.setOrientation(LinearLayout.VERTICAL); ct.setGravity(Gravity.CENTER_VERTICAL | Gravity.END); ct.setPadding(dp(18), 0, dp(18), 0); ct.setBackground(pmBg(INK, 0, rad));
-                if (!c.optString("label").isEmpty()) { TextView lb = pmText(c.optString("label").toUpperCase(), 10f, TXT, true); lb.setLetterSpacing(0.14f); lb.setGravity(Gravity.END); ct.addView(lb, new LinearLayout.LayoutParams(-2, -2)); }
-                if (!c.optString("phone").isEmpty()) { TextView ph2 = pmText(c.optString("phone"), 25f, AMB, true); ct.addView(ph2, new LinearLayout.LayoutParams(-2, -2)); }
-                if (!c.optString("email").isEmpty()) { TextView em = pmText(c.optString("email"), 10.5f, TXT, true); ct.addView(em, new LinearLayout.LayoutParams(-2, -2)); }
+            if (hasC) { LinearLayout ct = new LinearLayout(this); ct.setOrientation(LinearLayout.VERTICAL); ct.setGravity(Gravity.CENTER_VERTICAL | Gravity.END); ct.setPadding(dp(18), 0, dp(18), 0); if (!plain) ct.setBackground(pmBg(INK, 0, rad));
+                if (!c.optString("label").isEmpty()) { TextView lb = pmText(c.optString("label").toUpperCase(), 10f * sc, plain ? (onLight ? 0xB317191D : 0xDBF5F5F3) : 0xFFF5F5F3, true); lb.setLetterSpacing(0.14f); lb.setGravity(Gravity.END); ct.addView(lb, new LinearLayout.LayoutParams(-2, -2)); }
+                if (!c.optString("phone").isEmpty()) { TextView ph2 = pmText(c.optString("phone"), 25f * sc, onLight ? 0xFF17191D : AMB, true); ct.addView(ph2, new LinearLayout.LayoutParams(-2, -2)); }
+                if (!c.optString("email").isEmpty()) { TextView em = pmText(c.optString("email"), 10.5f * sc, plain ? (onLight ? 0xB317191D : 0xDBF5F5F3) : 0xFFF5F5F3, true); ct.addView(em, new LinearLayout.LayoutParams(-2, -2)); }
                 for (int i = 0; i < ct.getChildCount(); i++) ((LinearLayout.LayoutParams) ct.getChildAt(i).getLayoutParams()).gravity = Gravity.END;
                 pmView.addView(ct, new LinearLayout.LayoutParams(-2, -1)); }
             pmView.setVisibility(View.GONE);
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, dp(68), Gravity.BOTTOM); lp.setMargins(dp(48), 0, dp(48), dp(27));
+            boolean atTop = "top".equals(c.optString("position", "bottom")); pmTop = atTop;
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, Math.round(dp(68) * sc), atTop ? Gravity.TOP : Gravity.BOTTOM);
+            lp.setMargins(dp(48), atTop ? dp(27) : 0, dp(48), atTop ? 0 : dp(27));
             addContentView(pmView, lp);
             pmCfg = c; int first = c.optInt("first_min", 0), every = Math.max(1, c.optInt("every_min", 20));
             pmNextAt = (first > 0 ? first : every) * 60L; pmPlayed = 0;
@@ -1675,11 +1690,12 @@ public class PlayerActivity extends Activity {
         } catch (Exception e) { pmCfg = null; pmLog("could not build it: " + e); }
     }
     private boolean pmBusy() { return (lookC && cShown()) || (!lookC && view != null && view.isControllerFullyVisible()) || epPanelShowing() || upNextShowing() || unavailableShown || inPip; }
-    private void promoShow() { if (pmView == null) return; pmOn = true; pmLog("shown after " + pmPlayed + " s of playing"); pmHideAt = pmPlayed + Math.max(5, pmCfg.optInt("show_sec", 12));
-        pmView.setAlpha(0f); pmView.setTranslationY(dp(40)); pmView.setVisibility(View.VISIBLE); pmView.animate().alpha(1f).translationY(0).setDuration(450).start();
+    private int pmShown = 0;
+    private void promoShow() { if (pmView == null) return; pmOn = true; pmShown++; pmLog("shown " + pmShown + (pmShown == 1 ? " time" : " times") + ", last after " + pmPlayed + " s of playing"); pmHideAt = pmPlayed + Math.max(5, pmCfg.optInt("show_sec", 12));
+        pmView.setAlpha(0f); pmView.setTranslationY(pmTop ? -dp(40) : dp(40)); pmView.setVisibility(View.VISIBLE); pmView.animate().alpha(1f).translationY(0).setDuration(450).start();
         try { if (view != null && view.getSubtitleView() != null) view.getSubtitleView().setBottomPaddingFraction(0.2f); } catch (Exception ignored) {} }
     private void promoHide() { if (pmView == null) return; pmOn = false; pmNextAt = pmPlayed + Math.max(1, pmCfg.optInt("every_min", 20)) * 60L;
-        pmView.animate().alpha(0f).translationY(dp(40)).setDuration(350).withEndAction(() -> { if (!pmOn && pmView != null) pmView.setVisibility(View.GONE); }).start();
+        pmView.animate().alpha(0f).translationY(pmTop ? -dp(40) : dp(40)).setDuration(350).withEndAction(() -> { if (!pmOn && pmView != null) pmView.setVisibility(View.GONE); }).start();
         try { if (view != null && view.getSubtitleView() != null) view.getSubtitleView().setBottomPaddingFraction(androidx.media3.ui.SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION); } catch (Exception ignored) {} }
     private final Runnable pmTick = new Runnable() { @Override public void run() {
         if (finishing || pmCfg == null) return; h.postDelayed(this, 1000);

@@ -1,6 +1,6 @@
 {
-  "versionCode": 319,
-  "versionName": "3.37.135",
+  "versionCode": 320,
+  "versionName": "3.37.136",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "League fixtures at TV size, league pages open at the top, promo banner preview and a report of what the TV did"
+  "notes": "Promo banner: style, colour, corners, border, position and size from the console, plus preview on a chosen TV"
 }
