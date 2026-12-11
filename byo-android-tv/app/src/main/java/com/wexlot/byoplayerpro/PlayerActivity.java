@@ -1671,6 +1671,22 @@ public class PlayerActivity extends Activity {
         if ("light".equals(t)) return 0xFFF5F5F3; if ("dark".equals(t)) return 0xFF17191D;
         return pmLight(bg) ? 0xFF1D1300 : 0xFFF5F5F3;
     }
+    /** Per-line size in points from text_sizes ("h:40;l:22"), scaled by Small/Medium/Large. */
+    private float pmSz(JSONObject c, String key, float def, float sk) {
+        try {
+            String raw = c.optString("text_sizes", "");
+            if (raw != null && !raw.isEmpty()) {
+                for (String part : raw.split(";")) {
+                    String[] kv = part.trim().split(":");
+                    if (kv.length == 2 && kv[0].equals(key)) {
+                        int n = Integer.parseInt(kv[1].trim());
+                        if (n >= 8 && n <= 120) return n * sk;
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        return def * sk;
+    }
     /** A short word or two above the headline: pill, ribbon or bordered. */
     private TextView pmBadge(JSONObject c, int AMB, float sp, int surface) {
         String t = c.optString("badge_text", ""), st = c.optString("badge_style", "none");
@@ -1908,6 +1924,8 @@ public class PlayerActivity extends Activity {
         String clay = c.optString("content_layout", "bullets");
         // Same Small/Medium/Large scale as the overlay and the console preview.
         final float sk = "s".equals(c.optString("size", "m")) ? 0.84f : ("l".equals(c.optString("size", "m")) ? 1.18f : 1f);
+        // Design points match the HTML L-frame; Android uses ~0.58 of that as sp.
+        final float u = 0.58f;
         pmLf = new FrameLayout(this); pmLf.setFocusable(false); pmLf.setVisibility(View.GONE);
         pmLf.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
 
@@ -1921,21 +1939,21 @@ public class PlayerActivity extends Activity {
         boolean sideText = !(artOnly && !sImg.isEmpty());
         TextView lfb = null, hd = null, ln = null; LinearLayout bulletBox = null;
         if (sideText) {
-        lfb = pmBadge(c, AMB, 11f * sk, sideBg);
+        lfb = pmBadge(c, AMB, pmSz(c, "b", 19f, sk) * u, sideBg);
         if (lfb != null) { LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(-2, -2); lp2.bottomMargin = Math.round(dp(9) * sk); side.addView(lfb, lp2); }
-        int hlen = c.optString("headline").length();
-        hd = pmText(c.optString("headline"), (hlen > 52 ? 17f : (hlen > 34 ? 20f : 23f)) * sk, sideTx, true); hd.setSingleLine(false); hd.setMaxLines(4); side.addView(hd, cLp(-1, -2, 0, 0, 0, 0, Math.round(8 * sk)));
-        if (!c.optString("line").isEmpty()) { ln = pmText(c.optString("line"), 12f * sk, sideTx, false); ln.setSingleLine(false); ln.setMaxLines(4); side.addView(ln, cLp(-1, -2, 0, 0, 0, 0, Math.round(12 * sk))); }
+        hd = pmText(c.optString("headline"), pmSz(c, "h", 40f, sk) * u, sideTx, true); hd.setSingleLine(false); hd.setMaxLines(4); side.addView(hd, cLp(-1, -2, 0, 0, 0, 0, Math.round(8 * sk)));
+        if (!c.optString("line").isEmpty()) { ln = pmText(c.optString("line"), pmSz(c, "l", 22f, sk) * u, sideTx, false); ln.setSingleLine(false); ln.setMaxLines(4); side.addView(ln, cLp(-1, -2, 0, 0, 0, 0, Math.round(12 * sk))); }
         bulletBox = new LinearLayout(this); bulletBox.setOrientation(LinearLayout.VERTICAL); side.addView(bulletBox, cLp(-1, -2, 0, 0, 0, 0, 0));
         final LinearLayout bb = bulletBox;
         try { JSONArray hi = "headline".equals(clay) ? null : c.optJSONArray("highlights");
             boolean two = "two_col".equals(clay); LinearLayout pair = null;
+            float uSp = pmSz(c, "u", 22f, sk) * u;
             for (int i = 0; hi != null && i < hi.length() && i < 4; i++) {
                 LinearLayout r = new LinearLayout(this); r.setOrientation(LinearLayout.HORIZONTAL); r.setGravity(Gravity.CENTER_VERTICAL);
                 View dot = new View(this); android.graphics.drawable.GradientDrawable dg = new android.graphics.drawable.GradientDrawable();
                 dg.setColor(amber && !secSet ? ink : AMB); dg.setCornerRadius(dp(3)); dot.setBackground(dg);
                 r.addView(dot, new LinearLayout.LayoutParams(dp(6), dp(6)));
-                TextView t = pmText(hi.optString(i), (two ? 11f : 12.5f) * sk, sideTx, true); r.addView(t, cLp(-2, -2, 0, 7, 0, 0, 0));
+                TextView t = pmText(hi.optString(i), two ? uSp * 0.86f : uSp, sideTx, true); r.addView(t, cLp(-2, -2, 0, 7, 0, 0, 0));
                 if (two) { if (i % 2 == 0) { pair = new LinearLayout(this); pair.setOrientation(LinearLayout.HORIZONTAL); bb.addView(pair, cLp(-1, -2, 0, 0, 0, 0, Math.round(7 * sk))); }
                     pair.addView(r, new LinearLayout.LayoutParams(0, -2, 1f)); }
                 else bb.addView(r, cLp(-1, -2, 0, 0, 0, 0, Math.round(7 * sk))); } } catch (Exception ignored) {}
@@ -1948,7 +1966,7 @@ public class PlayerActivity extends Activity {
             qi.setBackground(qb); qi.setPadding(dp(5), dp(5), dp(5), dp(5));
             int qs = Math.round(dp(84) * sk);
             qrBox.addView(qi, cLp(qs, qs, 0, 0, 0, 0, Math.round(6 * sk)));
-            if (!c.optString("qr_label").isEmpty()) qrBox.addView(pmText(c.optString("qr_label"), 10.5f * sk, sideTx, true), cLp(-2, -2, 0, 0, 0, 0, 0));
+            if (!c.optString("qr_label").isEmpty()) qrBox.addView(pmText(c.optString("qr_label"), pmSz(c, "q", 19f, sk) * u, sideTx, true), cLp(-2, -2, 0, 0, 0, 0, 0));
         }
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
         int scW = Math.max(640, dm.widthPixels), scH = Math.max(360, dm.heightPixels);
@@ -1963,13 +1981,13 @@ public class PlayerActivity extends Activity {
         LinearLayout ph = null, rt = null;
         if (botText) {
         ph = new LinearLayout(this); ph.setOrientation(LinearLayout.VERTICAL);
-        if (!c.optString("label").isEmpty()) { TextView lb = pmText(c.optString("label").toUpperCase(java.util.Locale.US), 9.5f * sk, AMB, true); lb.setLetterSpacing(0.16f); ph.addView(lb); }
-        if (!c.optString("phone").isEmpty()) ph.addView(pmText(c.optString("phone"), 27f * sk, AMB, true));
+        if (!c.optString("label").isEmpty()) { TextView lb = pmText(c.optString("label").toUpperCase(java.util.Locale.US), pmSz(c, "n", 17f, sk) * u, AMB, true); lb.setLetterSpacing(0.16f); ph.addView(lb); }
+        if (!c.optString("phone").isEmpty()) ph.addView(pmText(c.optString("phone"), pmSz(c, "p", 52f, sk) * u, AMB, true));
         bot.addView(ph, cLp(-2, -2, 0, 0, 0, 0, 0));
         View gap = new View(this); bot.addView(gap, cLp(0, 1, 1f, 0, 0, 0, 0));
         rt = new LinearLayout(this); rt.setOrientation(LinearLayout.VERTICAL); rt.setGravity(Gravity.END);
-        if (!c.optString("email").isEmpty()) { TextView em = pmText(c.optString("email"), 13f * sk, botTx, true); em.setGravity(Gravity.END); rt.addView(em); }
-        if (!c.optString("footer_note").isEmpty()) { TextView fn = pmText(c.optString("footer_note"), 12f * sk, botTx, false); fn.setGravity(Gravity.END); rt.addView(fn); }
+        if (!c.optString("email").isEmpty()) { TextView em = pmText(c.optString("email"), pmSz(c, "e", 22f, sk) * u, botTx, true); em.setGravity(Gravity.END); rt.addView(em); }
+        if (!c.optString("footer_note").isEmpty()) { TextView fn = pmText(c.optString("footer_note"), pmSz(c, "f", 22f, sk) * u, botTx, false); fn.setGravity(Gravity.END); rt.addView(fn); }
         bot.addView(rt, cLp(-2, -2, 0, 0, 0, 0, 0));
         }
         FrameLayout.LayoutParams bLp = new FrameLayout.LayoutParams(-1, Math.round(scH * 0.22f), Gravity.BOTTOM);

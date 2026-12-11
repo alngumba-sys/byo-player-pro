@@ -14041,7 +14041,7 @@ var Pin=(function(){
         secondary:'', backdrop:'', text_theme:'auto', badge_text:'', badge_style:'none', content_layout:'bullets',
         art_scrim:'none', art_pos:'center',
         art_zoom:100, art_x:0, art_y:0, art_zoom2:100, art_x2:0, art_y2:0,
-        text_x:0, text_y:0, text_x2:0, text_y2:0, text_colour:'', text_pos:'',
+        text_x:0, text_y:0, text_x2:0, text_y2:0, text_colour:'', text_pos:'', text_sizes:'',
         qr_enabled:false, qr_url:'', qr_label:'Scan to download', qr_position:'right',
         side_image:'', bottom_image:'', image_mode:'background', image_fit:'cover' };
     var Promo=(function(){
@@ -14072,6 +14072,7 @@ var Pin=(function(){
             o.text_x2=_pl(o.text_x2,-150,150,0); o.text_y2=_pl(o.text_y2,-150,150,0);
             if(!/^#[0-9a-f]{6}$/i.test(String(o.text_colour||''))) o.text_colour='';
             if(!/^[a-z0-9:,;\-]*$/i.test(String(o.text_pos||''))) o.text_pos='';
+            if(!/^[a-z0-9:;]*$/i.test(String(o.text_sizes||''))) o.text_sizes='';
             return o; }
         function allowed(c){ if(!c||c.enabled===false||!c.headline) return false;
             var a=c.audience||'all'; if(a==='all') return true;
@@ -14146,20 +14147,21 @@ var Pin=(function(){
             // Small / Medium / Large — same scale the overlay bar already used.
             var k=(c.size==='s'?0.84:(c.size==='l'?1.18:1)); try{ w.style.setProperty('--lf-k',String(k)); }catch(_k){}
             w.style.background=S.back;
+            var _tsDef={h:40,l:22,b:19,u:22,n:17,p:52,e:22,f:22,q:19}, _ts={};
+            String(c.text_sizes||'').split(';').forEach(function(t){ var m=/^([a-z]+):(\d+)$/i.exec(t.trim()); if(m){ var n=+m[2]; if(n>=8&&n<=120) _ts[m[1]]=n; } });
+            function pts(key){ return Math.max(8,Math.round((_ts[key]!=null?_ts[key]:_tsDef[key])*k)); }
             var dot=(c.style==='amber'&&!c.secondary)?_pmInk(A):A;
-            var hi=(c.content_layout==='headline')?'':(c.highlights||[]).map(function(t){ return '<div><i style="background:'+dot+'"></i><span>'+esc(t)+'</span></div>'; }).join('');
-            var qr=(c.qr_enabled&&c.qr_url)?(function(){ var sv=qrSvg(c.qr_url,190); return sv?('<div class="lf-qr"><div class="lf-qr-box">'+sv+'</div>'+(c.qr_label?'<span>'+esc(c.qr_label)+'</span>':'')+'</div>'):''; })():'';
+            var hi=(c.content_layout==='headline')?'':(c.highlights||[]).map(function(t){ return '<div style="font-size:'+pts('u')+'px"><i style="background:'+dot+'"></i><span>'+esc(t)+'</span></div>'; }).join('');
+            var qr=(c.qr_enabled&&c.qr_url)?(function(){ var sv=qrSvg(c.qr_url,190); return sv?('<div class="lf-qr"><div class="lf-qr-box">'+sv+'</div>'+(c.qr_label?'<span style="font-size:'+pts('q')+'px">'+esc(c.qr_label)+'</span>':'')+'</div>'):''; })():'';
             // Designed artwork can sit behind the panels or replace them, with a tint so the words stay readable.
             // The whole picture is always shown. Zoom and the two offsets place it, and it may run past the panel edge.
             function art(u,z,ax,ay,cls){ if(!u) return '';
                 var br={light:0.82,medium:0.62,heavy:0.45}[c.art_scrim]||1;
                 return '<div class="lf-artwrap '+cls+'"><img class="lf-art" alt="" src="'+esc(u)+'" onerror="this.style.display=\'none\'" style="left:calc(50% + '+ax+'%);top:calc(50% + '+ay+'%);transform:translate(-50%,-50%) scale('+(z/100)+');filter:brightness('+br+')"/></div>'; }
-            function tx(x,y){ return (x||y)?(' style="transform:translate('+x+'%,'+y+'%)"'):''; }
             // "h:12,-4;l:0,8" says where each piece of writing sits, as a share of its panel
             var _pp={}; String(c.text_pos||'').split(';').forEach(function(t){ var m=/^([a-z]+):(-?\d+),(-?\d+)$/i.exec(t.trim()); if(m) _pp[m[1]]=[+m[2],+m[3]]; });
             function pp(k,extra){ var v=_pp[k], t=v?('transform:translate('+v[0]+'%,'+v[1]+'%);'):'';
                 return ' data-p="'+k+'" style="'+t+(extra||'')+'"'; }
-            var hl=(c.headline||'').length, hCls='lf-h'+(hl>52?' lf-h-xs':(hl>34?' lf-h-s':''));
             // Panel colour, then pictures (may overflow), then words on top so they stay readable.
             w.innerHTML='<div class="lf-side" style="background:'+S.side+'"></div>'+
                 '<div class="lf-bot" style="background:'+S.bot+'"></div>'+
@@ -14168,15 +14170,15 @@ var Pin=(function(){
                 '<div class="lf-tx" style="left:0;top:0;bottom:0;width:26%;color:'+sideTx+';'+(c.text_x||c.text_y?'transform:translate('+c.text_x+'%,'+c.text_y+'%);':'')+'">'+
                     ((only&&c.side_image)?'':(
                     (c.logo_url?'<img class="lf-logo" alt=""'+pp('g')+' src="'+esc(c.logo_url)+'" onerror="this.style.display=\'none\'"/>':'')+
-                    (function(){ var bg=_pmBadge(c,S.side); return bg?('<div class="lf-bw"'+pp('b')+'>'+bg+'</div>'):''; })()+
-                    '<div class="'+hCls+'"'+pp('h')+'>'+esc(c.headline||'')+'</div>'+
-                    (c.line?'<div class="lf-l"'+pp('l')+'>'+esc(c.line)+'</div>':'')+
+                    (function(){ var bg=_pmBadge(c,S.side); return bg?('<div class="lf-bw"'+pp('b','font-size:'+pts('b')+'px')+'>'+bg+'</div>'):''; })()+
+                    '<div class="lf-h"'+pp('h','font-size:'+pts('h')+'px')+'>'+esc(c.headline||'')+'</div>'+
+                    (c.line?'<div class="lf-l"'+pp('l','font-size:'+pts('l')+'px')+'>'+esc(c.line)+'</div>':'')+
                     (hi?'<div class="lf-hi'+(c.content_layout==='two_col'?' two':'')+'"'+pp('u')+'>'+hi+'</div>':'')))+
                     (qr?qr.replace('<div class="lf-qr">','<div class="lf-qr"'+pp('q')+'>'):'')+'</div>'+
                 '<div class="lf-tx lf-tx2" style="left:26%;right:0;bottom:0;height:22%;color:'+botTx+';flex-direction:row;align-items:center;justify-content:space-between;gap:calc(36px * var(--lf-k));padding:0 calc(48px * var(--lf-k));'+(c.text_x2||c.text_y2?'transform:translate('+c.text_x2+'%,'+c.text_y2+'%);':'')+'">'+
                     ((only&&c.bottom_image)?'':(
-                    '<div class="lf-ph"'+pp('p')+'>'+(c.label?'<small style="color:'+A+'">'+esc(c.label)+'</small>':'')+'<b style="color:'+A+'">'+esc(c.phone||'')+'</b></div>'+
-                    '<div class="lf-rt"'+pp('e')+'>'+esc(c.email||'')+(c.footer_note?'<br>'+esc(c.footer_note):'')+'</div>'))+'</div>'; }
+                    '<div class="lf-ph"'+pp('p')+'>'+(c.label?'<small style="color:'+A+';font-size:'+pts('n')+'px">'+esc(c.label)+'</small>':'')+'<b style="color:'+A+';font-size:'+pts('p')+'px">'+esc(c.phone||'')+'</b></div>'+
+                    '<div class="lf-rt"'+pp('e','font-size:'+pts('e')+'px')+'>'+esc(c.email||'')+(c.footer_note?'<br><span style="font-size:'+pts('f')+'px">'+esc(c.footer_note)+'</span>':'')+'</div>'))+'</div>'; }
         function lfShow(){ lfPaint(); var vp=$('view-player'); if(!vp||!lf) return; vp.classList.add('pm-lf-on'); lf.classList.add('pm-on');
             try{ var bk=_pmSurf(cfg).back, v=$('html5-player'); if(v) v.style.background=bk; vp.style.background=bk; }catch(_e){} }
         function lfHide(){ var vp=$('view-player'); if(vp) vp.classList.remove('pm-lf-on'); if(lf) lf.classList.remove('pm-on'); }
