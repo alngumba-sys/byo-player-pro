@@ -9313,19 +9313,20 @@ var Pin=(function(){
                 st.appendChild(o); held=true; }catch(_e){} }
         function closeBig(){ var o=document.getElementById('promo-big'); if(o&&o.parentNode) o.parentNode.removeChild(o); held=false; }
         function onKey(ev){ try{ if(!on&&!held&&!prev) return false; var k=ev.keyCode;
+                var _vp=$('view-player'), inPlayer=!!(_vp&&_vp.classList.contains('active-view'));
                 if(k===27||k===8||k===461||k===10009){ if(held) closeBig(); if(prev){ prev=false; lfHide(); var pb=document.getElementById('promo-bar'); if(pb&&pb.classList.contains('pm-prev')&&pb.parentNode) pb.parentNode.removeChild(pb); el=null; } if(on) hide(); return true; }
-                if((k===13||k===32)&&!held&&(cfg.qr_enabled&&cfg.qr_url)){ big(); return true; }
+                if((k===13||k===32)&&!held&&inPlayer&&(cfg.qr_enabled&&cfg.qr_url)){ big(); return true; }
             }catch(_e){} return false; }
         function start(){ push(); reset(); setInterval(tick,1000); setTimeout(fetchNow,6000); setInterval(fetchNow,3600e3);
             try{ document.addEventListener('keydown',function(ev){ if(onKey(ev)){ ev.preventDefault(); ev.stopPropagation(); } },true); }catch(_e){} }
         // Settings > About > Promo banner > Show it now: the same bar, over whatever is on screen, for its set seconds.
         function preview(){ try{ cfg=read();
-                prev=true; setTimeout(function(){ prev=false; }, Math.max(3,cfg.show_sec)*1000+800);
-                if(isLf()&&$('view-player')&&$('view-player').classList.contains('active-view')){ lfShow(); setTimeout(lfHide, Math.max(3,cfg.show_sec)*1000); return; }
+                prev=true;
+                if(isLf()&&$('view-player')&&$('view-player').classList.contains('active-view')){ lfShow(); setTimeout(function(){ lfHide(); prev=false; }, Math.max(3,cfg.show_sec)*1000); return; }
                 var st=$('stage')||document.body; var old=document.getElementById('promo-bar'); if(old&&old.parentNode) old.parentNode.removeChild(old);
                 el=null; var b=document.createElement('div'); b.id='promo-bar'; b.className='pm-prev'; b.setAttribute('aria-hidden','true'); st.appendChild(b); el=b; paint();
                 setTimeout(function(){ b.classList.add('pm-on'); },30);
-                setTimeout(function(){ b.classList.remove('pm-on'); setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); el=null; },600); }, Math.max(3,cfg.show_sec)*1000);
+                setTimeout(function(){ b.classList.remove('pm-on'); prev=false; setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); el=null; },600); }, Math.max(3,cfg.show_sec)*1000);
             }catch(_e){} }
         function aboutCard(){ try{ var box=document.querySelector('#about-box .sx-about'); if(!box||box.querySelector('.pm-about')) return; cfg=read();
                 var sec=document.createElement('section'); sec.className='sx-card pm-about';

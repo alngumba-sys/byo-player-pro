@@ -1,6 +1,6 @@
 {
-  "versionCode": 322,
-  "versionName": "3.37.138",
+  "versionCode": 323,
+  "versionName": "3.37.139",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "The promo banner no longer blanks the screen: the picture now stays visible beside it."
+  "notes": "The promo preview no longer takes over the OK button outside live TV."
 }
