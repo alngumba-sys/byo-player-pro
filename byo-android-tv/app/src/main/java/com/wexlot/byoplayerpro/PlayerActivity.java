@@ -1695,6 +1695,17 @@ public class PlayerActivity extends Activity {
         String s = c.optString("art_scrim", "none");
         return "light".equals(s) ? 0.82f : ("medium".equals(s) ? 0.62f : ("heavy".equals(s) ? 0.45f : 1f));
     }
+    /** "h:12,-4;l:0,8" says where each piece of writing sits, as a share of its panel. */
+    private void pmPiece(View v, String key, String spec, int W, int H) {
+        try { if (v == null || spec == null || spec.isEmpty()) return;
+            for (String part : spec.split(";")) {
+                String[] kv = part.trim().split(":"); if (kv.length != 2 || !kv[0].equals(key)) continue;
+                String[] xy = kv[1].split(","); if (xy.length != 2) continue;
+                int x = Integer.parseInt(xy[0].trim()), y = Integer.parseInt(xy[1].trim());
+                v.setTranslationX(W * x / 100f); v.setTranslationY(H * y / 100f); return;
+            }
+        } catch (Exception ignored) {}
+    }
     /** Move a panel's words by a share of the panel, so a picture over them can be worked around. */
     private void pmWordShift(View words, int px, int py, int W, int H) {
         try { if (words == null || (px == 0 && py == 0)) return;
@@ -1906,12 +1917,15 @@ public class PlayerActivity extends Activity {
         final LinearLayout side = new LinearLayout(this); side.setOrientation(LinearLayout.VERTICAL);
         side.setPadding(dp(22), dp(24), dp(22), dp(22));
         boolean sideText = !(artOnly && !sImg.isEmpty());
+        TextView lfb = null, hd = null, ln = null; LinearLayout bulletBox = null;
         if (sideText) {
-        TextView lfb = pmBadge(c, AMB, 11f, sideBg);
+        lfb = pmBadge(c, AMB, 11f, sideBg);
         if (lfb != null) { LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(-2, -2); lp2.bottomMargin = dp(9); side.addView(lfb, lp2); }
         int hlen = c.optString("headline").length();
-        TextView hd = pmText(c.optString("headline"), hlen > 52 ? 17f : (hlen > 34 ? 20f : 23f), sideTx, true); hd.setSingleLine(false); hd.setMaxLines(4); side.addView(hd, cLp(-1, -2, 0, 0, 0, 0, 8));
-        if (!c.optString("line").isEmpty()) { TextView ln = pmText(c.optString("line"), 12f, sideTx, false); ln.setSingleLine(false); ln.setMaxLines(4); side.addView(ln, cLp(-1, -2, 0, 0, 0, 0, 12)); }
+        hd = pmText(c.optString("headline"), hlen > 52 ? 17f : (hlen > 34 ? 20f : 23f), sideTx, true); hd.setSingleLine(false); hd.setMaxLines(4); side.addView(hd, cLp(-1, -2, 0, 0, 0, 0, 8));
+        if (!c.optString("line").isEmpty()) { ln = pmText(c.optString("line"), 12f, sideTx, false); ln.setSingleLine(false); ln.setMaxLines(4); side.addView(ln, cLp(-1, -2, 0, 0, 0, 0, 12)); }
+        bulletBox = new LinearLayout(this); bulletBox.setOrientation(LinearLayout.VERTICAL); side.addView(bulletBox, cLp(-1, -2, 0, 0, 0, 0, 0));
+        final LinearLayout bb = bulletBox;
         try { JSONArray hi = "headline".equals(clay) ? null : c.optJSONArray("highlights");
             boolean two = "two_col".equals(clay); LinearLayout pair = null;
             for (int i = 0; hi != null && i < hi.length() && i < 4; i++) {
@@ -1920,17 +1934,18 @@ public class PlayerActivity extends Activity {
                 dg.setColor(amber && !secSet ? ink : AMB); dg.setCornerRadius(dp(3)); dot.setBackground(dg);
                 r.addView(dot, new LinearLayout.LayoutParams(dp(6), dp(6)));
                 TextView t = pmText(hi.optString(i), two ? 11f : 12.5f, sideTx, true); r.addView(t, cLp(-2, -2, 0, 7, 0, 0, 0));
-                if (two) { if (i % 2 == 0) { pair = new LinearLayout(this); pair.setOrientation(LinearLayout.HORIZONTAL); side.addView(pair, cLp(-1, -2, 0, 0, 0, 0, 7)); }
+                if (two) { if (i % 2 == 0) { pair = new LinearLayout(this); pair.setOrientation(LinearLayout.HORIZONTAL); bb.addView(pair, cLp(-1, -2, 0, 0, 0, 0, 7)); }
                     pair.addView(r, new LinearLayout.LayoutParams(0, -2, 1f)); }
-                else side.addView(r, cLp(-1, -2, 0, 0, 0, 0, 7)); } } catch (Exception ignored) {}
+                else bb.addView(r, cLp(-1, -2, 0, 0, 0, 0, 7)); } } catch (Exception ignored) {}
         }
         View spacer = new View(this); side.addView(spacer, cLp(-1, 0, 1f, 0, 0, 0, 0));
+        LinearLayout qrBox = new LinearLayout(this); qrBox.setOrientation(LinearLayout.VERTICAL); side.addView(qrBox, cLp(-2, -2, 0, 0, 0, 0, 0));
         if (pmQrBm != null) {
             android.widget.ImageView qi = new android.widget.ImageView(this); qi.setImageBitmap(pmQrBm);
             android.graphics.drawable.GradientDrawable qb = new android.graphics.drawable.GradientDrawable(); qb.setColor(0xFFFFFFFF); qb.setCornerRadius(dp(7));
             qi.setBackground(qb); qi.setPadding(dp(5), dp(5), dp(5), dp(5));
-            side.addView(qi, cLp(dp(84), dp(84), 0, 0, 0, 0, 6));
-            if (!c.optString("qr_label").isEmpty()) side.addView(pmText(c.optString("qr_label"), 10.5f, sideTx, true), cLp(-2, -2, 0, 0, 0, 0, 0));
+            qrBox.addView(qi, cLp(dp(84), dp(84), 0, 0, 0, 0, 6));
+            if (!c.optString("qr_label").isEmpty()) qrBox.addView(pmText(c.optString("qr_label"), 10.5f, sideTx, true), cLp(-2, -2, 0, 0, 0, 0, 0));
         }
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
         int scW = Math.max(640, dm.widthPixels), scH = Math.max(360, dm.heightPixels);
@@ -1942,13 +1957,14 @@ public class PlayerActivity extends Activity {
         LinearLayout bot = new LinearLayout(this); bot.setOrientation(LinearLayout.HORIZONTAL); bot.setGravity(Gravity.CENTER_VERTICAL);
         bot.setPadding(dp(24), 0, dp(24), 0);
         boolean botText = !(artOnly && !bImg.isEmpty());
+        LinearLayout ph = null, rt = null;
         if (botText) {
-        LinearLayout ph = new LinearLayout(this); ph.setOrientation(LinearLayout.VERTICAL);
+        ph = new LinearLayout(this); ph.setOrientation(LinearLayout.VERTICAL);
         if (!c.optString("label").isEmpty()) { TextView lb = pmText(c.optString("label").toUpperCase(java.util.Locale.US), 9.5f, AMB, true); lb.setLetterSpacing(0.16f); ph.addView(lb); }
         if (!c.optString("phone").isEmpty()) ph.addView(pmText(c.optString("phone"), 27f, AMB, true));
         bot.addView(ph, cLp(-2, -2, 0, 0, 0, 0, 0));
         View gap = new View(this); bot.addView(gap, cLp(0, 1, 1f, 0, 0, 0, 0));
-        LinearLayout rt = new LinearLayout(this); rt.setOrientation(LinearLayout.VERTICAL); rt.setGravity(Gravity.END);
+        rt = new LinearLayout(this); rt.setOrientation(LinearLayout.VERTICAL); rt.setGravity(Gravity.END);
         if (!c.optString("email").isEmpty()) { TextView em = pmText(c.optString("email"), 13f, botTx, true); em.setGravity(Gravity.END); rt.addView(em); }
         if (!c.optString("footer_note").isEmpty()) { TextView fn = pmText(c.optString("footer_note"), 12f, botTx, false); fn.setGravity(Gravity.END); rt.addView(fn); }
         bot.addView(rt, cLp(-2, -2, 0, 0, 0, 0, 0));
@@ -1963,6 +1979,12 @@ public class PlayerActivity extends Activity {
         // the words can be nudged out from under the picture
         pmWordShift(side, c.optInt("text_x", 0), c.optInt("text_y", 0), Math.round(scW * 0.26f), scH);
         pmWordShift(bot, c.optInt("text_x2", 0), c.optInt("text_y2", 0), scW - Math.round(scW * 0.26f), Math.round(scH * 0.22f));
+        // each piece of writing where it was put
+        String tp = c.optString("text_pos", "");
+        int sw = Math.round(scW * 0.26f), bw = scW - sw, bh = Math.round(scH * 0.22f);
+        pmPiece(lfb, "b", tp, sw, scH); pmPiece(hd, "h", tp, sw, scH); pmPiece(ln, "l", tp, sw, scH);
+        pmPiece(bulletBox, "u", tp, sw, scH); pmPiece(qrBox, "q", tp, sw, scH);
+        pmPiece(ph, "p", tp, bw, bh); pmPiece(rt, "e", tp, bw, bh);
 
         addContentView(pmLf, new FrameLayout.LayoutParams(-1, -1));
         pmLfFit();
