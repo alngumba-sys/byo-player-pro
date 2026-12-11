@@ -1,6 +1,6 @@
 {
-  "versionCode": 320,
-  "versionName": "3.37.136",
+  "versionCode": 321,
+  "versionName": "3.37.137",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Promo banner: style, colour, corners, border, position and size from the console, plus preview on a chosen TV"
+  "notes": "Promo banner: L-frame layout, QR code, panel artwork, targeting and a live preview in the console"
 }
