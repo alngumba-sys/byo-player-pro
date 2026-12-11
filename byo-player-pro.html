@@ -801,6 +801,23 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   #stage.ui-c .uc-sp-hero .uc-sp-team:only-child > span:last-child { -webkit-line-clamp:4; }
   #stage.ui-c .uc-sp-hero .uc-sp-teams.uc-long .uc-sp-team { font-size:34px !important; }
   #stage.ui-c .uc-sp-hero .uc-sp-teams.uc-xlong .uc-sp-team { font-size:28px !important; }
+  /* League pages on a TV: fixtures and results were sized for a laptop. */
+  #stage.ui-c .bl-h { font-size:34px !important; }
+  #stage.ui-c .bl-hs { font-size:22px !important; }
+  #stage.ui-c .ls-match { gap:24px !important; padding:18px 26px !important; }
+  #stage.ui-c .lm-when { width:168px !important; padding-right:18px !important; gap:4px; }
+  #stage.ui-c .lm-day { font-size:21px !important; }
+  #stage.ui-c .lm-time { font-size:32px !important; }
+  #stage.ui-c .lm-ft { font-size:20px !important; }
+  #stage.ui-c .lm-live { font-size:19px !important; padding:2px 10px !important; }
+  #stage.ui-c .lm-when .ls-min { font-size:27px !important; }
+  #stage.ui-c .lm-teams { gap:8px !important; }
+  #stage.ui-c .lm-t { font-size:29px !important; gap:16px !important; }
+  #stage.ui-c .lm-t .ls-crest { width:40px !important; height:40px !important; }
+  #stage.ui-c .lm-s { font-size:29px !important; }
+  #stage.ui-c .lm-where { font-size:21px !important; margin-top:6px !important; gap:10px !important; }
+  #stage.ui-c .lm-where svg { width:22px !important; height:22px !important; }
+  #stage.ui-c .lm-side svg { width:26px !important; height:26px !important; }
   #stage.ui-c .uc-sp .uc-sp-lh { padding:8px 0 2px !important; font-size:20px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--fg-dim); margin:0 !important; }
   #stage.ui-c .uc-sp .uc-sp-row { display:flex; align-items:center; gap:0; min-height:72px; box-sizing:border-box; padding:0 26px !important; border-radius:12px; background:#22252b; }
   #stage.ui-c .uc-sp .uc-sp-rt { flex:0 0 120px; font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:28px !important; font-weight:700; color:var(--accent) !important; }
@@ -2402,6 +2419,7 @@ body { margin:0; background:var(--page-bg); color:var(--chrome-fg); font-family:
 /* Promo banner: advert strip over the picture in the built-in player. Never focusable, never blocks the remote. */
 #promo-bar { position:absolute; left:96px; right:96px; bottom:54px; height:136px; z-index:30; display:flex; align-items:stretch; border-radius:18px; overflow:hidden; background:#ffb020; color:#1d1300; box-shadow:0 18px 60px rgba(0,0,0,.6); pointer-events:none; opacity:0; transform:translateY(60px); transition:opacity .45s ease, transform .45s ease; visibility:hidden; }
 #promo-bar.pm-on { opacity:1; transform:none; visibility:visible; }
+#promo-bar.pm-prev { position:fixed; left:96px; right:96px; bottom:54px; z-index:220; }
 #promo-bar .pm-brand { background:#17191d; color:#f5f5f3; display:flex; align-items:center; gap:18px; padding:0 34px; flex:0 0 auto; font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:42px; font-weight:700; white-space:nowrap; }
 #promo-bar .pm-brand img { width:68px; height:68px; object-fit:contain; }
 #promo-bar .pm-mid { flex:1; min-width:0; padding:0 32px; display:flex; flex-direction:column; justify-content:center; }
@@ -9172,9 +9190,24 @@ var Pin=(function(){
                 if(played>=nextAt&&!busy){ paint(); on=true; hideAt=played+cfg.show_sec; el.classList.add('pm-on'); uicNote('promo banner shown'); }
             }catch(_e){} }
         function start(){ push(); reset(); setInterval(tick,1000); setTimeout(fetchNow,6000); setInterval(fetchNow,3600e3); }
-        return { start:start, refresh:fetchNow, _state:function(){ return { cfg:cfg, played:played, nextAt:nextAt, on:on }; }, _set:function(p,n){ played=p; if(n!=null) nextAt=n; }, _tick:tick };
+        // Settings > About > Promo banner > Show it now: the same bar, over whatever is on screen, for its set seconds.
+        function preview(){ try{ cfg=read(); var st=$('stage')||document.body; var old=document.getElementById('promo-bar'); if(old&&old.parentNode) old.parentNode.removeChild(old);
+                el=null; var b=document.createElement('div'); b.id='promo-bar'; b.className='pm-prev'; b.setAttribute('aria-hidden','true'); st.appendChild(b); el=b; paint();
+                setTimeout(function(){ b.classList.add('pm-on'); },30);
+                setTimeout(function(){ b.classList.remove('pm-on'); setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); el=null; },600); }, Math.max(3,cfg.show_sec)*1000);
+            }catch(_e){} }
+        function aboutCard(){ try{ var box=document.querySelector('#about-box .sx-about'); if(!box||box.querySelector('.pm-about')) return; cfg=read();
+                var sec=document.createElement('section'); sec.className='sx-card pm-about';
+                sec.innerHTML='<div class="sx-card-head"><span class="sx-ic">'+icon('i-live')+'</span><div class="sx-ht"><b>Promo banner</b><span>'+
+                    (cfg.enabled===false?'Switched off.':('Shows for '+cfg.show_sec+' seconds after '+(cfg.first_min>0?cfg.first_min:cfg.every_min)+' minutes of watching, then every '+cfg.every_min+' minutes. '+(cfg.audience==='trial'?'Free trials only.':'Everyone.')))+
+                    '</span></div></div>'+(function(){ var lg=''; try{ lg=(window.ByoAndroid&&ByoAndroid.promoLog)?ByoAndroid.promoLog():''; }catch(_l){} return lg?'<div class="sxa-issue">On this TV: '+esc(lg)+'</div>':''; })()+'<div class="settings-actions"><button class="s-btn primary" id="pm-prev-btn" data-focusable="true" tabindex="0">Show it now</button></div>';
+                box.appendChild(sec);
+                var b=sec.querySelector('#pm-prev-btn'); if(b) b.addEventListener('click',function(){ preview(); });
+            }catch(_e){} }
+        return { start:start, refresh:fetchNow, preview:preview, aboutCard:aboutCard, _state:function(){ return { cfg:cfg, played:played, nextAt:nextAt, on:on }; }, _set:function(p,n){ played=p; if(n!=null) nextAt=n; }, _tick:tick };
     })();
     try{ Promo.start(); }catch(_e){}
+    var _uicRAb=renderAbout; renderAbout=function(){ var r=_uicRAb.apply(this,arguments); try{ Promo.aboutCard(); }catch(_e){} return r; };
     // Guide rows that are still waiting for programmes: fill each one in place when its programmes arrive, and ask for
     // the programmes of rows on or near the screen (the first draw only asks for the first 60 channels).
     function guideLive(){ try{ var gv=$('view-guide'); if(!gv||!gv.classList.contains('active-view')||typeof LiveEpg==='undefined') return;
@@ -9462,6 +9495,17 @@ var Pin=(function(){
             more2.forEach(function(ev){ var c2=chan(ev); row(ev, evStatus(ev)==='live'?'Live':clock(ev), (ev.competition||ev.sport||'')+(c2?'. '+c2:''), R); }); }
         var oh=body.querySelector('.sports-hero'); if(oh) oh.style.display='none';
         body.insertBefore(wrap, body.firstChild); }
+    // A league page used to open part-scrolled, with the Sports heading cut in half under the top bar, because the
+    // remote was sent to the first fixture. It now opens at the top with Back under the remote.
+    var _ucSsnWas;
+    function uicSsnTop(){ try{ var b=$('sports-body'); if(!b) return;
+            var tops=[b, b.parentNode, document.querySelector('#view-sports .scroll-body')];
+            function top0(){ tops.forEach(function(x){ try{ if(x&&x.scrollTop) x.scrollTop=0; }catch(_s){} }); }
+            top0(); var f=b.querySelector('.ssn-back')||b.querySelector('.uc-h2'); if(f) Nav.setFocus(f); top0(); }catch(_e){} }
+    var _uicRSB0=renderSportsBody; renderSportsBody=function(){ var r=_uicRSB0.apply(this,arguments);
+        try{ if(uiC()){ var cur=(typeof sportsSeason!=='undefined')?sportsSeason:null;
+            if(cur!==_ucSsnWas){ _ucSsnWas=cur; [50,260].forEach(function(t){ setTimeout(uicSsnTop,t); }); } } }catch(_e){}
+        return r; };
     var _uicRSB=renderSportsBody; renderSportsBody=function(){ var r=_uicRSB.apply(this,arguments); if(uiC()){ try{ uicSports(); }catch(_u){} } return r; };
     // Guide info panel (new look): the programme under the highlight, named in full above the grid, where a
     // narrow cell cuts its title short.

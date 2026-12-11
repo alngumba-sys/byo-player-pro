@@ -1,6 +1,6 @@
 {
-  "versionCode": 318,
-  "versionName": "3.37.134",
+  "versionCode": 319,
+  "versionName": "3.37.135",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Sports: club-colour match hero, Later today beside it, competitions list and Finished today removed"
+  "notes": "League fixtures at TV size, league pages open at the top, promo banner preview and a report of what the TV did"
 }

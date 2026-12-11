@@ -1639,10 +1639,11 @@ public class PlayerActivity extends Activity {
     private LinearLayout pmView; private JSONObject pmCfg; private long pmPlayed = 0, pmNextAt = 0, pmHideAt = 0; private boolean pmOn = false;
     private android.graphics.drawable.GradientDrawable pmBg(int color, float l, float r) { android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setColor(color); g.setCornerRadii(new float[]{ l, l, r, r, r, r, l, l }); return g; }
     private TextView pmText(String t, float sp, int color, boolean bold) { TextView v = new TextView(this); v.setText(t == null ? "" : t); v.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); v.setTextColor(color); v.setSingleLine(true); v.setEllipsize(android.text.TextUtils.TruncateAt.END); v.setIncludeFontPadding(false); if (bold) v.setTypeface(Typeface.DEFAULT_BOLD); return v; }
+    private void pmLog(String m) { try { getSharedPreferences("byo_ui", MODE_PRIVATE).edit().putString("promo_log", m).apply(); } catch (Exception ignored) {} }
     private void promoInit() {
         try {
-            String js = getSharedPreferences("byo_ui", MODE_PRIVATE).getString("promo", ""); if (js == null || js.isEmpty()) return;
-            JSONObject c = new JSONObject(js); if (!c.optBoolean("show", false) || c.optString("headline").isEmpty()) return;
+            String js = getSharedPreferences("byo_ui", MODE_PRIVATE).getString("promo", ""); if (js == null || js.isEmpty()) { pmLog("no settings reached the player"); return; }
+            JSONObject c = new JSONObject(js); if (!c.optBoolean("show", false) || c.optString("headline").isEmpty()) { pmLog("switched off for this TV"); return; }
             final int AMB = 0xFFFFB020, INK = 0xFF1D1300, GRAPH = 0xFF17191D, TXT = 0xFFF5F5F3; float rad = dp(9);
             pmView = new LinearLayout(this); pmView.setOrientation(LinearLayout.HORIZONTAL); pmView.setFocusable(false); pmView.setClickable(false); pmView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
             if (Build.VERSION.SDK_INT >= 21) pmView.setElevation(dp(12));
@@ -1670,10 +1671,11 @@ public class PlayerActivity extends Activity {
             pmCfg = c; int first = c.optInt("first_min", 0), every = Math.max(1, c.optInt("every_min", 20));
             pmNextAt = (first > 0 ? first : every) * 60L; pmPlayed = 0;
             h.postDelayed(pmTick, 1000);
-        } catch (Exception ignored) { pmCfg = null; }
+            pmLog("ready: first after " + (pmNextAt / 60) + " min, waiting");
+        } catch (Exception e) { pmCfg = null; pmLog("could not build it: " + e); }
     }
     private boolean pmBusy() { return (lookC && cShown()) || (!lookC && view != null && view.isControllerFullyVisible()) || epPanelShowing() || upNextShowing() || unavailableShown || inPip; }
-    private void promoShow() { if (pmView == null) return; pmOn = true; pmHideAt = pmPlayed + Math.max(5, pmCfg.optInt("show_sec", 12));
+    private void promoShow() { if (pmView == null) return; pmOn = true; pmLog("shown after " + pmPlayed + " s of playing"); pmHideAt = pmPlayed + Math.max(5, pmCfg.optInt("show_sec", 12));
         pmView.setAlpha(0f); pmView.setTranslationY(dp(40)); pmView.setVisibility(View.VISIBLE); pmView.animate().alpha(1f).translationY(0).setDuration(450).start();
         try { if (view != null && view.getSubtitleView() != null) view.getSubtitleView().setBottomPaddingFraction(0.2f); } catch (Exception ignored) {} }
     private void promoHide() { if (pmView == null) return; pmOn = false; pmNextAt = pmPlayed + Math.max(1, pmCfg.optInt("every_min", 20)) * 60L;
@@ -1684,6 +1686,7 @@ public class PlayerActivity extends Activity {
         try { boolean playing = player != null && player.isPlaying(), busy = pmBusy();
             if (pmOn) { if (!playing || busy || pmPlayed >= pmHideAt) promoHide(); else pmPlayed++; return; }
             if (!playing) return; pmPlayed++;
+            if (pmPlayed == pmNextAt && busy) pmLog("due at " + pmPlayed + " s but the on-screen panels were open");
             if (pmPlayed >= pmNextAt && !busy) promoShow();
         } catch (Exception ignored) {} } };
 
