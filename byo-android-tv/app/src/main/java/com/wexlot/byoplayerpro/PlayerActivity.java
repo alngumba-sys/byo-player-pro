@@ -611,9 +611,19 @@ public class PlayerActivity extends Activity {
         qualities.clear(); qualities.add(new Q("Original", c.url, c.bitrate > 0 ? c.bitrate : Long.MAX_VALUE)); qIndex = 0;
         try { if (c.quals != null) for (int i = 0; i < c.quals.length(); i++) { JSONObject q = c.quals.getJSONObject(i);
             qualities.add(new Q(q.optString("label"), q.optString("url"), q.optLong("bitrate"))); } } catch (Exception ignored) {}
-        load(c.url, 0);
+        if (lookC && live && player != null) {
+            // New look: drop the old channel at once (picture and connection), then open the one the highlight rests on.
+            // Quick presses through the list only open the last one.
+            try { player.stop(); player.clearMediaItems(); } catch (Exception ignored) {}
+            if (errorText != null) errorText.setVisibility(View.GONE); unavailableShown = false;
+            if (spinner != null) spinner.setVisibility(View.VISIBLE);
+            h.removeCallbacks(zapLoad); h.postDelayed(zapLoad, 350);
+        } else load(c.url, 0);
         view.showController(); cShow();
     }
+    private final Runnable zapLoad = new Runnable() { @Override public void run() {
+        if (finishing || player == null || channels.isEmpty() || chIndex < 0 || chIndex >= channels.size()) return;
+        load(channels.get(chIndex).url, 0); } };
 
     // ---------------------------------------------------------------- quality menu
 

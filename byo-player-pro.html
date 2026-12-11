@@ -563,6 +563,12 @@ body.ui-c-on #refov button:not(#refok):not(#refno) { color:#ffb020 !important; }
   .stage.ui-c #home-body.uc-home2 .uc-oc { justify-content:space-between; }
   .stage.ui-c #home-body.uc-home2 .uc-nl .poster-card .p-title { white-space:normal !important; overflow:visible !important; text-overflow:clip !important; line-height:1.25; }
   .stage.ui-c #home-body.uc-home2 .uc-tc-r { max-width:260px; }
+  /* Sport cards keep one height whatever the title length: a title takes two rows at most, the right side stays narrow. */
+  .stage.ui-c #home-body.uc-home2 .uc-tc { height:132px; overflow:hidden; }
+  .stage.ui-c #home-body.uc-home2 .uc-tc-m span { display:-webkit-box !important; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden !important; }
+  .stage.ui-c #home-body.uc-home2 .uc-tc-m > div:only-child { font-size:25px; }
+  .stage.ui-c #home-body.uc-home2 .uc-tc-m > div:not(:only-child) span { -webkit-line-clamp:1; }
+  .stage.ui-c #home-body.uc-home2 .uc-tc-r { max-width:210px; flex:0 1 210px; min-width:0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
   .stage.ui-c .uc-hr { display:block; padding-top:12px; margin-bottom:26px; }
   .stage.ui-c .uc-mt { display:flex; gap:44px; align-items:flex-start; padding:6px 0 40px; }
   .stage.ui-c .uc-mt-l { flex:0 0 560px; box-sizing:border-box; padding-right:44px; border-right:1px solid #30343c; display:flex; flex-direction:column; gap:14px; min-height:calc(100vh - 300px); }
@@ -2363,6 +2369,12 @@ body { margin:0; background:var(--page-bg); color:var(--chrome-fg); font-family:
 .splash-status { font-size:20px; color:var(--fg-dim); min-height:26px; }
 @keyframes bootpop { 0%{ transform:scale(.6); opacity:0; } 70%{ transform:scale(1.08); } 100%{ transform:scale(1); opacity:1; } }
 @keyframes bootload { 0%{ width:6%; } 60%{ width:72%; } 100%{ width:100%; } }
+/* One start-up screen for everyone, from the very first frame: graphite with the yellow loading line. */
+.splash { background:#17191d !important; }
+.splash .splash-bar { background:#30343c !important; }
+.splash .splash-bar > i { background:#ffb020 !important; }
+.splash .wz-ver-static { display:none !important; }
+.splash .splash-tag, .splash .splash-status { color:#b3b6bc !important; }
 @media (prefers-reduced-motion: reduce){ .splash-logo .sp-mark{ animation:none; } .splash-bar > i{ animation:none; width:100%; } .splash{ transition:none; } }
 
 /* avatar chooser */
@@ -3118,6 +3130,16 @@ body { margin:0; background:var(--page-bg); color:var(--chrome-fg); font-family:
                             <h3><span class="ic"><svg><use href="#i-grid"/></svg></span>Playlists</h3>
                             <p class="sec-sub">Your saved playlists. Select one to make it active, or add a new one.</p>
                             <div id="playlist-current" class="pl-current"></div>
+                            <div id="lib-refresh-box" style="margin:24px 4px 0">
+                                <p class="sec-sub" style="margin-bottom:12px">Refresh library (channels, movies and series):</p>
+                                <div class="seg" id="lib-refresh-seg" style="margin-bottom:10px">
+                                    <button class="seg-btn" data-lr="start" data-focusable="true" tabindex="0">Every start</button>
+                                    <button class="seg-btn" data-lr="day" data-focusable="true" tabindex="0">Daily</button>
+                                    <button class="seg-btn" data-lr="week" data-focusable="true" tabindex="0">Weekly</button>
+                                    <button class="seg-btn" data-lr="manual" data-focusable="true" tabindex="0">Only when I press Reload</button>
+                                </div>
+                                <p class="sec-sub" id="lib-refresh-note" style="margin:0;opacity:.85"></p>
+                            </div>
                             <div class="row-title" style="font-size:22px;margin:24px 4px 14px">Saved playlists</div>
                             <div id="playlist-list" class="pl-list"></div>
                             <div class="settings-actions"><button class="s-btn primary" id="pl-add" data-focusable="true" tabindex="0"><span class="ic"><svg><use href="#i-plus2"/></svg></span>Add a new playlist</button></div>
@@ -8949,7 +8971,7 @@ var Pin=(function(){
                 evs.forEach(function(e){ var ft=String(fmtEvTime(e.start)), m=ft.match(/\d{1,2}[:.]\d{2}(\s?[ap]m)?/i), ch=primaryChannel(e), isL=evStatus(e)==='live';
                     var el=document.createElement('div'); el.className='uc-tc'; el.setAttribute('data-focusable','true'); el.tabIndex=0;
                     el.innerHTML='<div class="uc-tc-t">'+esc(isL?(e.minute||'Live'):(m?m[0]:ft))+'</div><div class="uc-tc-m">'+((e.home&&e.away)?('<div>'+teamAvatarHTML(e.home,e.homeT,'sp-av uc-tc-av')+'<span>'+esc(e.home)+'</span></div><div>'+teamAvatarHTML(e.away,e.awayT,'sp-av uc-tc-av')+'<span>'+esc(e.away)+'</span></div>'):('<div><span>'+esc(e.title||'')+'</span></div>'))+'</div>'+
-                        '<div class="uc-tc-r">'+esc(e.competition||e.sport||'')+(ch?'<br>'+esc(uicChan(ch.name).name):'')+'</div>';
+                        '<div class="uc-tc-r">'+(function(){ var cp=String(e.competition||e.sport||''), tt=String(e.title||'').toLowerCase(); if(cp&&!(e.home&&e.away)&&tt.indexOf(cp.toLowerCase().split(/\s+/).slice(0,3).join(' '))===0) cp=''; var cn=ch?uicChan(ch.name).name:''; return esc(cp)+(cp&&cn?'<br>':'')+esc(cn); })()+'</div>';
                     el.addEventListener('click',function(){ openSportEvent(e); }); g2.appendChild(el); }); R.appendChild(g2); } }catch(_t){}
         try{ var nm=(S.movies||[]).slice(0,7); if(nm.length){ head('New in your library','Newest titles first'); var g3=document.createElement('div'); g3.className='uc-nl'; nm.forEach(function(m){ g3.appendChild(moviePoster(m)); }); R.appendChild(g3); } }catch(_n){}
         // Nothing for the right side yet (the library is still coming in): the logo pulses in grey with "Loading..." under it.
@@ -9067,6 +9089,12 @@ var Pin=(function(){
                     if(h) h.textContent='One picture at a time on this connection';
                     if(p) p.textContent=nm+' is already playing the other picture, and most provider plans allow 1 stream at a time. Choose Change channel, then pick Movies or Series, or a channel from another connection.';
                     uicNote('multi-view: picture '+(i+1)+' refused, same connection already in use'); } } }catch(_e){} return r; };
+    // Settings > Playlists > Refresh library: how often the saved library is refreshed at start (read by multi.js).
+    function libRefreshDraw(){ try{ var cur=(Store.settings&&Store.settings.libRefresh)||'week';
+            [].forEach.call(document.querySelectorAll('#lib-refresh-seg .seg-btn'),function(b){ b.classList.toggle('seg-on', b.getAttribute('data-lr')===cur); });
+            var n=$('lib-refresh-note'); if(n) n.textContent={ start:'The app opens from the saved library, then downloads a fresh one in the background at every start.', day:'The app opens from the saved library. It downloads a fresh one in the background when the saved one is over a day old.', week:'The app opens from the saved library. It downloads a fresh one in the background when the saved one is over a week old.', manual:'The app always opens from the saved library and never downloads on its own. New channels and titles from your provider appear after you press Reload library.' }[cur]||''; }catch(_e){} }
+    (function(){ try{ [].forEach.call(document.querySelectorAll('#lib-refresh-seg .seg-btn'),function(b){ b.addEventListener('click',function(){ if(!Store.settings) Store.settings={}; Store.settings.libRefresh=b.getAttribute('data-lr'); Store.save(); libRefreshDraw(); uicNote('refresh library set to '+Store.settings.libRefresh); }); }); }catch(_e){}
+        [0,800,3000].forEach(function(t){ setTimeout(libRefreshDraw,t); }); })();
     function uicNote(m){ try{ if(window.ByoAndroid&&ByoAndroid.crumb) ByoAndroid.crumb(String(m)); }catch(_e){} }
     // Multi-View opened from the player: for a few seconds, nothing but a key press may move the app off it. Whatever
     // tries is written to the TV's "Last steps" so it can be found.

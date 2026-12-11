@@ -37,7 +37,9 @@
         // After a full load the library is kept on the TV (IndexedDB). On the next launch it is shown
         // straight away; it is only downloaded again when the copy is more than 6 hours old, and then
         // quietly in the background, swapped in when you are not in the middle of browsing.
-        var SNAP_MAX_AGE=24*3600e3, lastKeyAt=0;
+        var lastKeyAt=0;
+        // How old the saved library may get before a quiet refresh at start. Settings > Playlists > Refresh library.
+        function snapMaxAge(){ var v=''; try{ v=st().libRefresh||''; }catch(_e){} return v==='start'?0:v==='day'?24*3600e3:v==='manual'?Infinity:7*24*3600e3; }
         try{ document.addEventListener('keydown',function(){ lastKeyAt=Date.now(); },true); document.addEventListener('pointerdown',function(){ lastKeyAt=Date.now(); },true); }catch(_e){}
         var Snap={
             open:function(cb){ try{ if(!window.indexedDB) return cb(null); var r=indexedDB.open('byo_lib',1); r.onupgradeneeded=function(){ try{ r.result.createObjectStore('snap'); }catch(_e){} }; r.onsuccess=function(){ cb(r.result); }; r.onerror=function(){ cb(null); }; r.onblocked=function(){ cb(null); }; }catch(e){ cb(null); } },
@@ -943,11 +945,11 @@
                     S.live=d.live; S.movies=d.movies||[]; S.series=d.series||[]; S.replay=[]; S.emby=null; S.xtream=fx;
                     S._libLoading=false; S._libFailed=false; S._libFromSaved=true;
                     S._libHead=false;
-                    var ageMin=Math.round((Date.now()-(v.at||0))/60000); S._snapAt=v.at||0; var fresh=Date.now()-(v.at||0)<SNAP_MAX_AGE;
+                    var ageMin=Math.round((Date.now()-(v.at||0))/60000); S._snapAt=v.at||0; var fresh=Date.now()-(v.at||0)<snapMaxAge();
                     libLog('opened saved copy: read '+tRead+'ms, parse '+(Date.now()-t1)+'ms, '+(v.json.length/1048576).toFixed(1)+' MB, '+ageMin+' min old');
                     try{ renderAll(); }catch(_e){} try{ window.__byoLibTick&&window.__byoLibTick(); }catch(_e){}
-                    if(!mixed&&Date.now()-(v.at||0)<SNAP_MAX_AGE) return;           // recent enough: no download at all
-                    libLog(mixed&&Date.now()-(v.at||0)<SNAP_MAX_AGE?'library kept on screen; signing in to the other connections in the background':'copy older than 24h; refreshing quietly in the background');
+                    if(!mixed&&Date.now()-(v.at||0)<snapMaxAge()) return;           // recent enough: no download at all
+                    libLog(mixed&&Date.now()-(v.at||0)<snapMaxAge()?'library kept on screen; signing in to the other connections in the background':'saved copy is due for a refresh (setting: '+(st().libRefresh||'week')+'); refreshing quietly in the background');
                     setTimeout(function(){ reload({ quiet:true, silent:true, refresh:true, keepSnap:(mixed&&fresh), keepFilters:true, noRetry:false, only:on()?null:list[0], noPublish:true }); }, 8000);
                 }catch(e){ if(!started){ started=true; clearTimeout(giveUp); } S._libFromSnapWait=false; libLog('saved copy could not be read ('+(e&&e.message||'bad data')+'); downloading'); bootLoad(); } }); }
         function bootLoad(){ try{ var tb=Date.now(); libLog('downloading library from provider');

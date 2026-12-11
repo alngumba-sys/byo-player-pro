@@ -1,6 +1,6 @@
 {
-  "versionCode": 314,
-  "versionName": "3.37.130",
+  "versionCode": 315,
+  "versionName": "3.37.131",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Multi-View: second picture can be a movie or episode, pictures spread across connections, clearer message when a connection is busy"
+  "notes": "Player switches channel at once on Up and Down, one start-up screen, Refresh library setting, sport cards keep one height"
 }
