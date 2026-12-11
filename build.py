@@ -263,7 +263,7 @@ s=s.replace(_pc, """    function playContent(url,title,sub,opts){ opts=opts||{};
                 if(__alt.length){ __tr.push(__alt[0]); var __o={}; for(var __k in opts) __o[__k]=opts[__k]; __o.__tried=__tr; delete __o._noNative; setToast('Trying another source for '+(title||'this channel')+'\u2026'); playContent(__alt[0],title,sub,__o); return; }
                 var __geo=/\u24BC/.test(title||''), __ne=window.__byoNativeErr||'', __403=/HTTP 40[13]|HTTP 451/.test(__ne);
                 var __msg=(__403?"The channel's server refused the connection from here":(__geo?"Your playlist marks this channel \u24BC (region-locked)":"This channel isn't sending any video right now"))+(__geo||__403?". It may only play in its home country, or through a VPN set to that country.":". Try again, or pick another channel.")+(__ne?(" (Details: "+__ne+")"):"");
-                showPlayerError({message:__msg,_rechecked:true}); }catch(_e){} },opts.__quickFail?12000:45000); }
+                showPlayerError({message:__msg,_rechecked:true}); }catch(_e){} },opts.__quickFail?8000:45000); }
         if(window.ByoAndroid&&ByoAndroid.playNativeAll&&!opts._noNative){
             try{
                 var nurl=url, isLive=(opts.type==='live');
@@ -353,7 +353,7 @@ native_js = r"""<script id="rp-native">window.__byoNativeResult=function(status,
    if(o.type==='live'&&window.__byoAltSources&&window.__byoPlayWeb){ var tried=(o.__tried||[]).slice(); if(tried.indexOf(c.url)<0) tried.push(c.url);
      var alts=(window.__byoAltSources(c.title,c.url,'live')||[]).filter(function(u){ return tried.indexOf(u)<0; });
      if(alts.length){ tried.push(alts[0]); o.__tried=tried; delete o._noNative; try{ window.__byoToast&&window.__byoToast('Trying another source for '+(c.title||'this channel')+'\u2026'); }catch(_e){} window.__byoPlayWeb(alts[0],c.title,c.sub,o); return; } }
-   o._noNative=true; if(o.type==='live'&&/HTTP 4\d\d/.test(String(nerr||''))) o.__quickFail=true; if(window.__byoPlayWeb) window.__byoPlayWeb(c.url,c.title,c.sub,o); return; }
+   o._noNative=true; if(o.type==='live') o.__quickFail=true; if(window.__byoPlayWeb) window.__byoPlayWeb(c.url,c.title,c.sub,o); return; }
  if(c.chIds&&chIdx!=null&&c.chIds[chIdx]){ try{ Store.cfg.lastChannelId=c.chIds[chIdx]; Store.save(); }catch(e){} }
  var key=c.opts.key; if(key&&durMs>0&&(c.opts.type==='movie'||c.opts.type==='episode')){ var pos=posMs/1000, dur=durMs/1000, pct=pos/dur;
    if(pct>0.97||status==='ended'){ Store.clearResume(key); if(Store.markWatched) Store.markWatched(key); }
@@ -671,7 +671,7 @@ _rep("            this.hls.on(window.Hls.Events.ERROR,function(e,d){ if(!d) retu
      "            this.hls.on(window.Hls.Events.ERROR,function(e,d){ if(!d) return;\n                if(d.fatal&&(d.details==='bufferAddCodecError'||d.details==='bufferIncompatibleCodecsError'||/HEVC|codec/i.test(String(d.reason||(d.error&&d.error.message)||'')))){ s.cb.onError&&s.cb.onError('UNPLAYABLE:This channel is in H.265 (HEVC) video, which this browser cannot play. Try Chrome or Safari on a Mac, Microsoft Edge, or the Android app.'); return; }\n                if(d.fatal){", 'hevcmsg')
 # A file the browser itself refuses (code 4: format/codec not supported) never comes good by retrying: say so at once.
 _rep("            this._onNativeErr=function(){ if(self2.current&&self2.current.url!==url) return;",
-     "            this._onNativeErr=function(){ if(self2.current&&self2.current.url!==url) return;\n                try{ if(!window.ByoDesktop&&v.error&&v.error.code===4&&!(v.currentTime>0)){ s.cb.onError&&s.cb.onError('UNPLAYABLE:'+(/\\.(mkv|avi|mpg|mpeg|wmv|flv)(\\?|$)/i.test(url)?'This title is in a file format (often MKV with Dolby audio) that web browsers cannot play. It plays in the BYO Player Android app on your TV or phone.':'This web browser cannot play this stream. It plays in the BYO Player Android app on your TV or phone.')); return; } }catch(_e){}", 'fmtfatal')
+     "            this._onNativeErr=function(){ if(self2.current&&self2.current.url!==url) return;\n                try{ if(!window.ByoDesktop&&v.error&&v.error.code===4&&!(v.currentTime>0)){ s.cb.onError&&s.cb.onError('UNPLAYABLE:'+(/\\.(mkv|avi|mpg|mpeg|wmv|flv)(\\?|$)/i.test(url)?(window.ByoAndroid?'This title is in a format this TV cannot play.':'This title is in a file format (often MKV with Dolby audio) that web browsers cannot play. It plays in the BYO Player Android app on your TV or phone.'):(window.ByoAndroid?'It may be off air, or sent in a format this TV cannot show. Try again, or pick another channel.':'This web browser cannot play this stream. It plays in the BYO Player Android app on your TV or phone.'))); return; } }catch(_e){}", 'fmtfatal')
 _rep("    function onError(msg){\n        if(!ctx){",
      "    function onError(msg){\n        if(/^UNPLAYABLE:/.test(String(msg||''))){ msg=String(msg).slice(11); if(!ctx){ if(cfg.finalFail) cfg.finalFail({ message:msg, canFailover:false }); return; } return finalFail(msg); }\n        if(!ctx){", 'fmtfatal2')
 # Back from the player returns to the screen the title was opened from (a channel opened from the Live list goes back

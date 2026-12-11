@@ -1,6 +1,6 @@
 {
-  "versionCode": 317,
-  "versionName": "3.37.133",
+  "versionCode": 318,
+  "versionName": "3.37.134",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "School sport removed everywhere, Guide rows fill in as you scroll"
+  "notes": "Sports: club-colour match hero, Later today beside it, competitions list and Finished today removed"
 }
