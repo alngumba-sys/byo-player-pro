@@ -2435,7 +2435,9 @@ body { margin:0; background:var(--page-bg); color:var(--chrome-fg); font-family:
 #promo-bar .pm-qr span { font-size:15px; font-weight:700; letter-spacing:.04em; white-space:nowrap; }
 /* L-frame: the picture shrinks into the top right, panels fill the left and bottom. Nothing covers the video. */
 #promo-lf { position:absolute; inset:0; z-index:30; opacity:0; visibility:hidden; transition:opacity .3s ease; pointer-events:none; background:transparent; }
-#promo-lf .lf-artwrap { position:absolute; inset:0; z-index:3; pointer-events:none; }
+#promo-lf .lf-artwrap { position:absolute; z-index:5; pointer-events:none; }
+#promo-lf .lf-arta { left:0; top:0; width:26%; height:100%; }
+#promo-lf .lf-artb { left:26%; right:0; bottom:0; height:22%; }
 #promo-lf .lf-tx { position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; gap:12px; box-sizing:border-box; padding:96px 40px 40px; }
 #promo-lf .lf-bw { display:flex; }
 #promo-lf .lf-hi { margin-top:8px; }
@@ -9339,9 +9341,9 @@ var Pin=(function(){
             var qr=(c.qr_enabled&&c.qr_url)?(function(){ var sv=qrSvg(c.qr_url,190); return sv?('<div class="lf-qr"><div class="lf-qr-box">'+sv+'</div>'+(c.qr_label?'<span>'+esc(c.qr_label)+'</span>':'')+'</div>'):''; })():'';
             // Designed artwork can sit behind the panels or replace them, with a tint so the words stay readable.
             // The whole picture is always shown. Zoom and the two offsets place it, and it may run past the panel edge.
-            function art(u,z,ax,ay){ if(!u) return '';
+            function art(u,z,ax,ay,cls){ if(!u) return '';
                 var br={light:0.82,medium:0.62,heavy:0.45}[c.art_scrim]||1;
-                return '<div class="lf-artwrap"><img class="lf-art" alt="" src="'+esc(u)+'" onerror="this.style.display=\'none\'" style="left:calc(50% + '+ax+'%);top:calc(50% + '+ay+'%);transform:translate(-50%,-50%) scale('+(z/100)+');filter:brightness('+br+')"/></div>'; }
+                return '<div class="lf-artwrap '+cls+'"><img class="lf-art" alt="" src="'+esc(u)+'" onerror="this.style.display=\'none\'" style="left:calc(50% + '+ax+'%);top:calc(50% + '+ay+'%);transform:translate(-50%,-50%) scale('+(z/100)+');filter:brightness('+br+')"/></div>'; }
             function tx(x,y){ return (x||y)?(' style="transform:translate('+x+'%,'+y+'%)"'):''; }
             // "h:12,-4;l:0,8" says where each piece of writing sits, as a share of its panel
             var _pp={}; String(c.text_pos||'').split(';').forEach(function(t){ var m=/^([a-z]+):(-?\d+),(-?\d+)$/i.exec(t.trim()); if(m) _pp[m[1]]=[+m[2],+m[3]]; });
@@ -9356,14 +9358,15 @@ var Pin=(function(){
                     '<div class="'+hCls+'"'+pp('h')+'>'+esc(c.headline||'')+'</div>'+
                     (c.line?'<div class="lf-l"'+pp('l')+'>'+esc(c.line)+'</div>':'')+
                     (hi?'<div class="lf-hi'+(c.content_layout==='two_col'?' two':'')+'"'+pp('u')+'>'+hi+'</div>':'')))+
-                    (qr?qr.replace('<div class="lf-qr">','<div class="lf-qr"'+pp('q')+'>'):'')+'</div>'+
-                    art(c.side_image,c.art_zoom,c.art_x,c.art_y)+'</div>'+
+                    (qr?qr.replace('<div class="lf-qr">','<div class="lf-qr"'+pp('q')+'>'):'')+'</div></div>'+
                 '<div class="lf-bot" style="background:'+S.bot+';color:'+botTx+'">'+
                     '<div class="lf-tx lf-tx2"'+tx(c.text_x2,c.text_y2)+'>'+
                     ((only&&c.bottom_image)?'':(
                     '<div class="lf-ph"'+pp('p')+'>'+(c.label?'<small style="color:'+A+'">'+esc(c.label)+'</small>':'')+'<b style="color:'+A+'">'+esc(c.phone||'')+'</b></div>'+
                     '<div class="lf-rt"'+pp('e')+'>'+esc(c.email||'')+(c.footer_note?'<br>'+esc(c.footer_note):'')+'</div>'))+'</div>'+
-                    art(c.bottom_image,c.art_zoom2,c.art_x2,c.art_y2)+'</div>'; }
+                    '</div></div>'+
+                art(c.side_image,c.art_zoom,c.art_x,c.art_y,'lf-arta')+
+                art(c.bottom_image,c.art_zoom2,c.art_x2,c.art_y2,'lf-artb'); }
         function lfShow(){ lfPaint(); var vp=$('view-player'); if(!vp||!lf) return; vp.classList.add('pm-lf-on'); lf.classList.add('pm-on');
             try{ var bk=_pmSurf(cfg).back, v=$('html5-player'); if(v) v.style.background=bk; vp.style.background=bk; }catch(_e){} }
         function lfHide(){ var vp=$('view-player'); if(vp) vp.classList.remove('pm-lf-on'); if(lf) lf.classList.remove('pm-on'); }
