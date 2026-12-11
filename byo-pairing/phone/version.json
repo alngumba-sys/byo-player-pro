@@ -1,6 +1,6 @@
 {
-  "versionCode": 324,
-  "versionName": "3.37.140",
+  "versionCode": 325,
+  "versionName": "3.37.141",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "The promo banner can now be designed from the console: colours, badge, layout and artwork."
+  "notes": "Promo artwork is now shown whole, and you place it by dragging in the console."
 }

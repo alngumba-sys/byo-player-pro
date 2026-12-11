@@ -1758,7 +1758,7 @@ public class PlayerActivity extends Activity {
         if (url == null || url.length() < 8 || target == null) return;
         try {
             final java.io.File f = new java.io.File(getCacheDir(), "promo_" + Integer.toHexString(url.hashCode()) + ".img");
-            if (f.exists() && f.length() > 0) { pmArtSet(f, target, contain, scrim, pos); return; }
+            if (f.exists() && f.length() > 0) { if (target instanceof android.widget.ImageView) pmArtPlace(f, (android.widget.ImageView) target); else pmArtSet(f, target, contain, scrim, pos); return; }
             new Thread(new Runnable() { @Override public void run() {
                 java.io.InputStream in = null; java.io.FileOutputStream out = null;
                 try {
@@ -1770,10 +1770,43 @@ public class PlayerActivity extends Activity {
                     byte[] buf = new byte[8192]; int n, total = 0;
                     while ((n = in.read(buf)) > 0) { total += n; if (total > 6 * 1024 * 1024) { out.close(); f.delete(); return; } out.write(buf, 0, n); }
                     out.flush(); out.close(); out = null;
-                    h.post(new Runnable() { @Override public void run() { pmArtSet(f, target, contain, scrim, pos); } });
+                    h.post(new Runnable() { @Override public void run() { if (target instanceof android.widget.ImageView) pmArtPlace(f, (android.widget.ImageView) target); else pmArtSet(f, target, contain, scrim, pos); } });
                 } catch (Exception ignored) { try { f.delete(); } catch (Exception e2) {} }
                 finally { try { if (in != null) in.close(); } catch (Exception e3) {} try { if (out != null) out.close(); } catch (Exception e4) {} }
             } }).start();
+        } catch (Exception ignored) {}
+    }
+    /** The whole picture, at the chosen size, nudged by the chosen amounts. It may run past the panel. */
+    private void pmArtPlace(java.io.File f, android.widget.ImageView iv) {
+        try {
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inJustDecodeBounds = true; android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+            int sample = 1; while (o.outWidth / sample > 2400) sample *= 2;
+            android.graphics.BitmapFactory.Options o2 = new android.graphics.BitmapFactory.Options(); o2.inSampleSize = sample;
+            android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), o2);
+            if (bm == null) return;
+            iv.setImageBitmap(bm);
+            iv.setTag(new int[]{ bm.getWidth(), bm.getHeight() });
+            pmArtLayout(iv);
+        } catch (Exception ignored) {}
+    }
+    private void pmArtLayout(android.widget.ImageView iv) {
+        try {
+            if (iv == null || !(iv.getTag() instanceof int[])) return;
+            int[] nat = (int[]) iv.getTag(); if (nat[0] <= 0 || nat[1] <= 0) return;
+            View wrap = (View) iv.getParent(); if (wrap == null) return;
+            int W = wrap.getWidth(), H = wrap.getHeight();
+            if (W <= 0 || H <= 0) { FrameLayout.LayoutParams wl = (FrameLayout.LayoutParams) wrap.getLayoutParams(); if (wl != null) { W = wl.width; H = wl.height; } }
+            if (W <= 0 || H <= 0) return;
+            int[] p = (iv == pmArtB) ? pmPlaceB : pmPlaceA;
+            int z = p != null ? p[0] : 100, ax = p != null ? p[1] : 0, ay = p != null ? p[2] : 0;
+            float fit = Math.min(W / (float) nat[0], H / (float) nat[1]) * (z / 100f);
+            int w = Math.max(1, Math.round(nat[0] * fit)), hh = Math.max(1, Math.round(nat[1] * fit));
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(w, hh);
+            lp.gravity = Gravity.TOP | Gravity.START;
+            lp.leftMargin = Math.round((W - w) / 2f + W * ax / 100f);
+            lp.topMargin = Math.round((H - hh) / 2f + H * ay / 100f);
+            iv.setLayoutParams(lp);
         } catch (Exception ignored) {}
     }
     private void pmArtSet(java.io.File f, View target, boolean contain, int scrim, int pos) {
@@ -1862,8 +1895,10 @@ public class PlayerActivity extends Activity {
         boolean artOnly = "only".equals(c.optString("image_mode", "background"));
         boolean contain = "contain".equals(c.optString("image_fit", "cover"));
         String sImg = c.optString("side_image", ""), bImg = c.optString("bottom_image", "");
+        final FrameLayout sideWrap = new FrameLayout(this); sideWrap.setBackgroundColor(sideBg); sideWrap.setClipChildren(false); sideWrap.setClipToPadding(false);
+        pmSideWrap = sideWrap;
         final LinearLayout side = new LinearLayout(this); side.setOrientation(LinearLayout.VERTICAL);
-        side.setBackgroundColor(sideBg); side.setPadding(dp(22), dp(24), dp(22), dp(22));
+        side.setPadding(dp(22), dp(24), dp(22), dp(22));
         boolean sideText = !(artOnly && !sImg.isEmpty());
         if (sideText) {
         TextView lfb = pmBadge(c, AMB, 11f, sideBg);
@@ -1893,10 +1928,13 @@ public class PlayerActivity extends Activity {
         }
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
         int scW = Math.max(640, dm.widthPixels), scH = Math.max(360, dm.heightPixels);
-        pmLf.addView(side, new FrameLayout.LayoutParams(Math.round(scW * 0.26f), -1, Gravity.START));
+        pmLf.setClipChildren(false); pmLf.setClipToPadding(false);
+        sideWrap.addView(side, new FrameLayout.LayoutParams(-1, -1));
+        pmLf.addView(sideWrap, new FrameLayout.LayoutParams(Math.round(scW * 0.26f), -1, Gravity.START));
 
+        final FrameLayout botWrap = new FrameLayout(this); botWrap.setBackgroundColor(botBg); botWrap.setClipChildren(false); botWrap.setClipToPadding(false);
         LinearLayout bot = new LinearLayout(this); bot.setOrientation(LinearLayout.HORIZONTAL); bot.setGravity(Gravity.CENTER_VERTICAL);
-        bot.setBackgroundColor(botBg); bot.setPadding(dp(24), 0, dp(24), 0);
+        bot.setPadding(dp(24), 0, dp(24), 0);
         boolean botText = !(artOnly && !bImg.isEmpty());
         if (botText) {
         LinearLayout ph = new LinearLayout(this); ph.setOrientation(LinearLayout.VERTICAL);
@@ -1909,18 +1947,33 @@ public class PlayerActivity extends Activity {
         if (!c.optString("footer_note").isEmpty()) { TextView fn = pmText(c.optString("footer_note"), 12f, botTx, false); fn.setGravity(Gravity.END); rt.addView(fn); }
         bot.addView(rt, cLp(-2, -2, 0, 0, 0, 0, 0));
         }
-        final LinearLayout botF = bot;
-        int focal = pmArtPos(c);
-        if (!sImg.isEmpty()) pmArt(sImg, side, contain, pmScrim(c, sideBg), focal);
-        if (!bImg.isEmpty()) pmArt(bImg, bot, contain, pmScrim(c, botBg), focal);
+        botWrap.addView(bot, new FrameLayout.LayoutParams(-1, -1));
         FrameLayout.LayoutParams bLp = new FrameLayout.LayoutParams(-1, Math.round(scH * 0.22f), Gravity.BOTTOM);
-        bLp.leftMargin = Math.round(scW * 0.26f); pmLf.addView(bot, bLp);
+        bLp.leftMargin = Math.round(scW * 0.26f); pmLf.addView(botWrap, bLp);
+        // the pictures sit behind the words and may run past the panel edge
+        if (!sImg.isEmpty()) pmArtA = pmArtAdd(sideWrap, side, sImg, pmScrim(c, sideBg), c.optInt("art_zoom", 100), c.optInt("art_x", 0), c.optInt("art_y", 0));
+        if (!bImg.isEmpty()) pmArtB = pmArtAdd(botWrap, bot, bImg, pmScrim(c, botBg), c.optInt("art_zoom2", 100), c.optInt("art_x2", 0), c.optInt("art_y2", 0));
 
         addContentView(pmLf, new FrameLayout.LayoutParams(-1, -1));
         pmLfFit();
     }
     /** What shows around the shrunk picture. */
     private void pmBackdrop(int colour) { try { if (view != null && view.getParent() instanceof View) ((View) view.getParent()).setBackgroundColor(colour); } catch (Exception ignored) {} }
+    /** A picture behind a panel's words, kept whole, placed by zoom and the two nudges. */
+    private android.widget.ImageView pmArtA, pmArtB;
+    private int[] pmPlaceA = { 100, 0, 0 }, pmPlaceB = { 100, 0, 0 };
+    private FrameLayout pmSideWrap;
+    private android.widget.ImageView pmArtAdd(FrameLayout wrap, View words, String url, int scrim, int z, int ax, int ay) {
+        try {
+            android.widget.ImageView iv = new android.widget.ImageView(this);
+            iv.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
+            if (wrap == pmSideWrap) pmPlaceA = new int[]{ z, ax, ay }; else pmPlaceB = new int[]{ z, ax, ay };
+            wrap.addView(iv, 0, new FrameLayout.LayoutParams(1, 1));
+            if (scrim != 0) { View sc = new View(this); sc.setBackgroundColor(scrim); wrap.addView(sc, 1, new FrameLayout.LayoutParams(-1, -1)); }
+            pmArt(url, iv, true, 0, 0);
+            return iv;
+        } catch (Exception e) { return null; }
+    }
     /** Keep the panels in step with the real screen size once it is known. */
     private void pmLfFit() {
         try { if (pmLf == null || pmLf.getChildCount() < 2) return;
@@ -1929,6 +1982,7 @@ public class PlayerActivity extends Activity {
             View side = pmLf.getChildAt(0), bot = pmLf.getChildAt(1);
             FrameLayout.LayoutParams a = (FrameLayout.LayoutParams) side.getLayoutParams(); a.width = Math.round(W * 0.26f); side.setLayoutParams(a);
             FrameLayout.LayoutParams b = (FrameLayout.LayoutParams) bot.getLayoutParams(); b.height = Math.round(H * 0.22f); b.leftMargin = Math.round(W * 0.26f); bot.setLayoutParams(b);
+            h.post(new Runnable() { @Override public void run() { pmArtLayout(pmArtA); pmArtLayout(pmArtB); } });
         } catch (Exception ignored) {}
     }
     /** Shrink the picture into the top right, or put it back. */
