@@ -26,6 +26,7 @@
 //   support.access {session_id, state, days?}    -> enable N days / end now / block / clear
 //   fleet.list {q?, filter?, limit?}             -> every TV that has checked in, with status
 //   fleet.access {device_key, state, days?}      -> enable / disable / end / clear any TV (no code)
+//   fleet.promo_upload {slot, name, mime, data}  -> puts a promo picture in storage, returns its address
 //   (any other support.* / fleet.* action is passed straight to the SQL function)
 //
 // Everything financial still runs through the SECURITY DEFINER RPCs; the dashboard
@@ -110,6 +111,29 @@ Deno.serve(async (req) => {
           .limit(limit);
         if (error) throw error;
         return json({ ok: true, payments: data });
+      }
+      // ---------------- promo banner artwork ----------------
+      // The support console uploads a picture; the TVs fetch it from storage like any other image.
+      case "fleet.promo_upload": {
+        const mime = String(b.mime ?? "image/png").toLowerCase();
+        if (!/^image\/(png|jpeg|jpg|webp|gif|svg\+xml)$/.test(mime))
+          return json({ ok: false, error: "Pictures only: png, jpg, webp, gif or svg." }, 400);
+        const raw = String(b.data ?? "").replace(/^data:[^,]*,/, "");
+        let bytes: Uint8Array;
+        try {
+          const bin = atob(raw); bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        } catch { return json({ ok: false, error: "Could not read that file." }, 400); }
+        if (!bytes.length) return json({ ok: false, error: "That file was empty." }, 400);
+        if (bytes.length > 4 * 1024 * 1024) return json({ ok: false, error: "That picture is over 4 MB. Use a smaller one." }, 400);
+        const ext = mime.split("/")[1].replace("+xml", "").replace("jpeg", "jpg");
+        const slot = ["logo", "side", "bottom"].includes(String(b.slot)) ? String(b.slot) : "art";
+        const path = `${slot}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+        const store = publicClient().storage.from("promo");
+        const up = await store.upload(path, bytes, { contentType: mime, upsert: true });
+        if (up.error) return json({ ok: false, error: up.error.message }, 400);
+        const pub = store.getPublicUrl(path);
+        return json({ ok: true, url: pub.data.publicUrl, name: String(b.name ?? path), size: bytes.length });
       }
       // ---------------- remote support ----------------
       case "support.claim": case "support.status": case "support.send": case "support.trial":

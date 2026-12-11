@@ -355,6 +355,49 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
 #pool-banner.low{ background:#3a2a0f; color:#ffe2a6; border-bottom-color:#6a4d1a; }
 #pool-banner .sp{ flex:1; }
 .mt{ margin-bottom:2px; }
+/* promo banner pop-up */
+.pmod-wrap{ position:fixed; inset:0; z-index:41; display:flex; align-items:center; justify-content:center; padding:16px; opacity:0; visibility:hidden; transition:opacity .18s ease, visibility 0s .18s; }
+.pmod-wrap.on{ opacity:1; visibility:visible; transition:opacity .18s ease; }
+.pmod{ width:min(1340px,100%); max-height:96vh; background:var(--card); border:1px solid var(--line); border-radius:16px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 30px 90px rgba(0,0,0,.6); }
+.pmh{ display:flex; align-items:center; gap:12px; padding:0 16px; height:56px; background:var(--row); border-bottom:1px solid var(--line); flex:0 0 56px; }
+.pmh b{ font-size:16px; } .pmh-sub{ font-size:12px; color:var(--muted); flex:1; }
+.pmh-ic{ width:26px; height:26px; border-radius:8px; background:var(--acc); flex:0 0 26px; }
+.pmh-on{ width:auto !important; min-width:150px; }
+.pmb{ display:flex; gap:16px; padding:14px 16px; flex:1; align-items:flex-start; overflow:auto; }
+.pmc{ display:flex; flex-direction:column; gap:8px; width:288px; flex:0 0 288px; min-width:0; }
+.pmc-p{ flex:1 1 auto; min-width:300px; }
+.pmt{ font-size:11px; font-weight:800; letter-spacing:.12em; color:var(--faint); }
+.pmt2{ padding-top:4px; display:flex; align-items:center; gap:10px; }
+.pmt-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.pmr{ display:flex; gap:9px; align-items:flex-end; }
+.pmod .lbl{ font-size:11px; margin-bottom:3px; }
+.pmod .fgi small{ font-size:10.5px; margin-top:2px; }
+.pmod textarea.inp{ height:86px; }
+.seg{ display:flex; height:34px; border-radius:9px; background:var(--in); border:1px solid var(--inl); padding:3px; }
+.seg.sm{ height:26px; padding:2px; }
+.segb{ flex:1; border:0; background:transparent; color:var(--muted); font-size:12px; font-weight:600; border-radius:7px; cursor:pointer; padding:0 10px; }
+.seg.sm .segb{ font-size:10.5px; }
+.segb.on{ background:var(--acc); color:var(--acc-ink); font-weight:800; }
+.seg.sm .segb.on{ background:var(--row2); color:var(--fg); }
+.swt{ flex:1; display:flex; flex-direction:column; gap:5px; align-items:stretch; padding:7px; border-radius:10px; background:var(--row); border:1px solid var(--line); min-width:0; }
+.swbx{ display:block; position:relative; height:30px; border-radius:7px; border:1px solid var(--inl); overflow:hidden; cursor:pointer; }
+.swbx input[type=color]{ position:absolute; inset:0; width:100%; height:100%; border:0; padding:0; opacity:0; cursor:pointer; }
+.swlb{ font-size:10px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; }
+.pmt2 .pmh-on{ min-width:0 !important; width:86px !important; height:26px; }
+.pmod .dfoot{ justify-content:flex-end; }
+.pmod .dfoot .msg{ flex:1 1 auto; margin-right:auto; }
+.upt.empty [data-rm]{ display:none; }
+.swa{ border:0; background:transparent; color:var(--acc); font-size:10px; cursor:pointer; padding:0; text-decoration:underline; }
+.upt{ display:flex; align-items:center; gap:9px; padding:8px; border-radius:10px; background:var(--row); border:1px solid var(--line); }
+.upt.empty{ background:#0a1322; border-style:dashed; border-color:var(--inl); }
+.upt.over{ border-color:var(--acc); }
+.upt-th{ width:44px; height:44px; flex:0 0 44px; border-radius:8px; background:var(--in) center/cover no-repeat; border:1px solid var(--inl); display:flex; align-items:center; justify-content:center; color:var(--faint); font-size:17px; }
+.upt-m{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.upt-m b{ font-size:12px; } .upt-m span{ font-size:10.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.upt-a{ display:flex; flex-direction:column; gap:4px; }
+.upt-a .btn{ padding:3px 9px; font-size:10.5px; height:auto; }
+.btn.dgr{ border-color:var(--bad-line); color:var(--bad); }
+@media (max-width:1180px){ .pmb{ flex-wrap:wrap; } .pmc{ flex:1 1 280px; } }
 /* drawers */
 .dbg{ position:fixed; inset:0; background:rgba(2,6,14,.66); opacity:0; pointer-events:none; transition:opacity .2s; z-index:40; }
 .dbg.on{ opacity:1; pointer-events:auto; }
@@ -680,55 +723,101 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
 
 <!-- Promo banner: the advert strip shown during playback on every TV. Saved with fleet.promo_set, read by the TVs with byo_promo_config. -->
 <div class="dbg" id="pm-bg"></div>
-<aside class="drw" id="pm-drw" aria-label="Promo banner">
-  <div class="dh"><h3>Promo banner</h3><button class="btn sm gh" id="pm-x">Close</button></div>
-  <div class="dbody">
-    <div class="fg">
-      <div class="full fgi"><label class="lbl" for="pm-on">Banner</label><select class="inp" id="pm-on"><option value="1">On</option><option value="0">Off (no TV shows it)</option></select></div>
-      <div class="fgi"><label class="lbl" for="pm-every">Show every (minutes of playback)</label><input class="inp" id="pm-every" type="number" min="1" max="720"></div>
-      <div class="fgi"><label class="lbl" for="pm-secs">Stay for (seconds)</label><input class="inp" id="pm-secs" type="number" min="5" max="120"></div>
-      <div class="fgi"><label class="lbl" for="pm-first">First one after (minutes)</label><input class="inp" id="pm-first" type="number" min="0" max="720"><small>0 means the first one comes after the normal interval.</small></div>
-      <div class="fgi"><label class="lbl" for="pm-aud">Who sees it</label><select class="inp" id="pm-aud"><option value="all">Everyone</option><option value="trial">Trial or unsubscribed only</option><option value="expiring">Expiring soon (under 3 days left)</option><option value="active">Active subscribers only</option></select></div>
-      <div class="fgi"><label class="lbl" for="pm-cap">Most times a day</label><input class="inp" id="pm-cap" type="number" min="0" max="50"><small>0 for no limit.</small></div>
-      <div class="full fgi"><label class="lbl" for="pm-head">Headline</label><input class="inp" id="pm-head" maxlength="60"></div>
-      <div class="full fgi"><label class="lbl" for="pm-line">Line under the headline</label><input class="inp" id="pm-line" maxlength="110"></div>
+<div class="pmod-wrap" id="pm-drw" aria-label="Promo banner">
+ <div class="pmod">
+  <div class="pmh">
+    <span class="pmh-ic"></span><b>Promo banner</b><span class="pmh-sub">Shown to every TV during playback</span>
+    <select class="inp sel pmh-on" id="pm-on"><option value="1">On</option><option value="0">Off (no TV shows it)</option></select>
+    <button class="btn sm gh" id="pm-x">Close</button>
+  </div>
+  <div class="pmb">
+
+    <div class="pmc">
+      <div class="pmt">WHAT IT SAYS</div>
+      <div class="fgi"><label class="lbl" for="pm-head">Headline</label><input class="inp" id="pm-head" maxlength="60"></div>
+      <div class="fgi"><label class="lbl" for="pm-line">Line under the headline</label><input class="inp" id="pm-line" maxlength="110"></div>
+      <div class="pmr">
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-badge">Badge above it</label><input class="inp" id="pm-badge" maxlength="24" placeholder="ALL-IN-ONE TV"></div>
+        <div class="fgi" style="width:104px"><label class="lbl" for="pm-badges">Shape</label><select class="inp sel" id="pm-badges"><option value="none">None</option><option value="pill">Pill</option><option value="ribbon">Ribbon</option><option value="bordered">Bordered</option></select></div>
+      </div>
+      <div class="fgi"><label class="lbl" for="pm-hi">Bullet points, one per line</label><textarea class="inp" id="pm-hi" rows="4" placeholder="13,000+ live channels&#10;70,000+ movies&#10;30,000+ series&#10;Set up in minutes"></textarea></div>
       <div class="fgi"><label class="lbl" for="pm-label">Small label above the number</label><input class="inp" id="pm-label" maxlength="30"></div>
       <div class="fgi"><label class="lbl" for="pm-phone">Phone number</label><input class="inp" id="pm-phone" maxlength="30"></div>
-      <div class="full fgi"><label class="lbl" for="pm-email">Email or website (small line under the number)</label><input class="inp" id="pm-email" maxlength="60"></div>
-      <div class="full fgi" style="border-top:1px solid var(--line); padding-top:12px; margin-top:4px"><label class="lbl">How it looks</label></div>
-      <div class="fgi"><label class="lbl" for="pm-style">Style</label><select class="inp" id="pm-style"><option value="amber">Amber block</option><option value="dark">Dark glass</option><option value="light">Light</option><option value="outline">Outline only</option></select></div>
-      <div class="fgi"><label class="lbl" for="pm-accent">Accent colour</label><input class="inp" id="pm-accent" type="color" style="height:38px;padding:4px"></div>
-      <div class="fgi"><label class="lbl" for="pm-sec">Bottom strip colour</label><div style="display:flex;gap:6px"><input class="inp" id="pm-sec" maxlength="7" placeholder="Auto" style="text-transform:lowercase"><input id="pm-secp" type="color" style="width:44px;height:38px;padding:2px;border:1px solid var(--line);border-radius:8px;background:transparent"></div><small>The strip the phone number sits on. Blank lets the style choose, which is the dark brown you have now.</small></div>
-      <div class="fgi"><label class="lbl" for="pm-back">Backdrop colour (L-frame)</label><div style="display:flex;gap:6px"><input class="inp" id="pm-back" maxlength="7" placeholder="Auto" style="text-transform:lowercase"><input id="pm-backp" type="color" style="width:44px;height:38px;padding:2px;border:1px solid var(--line);border-radius:8px;background:transparent"></div><small>Behind and around the shrunk picture. Blank is near black.</small></div>
-      <div class="fgi"><label class="lbl" for="pm-txt">Text colour</label><select class="inp" id="pm-txt"><option value="auto">Work it out (high contrast)</option><option value="light">Always light text</option><option value="dark">Always dark text</option></select></div>
-      <div class="fgi"><label class="lbl" for="pm-badge">Badge above the headline</label><input class="inp" id="pm-badge" maxlength="24" placeholder="ALL-IN-ONE TV"></div>
-      <div class="fgi"><label class="lbl" for="pm-badges">Badge shape</label><select class="inp" id="pm-badges"><option value="none">None</option><option value="pill">Pill</option><option value="ribbon">Ribbon</option><option value="bordered">Bordered</option></select></div>
-      <div class="fgi"><label class="lbl" for="pm-radius">Corner roundness (px)</label><input class="inp" id="pm-radius" type="number" min="0" max="40"></div>
-      <div class="fgi"><label class="lbl" for="pm-border">Border thickness (px)</label><input class="inp" id="pm-border" type="number" min="0" max="6"><small>0 for none. Drawn in the accent colour.</small></div>
-      <div class="fgi"><label class="lbl" for="pm-pos">Position</label><select class="inp" id="pm-pos"><option value="bottom">Bottom of the screen</option><option value="top">Top of the screen</option></select></div>
-      <div class="fgi"><label class="lbl" for="pm-size">Size</label><select class="inp" id="pm-size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></div>
-      <div class="full fgi"><label class="lbl" for="pm-layout">Layout</label><select class="inp" id="pm-layout"><option value="overlay">Overlay banner (floats over the picture)</option><option value="l_frame">L-frame (shrink the picture to fit)</option></select><small>The L-frame puts a column on the left and a strip along the bottom, and shrinks the picture into the top right so none of it is covered.</small></div>
-      <div class="fgi"><label class="lbl" for="pm-safe">Keep clear of screen edges</label><select class="inp" id="pm-safe"><option value="1">On</option><option value="0">Off</option></select></div>
-      <div class="full fgi pm-lf"><label class="lbl" for="pm-logo">Logo image address (L-frame)</label><input class="inp" id="pm-logo" maxlength="300" placeholder="https://..."></div>
-      <div class="full fgi pm-lf"><label class="lbl" for="pm-hi">Bullet points (L-frame, one per line, up to 4)</label><textarea class="inp" id="pm-hi" rows="4" style="resize:vertical" placeholder="13,000+ live channels&#10;70,000+ movies&#10;30,000+ series&#10;Set up in minutes"></textarea></div>
-      <div class="full fgi pm-lf"><label class="lbl" for="pm-foot">Extra line on the bottom strip (L-frame)</label><input class="inp" id="pm-foot" maxlength="60" placeholder="Nairobi and countrywide"></div>
-      <div class="full fgi pm-lf"><label class="lbl" for="pm-simg">Artwork for the left column (image address)</label><input class="inp" id="pm-simg" maxlength="400" placeholder="https://..."></div>
-      <div class="full fgi pm-lf"><label class="lbl" for="pm-bimg">Artwork for the bottom strip (image address)</label><input class="inp" id="pm-bimg" maxlength="400" placeholder="https://..."></div>
-      <div class="fgi pm-lf"><label class="lbl" for="pm-imode">Artwork and text</label><select class="inp" id="pm-imode"><option value="background">Text on top of the artwork</option><option value="only">Artwork only, no text</option></select></div>
-      <div class="full fgi pm-lf"><label class="lbl" for="pm-clay">How the bullet points sit</label><select class="inp" id="pm-clay"><option value="bullets">One column</option><option value="two_col">Two columns</option><option value="headline">Headline and line only</option></select></div>
-      <div class="fgi pm-lf"><label class="lbl" for="pm-scrim">Tint over the artwork</label><select class="inp" id="pm-scrim"><option value="none">None</option><option value="light">Light</option><option value="medium">Medium</option><option value="heavy">Heavy</option></select><small>Darkens the picture behind the words so they stay readable.</small></div>
-      <div class="fgi pm-lf"><label class="lbl" for="pm-apos">Part of the artwork to keep</label><select class="inp" id="pm-apos"><option value="center">Middle</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option></select></div>
-      <div class="fgi pm-lf"><label class="lbl" for="pm-ifit">How it fills</label><select class="inp" id="pm-ifit"><option value="cover">Fill the panel (crop)</option><option value="contain">Fit inside (no crop)</option></select></div>
-      <div class="full fgi" style="border-top:1px solid var(--line); padding-top:12px; margin-top:4px"><label class="lbl">QR code</label></div>
-      <div class="fgi"><label class="lbl" for="pm-qr">Show a QR code</label><select class="inp" id="pm-qr"><option value="0">Off</option><option value="1">On</option></select></div>
-      <div class="fgi"><label class="lbl" for="pm-qrpos">Which side (overlay)</label><select class="inp" id="pm-qrpos"><option value="right">Right</option><option value="left">Left</option></select></div>
-      <div class="full fgi"><label class="lbl" for="pm-qrurl">Where it leads</label><div class="row" style="display:flex;gap:8px"><input class="inp" id="pm-qrurl" maxlength="300" placeholder="https://byoplayer-pair.netlify.app/get"><button class="btn" id="pm-qrwa">Use WhatsApp link</button></div></div>
-      <div class="full fgi"><label class="lbl" for="pm-qrlab">Caption under it</label><input class="inp" id="pm-qrlab" maxlength="30" placeholder="Scan to download"></div>
-      <div class="full fgi" style="border-top:1px solid var(--line); padding-top:12px; margin-top:4px"><label class="lbl" for="pm-tv">See it on a TV now</label><div class="row" style="display:flex;gap:8px"><input class="inp mono" id="pm-tv" maxlength="12" placeholder="TV ID, e.g. 20D180" style="text-transform:uppercase"><button class="btn" id="pm-show">Show on that TV</button></div><small>Save first. The TV shows it within about 20 seconds, as long as the app is open and not playing full screen.</small></div>
-    <div class="fgi full" style="border-top:1px solid var(--line); padding-top:12px; margin-top:4px"><label class="lbl" for="pm-pvm">Preview</label><select class="inp" id="pm-pvm" style="max-width:260px;margin-bottom:8px"><option value="auto">As the Layout setting</option><option value="l_frame">Show the L-frame</option><option value="overlay">Show the overlay banner</option></select><div id="pm-prev" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#0a0c0e;border:1px solid var(--line)"></div><small>A sketch of the TV screen. The QR is drawn as a placeholder here; the real one is generated on the TV.</small></div>
+      <div class="fgi"><label class="lbl" for="pm-email">Email or website</label><input class="inp" id="pm-email" maxlength="60"></div>
+      <div class="fgi pm-lf"><label class="lbl" for="pm-foot">Extra line on the bottom strip</label><input class="inp" id="pm-foot" maxlength="60" placeholder="Nairobi and countrywide"></div>
+    </div>
+
+    <div class="pmc">
+      <div class="pmt">HOW IT LOOKS</div>
+      <div class="seg" data-seg="pm-layout"><button type="button" class="segb" data-v="l_frame">L-frame</button><button type="button" class="segb" data-v="overlay">Overlay</button></div>
+      <select class="inp sel hidden" id="pm-layout"><option value="overlay">Overlay</option><option value="l_frame">L-frame</option></select>
+      <div class="pmr">
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-style">Style</label><select class="inp sel" id="pm-style"><option value="amber">Amber block</option><option value="dark">Dark glass</option><option value="light">Light</option><option value="outline">Outline only</option></select></div>
+        <div class="fgi" style="width:96px"><label class="lbl" for="pm-txt">Text</label><select class="inp sel" id="pm-txt"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+      </div>
+      <div class="lbl">Colours</div>
+      <div class="pmr">
+        <div class="swt"><label class="swbx" id="sw-acc"><input type="color" id="pm-accent" value="#ffb020"></label><span class="swlb">Accent</span></div>
+        <div class="swt"><label class="swbx" id="sw-sec"><input type="color" id="pm-secp"></label><span class="swlb">Strip <button type="button" class="swa" data-auto="pm-sec">auto</button></span><input class="inp hidden" id="pm-sec" maxlength="7"></div>
+        <div class="swt pm-lf"><label class="swbx" id="sw-back"><input type="color" id="pm-backp"></label><span class="swlb">Backdrop <button type="button" class="swa" data-auto="pm-back">auto</button></span><input class="inp hidden" id="pm-back" maxlength="7"></div>
+      </div>
+      <div class="fgi pm-lf"><label class="lbl" for="pm-clay">Bullet points sit</label><select class="inp sel" id="pm-clay"><option value="bullets">One column</option><option value="two_col">Two columns</option><option value="headline">Headline and line only</option></select></div>
+      <div class="pmr">
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-pos">Position</label><select class="inp sel" id="pm-pos"><option value="bottom">Bottom</option><option value="top">Top</option></select></div>
+        <div class="fgi" style="width:104px"><label class="lbl" for="pm-size">Size</label><select class="inp sel" id="pm-size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></div>
+      </div>
+      <div class="pmr">
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-radius">Corners</label><input class="inp" id="pm-radius" type="number" min="0" max="40"></div>
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-border">Border</label><input class="inp" id="pm-border" type="number" min="0" max="6"></div>
+        <div class="fgi" style="width:98px"><label class="lbl" for="pm-safe">Safe edges</label><select class="inp sel" id="pm-safe"><option value="1">On</option><option value="0">Off</option></select></div>
+      </div>
+    </div>
+
+    <div class="pmc">
+      <div class="pmt">PICTURES</div>
+      <div class="upt empty" id="upt-logo"><div class="upt-th" id="th-logo">+</div><div class="upt-m"><b>Logo</b><span id="nm-logo">Drop a picture here, or</span></div><div class="upt-a"><button type="button" class="btn sm" data-up="logo">Choose</button><button type="button" class="btn sm dgr" data-rm="logo">Remove</button></div><input type="file" accept="image/*" class="hidden" id="f-logo"><input class="inp hidden" id="pm-logo" maxlength="300"></div>
+      <div class="upt empty pm-lf" id="upt-side"><div class="upt-th" id="th-side">+</div><div class="upt-m"><b>Left column artwork</b><span id="nm-side">Drop a picture here, or</span></div><div class="upt-a"><button type="button" class="btn sm" data-up="side">Choose</button><button type="button" class="btn sm dgr" data-rm="side">Remove</button></div><input type="file" accept="image/*" class="hidden" id="f-side"><input class="inp hidden" id="pm-simg" maxlength="400"></div>
+      <div class="upt empty pm-lf" id="upt-bottom"><div class="upt-th" id="th-bottom">+</div><div class="upt-m"><b>Bottom strip artwork</b><span id="nm-bottom">Drop a picture here, or</span></div><div class="upt-a"><button type="button" class="btn sm" data-up="bottom">Choose</button><button type="button" class="btn sm dgr" data-rm="bottom">Remove</button></div><input type="file" accept="image/*" class="hidden" id="f-bottom"><input class="inp hidden" id="pm-bimg" maxlength="400"></div>
+      <div class="pmr pm-lf">
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-imode">Artwork and text</label><select class="inp sel" id="pm-imode"><option value="background">Text on top</option><option value="only">Artwork only</option></select></div>
+        <div class="fgi" style="width:104px"><label class="lbl" for="pm-ifit">Fills</label><select class="inp sel" id="pm-ifit"><option value="cover">Crop</option><option value="contain">Fit inside</option></select></div>
+      </div>
+      <div class="pmr pm-lf">
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-scrim">Tint over it</label><select class="inp sel" id="pm-scrim"><option value="none">None</option><option value="light">Light</option><option value="medium">Medium</option><option value="heavy">Heavy</option></select></div>
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-apos">Part to keep</label><select class="inp sel" id="pm-apos"><option value="center">Middle</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option></select></div>
+      </div>
+      <div class="pmt pmt2">QR CODE <select class="inp sel pmh-on" id="pm-qr"><option value="0">Off</option><option value="1">On</option></select></div>
+      <div class="pmr">
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-qrurl">Where it leads</label><input class="inp" id="pm-qrurl" maxlength="300" placeholder="https://byoplayer-pair.netlify.app/get"></div>
+        <div class="fgi" style="width:92px"><label class="lbl">&nbsp;</label><button class="btn" id="pm-qrwa" style="width:100%">WhatsApp</button></div>
+      </div>
+      <div class="pmr">
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-qrlab">Caption under it</label><input class="inp" id="pm-qrlab" maxlength="30" placeholder="Scan to download"></div>
+        <div class="fgi" style="width:92px"><label class="lbl" for="pm-qrpos">Side</label><select class="inp sel" id="pm-qrpos"><option value="right">Right</option><option value="left">Left</option></select></div>
+      </div>
+    </div>
+
+    <div class="pmc pmc-p">
+      <div class="pmt pmt-row">PREVIEW<div class="seg sm" data-seg="pm-pvm"><button type="button" class="segb" data-v="l_frame">L-frame</button><button type="button" class="segb" data-v="overlay">Overlay</button></div></div>
+      <select class="inp sel hidden" id="pm-pvm"><option value="auto">As the layout</option><option value="l_frame">L-frame</option><option value="overlay">Overlay</option></select>
+      <div id="pm-prev" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0a0c0e;border:1px solid var(--line)"></div>
+      <div class="pmt pmt2">WHEN IT SHOWS</div>
+      <div class="pmr">
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-every">Show every (min)</label><input class="inp" id="pm-every" type="number" min="1" max="720"></div>
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-secs">Stay for (sec)</label><input class="inp" id="pm-secs" type="number" min="5" max="120"></div>
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-first">First after (min)</label><input class="inp" id="pm-first" type="number" min="0" max="720"></div>
+      </div>
+      <div class="pmr">
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-aud">Who sees it</label><select class="inp sel" id="pm-aud"><option value="all">Everyone</option><option value="trial">Trial or unsubscribed only</option><option value="expiring">Expiring soon (under 3 days)</option><option value="active">Active subscribers only</option></select></div>
+        <div class="fgi" style="width:132px"><label class="lbl" for="pm-cap">Most times a day</label><input class="inp" id="pm-cap" type="number" min="0" max="50" placeholder="0 for no limit"></div>
+      </div>
+      <div class="fgi"><label class="lbl" for="pm-tv">See it on a TV now</label><div class="pmr"><input class="inp mono" id="pm-tv" maxlength="12" placeholder="TV ID, e.g. 20D180" style="text-transform:uppercase;flex:1"><button class="btn" id="pm-show" style="white-space:nowrap">Show on that TV</button></div><small>Save first. The TV shows it within about 20 seconds.</small></div>
+    </div>
+
   </div>
   <div class="dfoot"><span class="msg" id="pm-msg"></span><button class="btn" id="pm-cancel">Cancel</button><button class="btn pri" id="pm-save">Save</button></div>
-</aside>
+ </div>
+</div>
 <script>
 (function(){
   'use strict';
@@ -1012,7 +1101,53 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
       g('pm-txt').value=(p.text_theme==='light'||p.text_theme==='dark')?p.text_theme:'auto';
       g('pm-badge').value=p.badge_text||''; g('pm-badges').value=p.badge_style||'none';
       g('pm-clay').value=p.content_layout||'bullets'; g('pm-scrim').value=p.art_scrim||'none'; g('pm-apos').value=p.art_pos||'center';
+      upShow('logo','pm-logo'); upShow('side','pm-simg'); upShow('bottom','pm-bimg');
+      g('pm-pvm').value=g('pm-layout').value; segPaint(); swPaint();
       lfToggle(); draw(); }
+    // ---- segmented controls drive the plain selects underneath ----
+    function segPaint(){ [].forEach.call(document.querySelectorAll('#pm-drw .seg'),function(sg){ var sel=g(sg.getAttribute('data-seg')); if(!sel) return;
+        [].forEach.call(sg.querySelectorAll('.segb'),function(b){ b.classList.toggle('on', b.getAttribute('data-v')===sel.value); }); }); }
+    function segWire(){ [].forEach.call(document.querySelectorAll('#pm-drw .seg'),function(sg){ var id=sg.getAttribute('data-seg');
+        [].forEach.call(sg.querySelectorAll('.segb'),function(b){ b.onclick=function(){ var sel=g(id); sel.value=b.getAttribute('data-v');
+            if(id==='pm-layout'){ g('pm-pvm').value=sel.value; lfToggle(); }
+            segPaint(); draw(); }; }); }); }
+    // ---- the colour blocks; blank means the style chooses ----
+    function swPaint(){ var st=g('pm-style').value, amber=st==='amber', light=st==='light';
+      if(!/^#[0-9a-fA-F]{6}$/.test(g('pm-accent').value||'')) g('pm-accent').value='#ffb020';
+      var sec=g('pm-sec').value, bak=g('pm-back').value;
+      g('pm-secp').value=/^#[0-9a-fA-F]{6}$/.test(sec)?sec:(light?'#e7e7e4':(amber?'#1d1300':'#17191d'));
+      g('pm-backp').value=/^#[0-9a-fA-F]{6}$/.test(bak)?bak:'#0a0c0e';
+      var sw=g('sw-sec'), sb=g('sw-back'), sa=g('sw-acc');
+      if(sa) sa.style.background=g('pm-accent').value;
+      if(sw){ sw.style.background=g('pm-secp').value; sw.style.opacity=sec?'1':'.6'; }
+      if(sb){ sb.style.background=g('pm-backp').value; sb.style.opacity=bak?'1':'.6'; } }
+    // ---- uploaded pictures ----
+    function upShow(slot,inputId,name,size){ var th=g('th-'+slot), nm=g('nm-'+slot), tile=g('upt-'+slot); if(!th) return;
+      var url=g(inputId).value.trim();
+      if(url){ th.style.backgroundImage='url("'+url.replace(/"/g,'')+'")'; th.textContent='';
+        nm.textContent=name?(name+(size?' · '+Math.round(size/1024)+' KB':'')):url.split('/').pop();
+        tile.classList.remove('empty'); }
+      else { th.style.backgroundImage=''; th.textContent='+'; nm.textContent='Drop a picture here, or'; tile.classList.add('empty'); } }
+    function upSend(slot,inputId,file){
+      if(!file) return;
+      if(file.size>4*1024*1024){ g('pm-msg').textContent='That picture is over 4 MB. Use a smaller one.'; return; }
+      g('pm-msg').textContent='Uploading '+file.name+'...';
+      var r=new FileReader();
+      r.onload=function(){ var d=String(r.result||''), b64=d.slice(d.indexOf(',')+1);
+        api('fleet.promo_upload',{ slot:slot, name:file.name, mime:file.type||'image/png', data:b64 }).then(function(j){
+          if(j&&j.ok&&j.url){ g(inputId).value=j.url; upShow(slot,inputId,file.name,file.size); g('pm-msg').textContent=''; draw(); }
+          else g('pm-msg').textContent=(j&&j.error)||'Could not upload that picture.'; }); };
+      r.onerror=function(){ g('pm-msg').textContent='Could not read that file.'; };
+      r.readAsDataURL(file); }
+    function upWire(slot,inputId){ var fl=g('f-'+slot), tile=g('upt-'+slot); if(!fl||!tile) return;
+      var up=tile.querySelector('[data-up]'), rm=tile.querySelector('[data-rm]');
+      up.onclick=function(){ fl.click(); };
+      rm.onclick=function(){ g(inputId).value=''; upShow(slot,inputId); draw(); };
+      fl.onchange=function(){ if(fl.files&&fl.files[0]) upSend(slot,inputId,fl.files[0]); fl.value=''; };
+      tile.addEventListener('dragover',function(e){ e.preventDefault(); tile.classList.add('over'); });
+      tile.addEventListener('dragleave',function(){ tile.classList.remove('over'); });
+      tile.addEventListener('drop',function(e){ e.preventDefault(); tile.classList.remove('over');
+        var d=e.dataTransfer; if(d&&d.files&&d.files[0]) upSend(slot,inputId,d.files[0]); }); }
     function lfToggle(){ var on=g('pm-layout').value==='l_frame'; [].forEach.call(document.querySelectorAll('#pm-drw .pm-lf'),function(x){ x.style.display=on?'':'none'; }); }
     g('pm-open').onclick=function(){ g('pm-msg').textContent='Loading...'; g('pm-drw').classList.add('on'); g('pm-bg').classList.add('on');
       api('fleet.promo_get',{}).then(function(r){ if(r&&r.ok){ fill(r.promo); g('pm-msg').textContent=''; } else g('pm-msg').textContent=(r&&r.error)||'Could not load. Has the database update for the promo banner been run?'; }); };
@@ -1071,11 +1206,13 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
             (p.qr&&p.qrpos!=='left'?qrHtml:'')+'</div>';
       } }
     [].forEach.call(document.querySelectorAll('#pm-drw .inp'),function(el){ el.addEventListener('input',draw); el.addEventListener('change',draw); });
-    g('pm-layout').onchange=function(){ lfToggle(); draw(); };
-    g('pm-secp').oninput=function(){ g('pm-sec').value=g('pm-secp').value; draw(); };
-    g('pm-backp').oninput=function(){ g('pm-back').value=g('pm-backp').value; draw(); };
-    g('pm-sec').addEventListener('input',function(){ if(hex6(g('pm-sec').value)) g('pm-secp').value=hex6(g('pm-sec').value); });
-    g('pm-back').addEventListener('input',function(){ if(hex6(g('pm-back').value)) g('pm-backp').value=hex6(g('pm-back').value); });
+    g('pm-layout').onchange=function(){ lfToggle(); segPaint(); draw(); };
+    g('pm-style').addEventListener('change',swPaint);
+    g('pm-accent').addEventListener('input',swPaint);
+    g('pm-secp').oninput=function(){ g('pm-sec').value=g('pm-secp').value; swPaint(); draw(); };
+    g('pm-backp').oninput=function(){ g('pm-back').value=g('pm-backp').value; swPaint(); draw(); };
+    [].forEach.call(document.querySelectorAll('#pm-drw .swa'),function(b){ b.onclick=function(){ g(b.getAttribute('data-auto')).value=''; swPaint(); draw(); }; });
+    segWire(); segPaint(); swPaint(); upWire('logo','pm-logo'); upWire('side','pm-simg'); upWire('bottom','pm-bimg');
     g('pm-qrwa').onclick=function(){ var d=g('pm-phone').value.replace(/\D/g,''); if(!d){ g('pm-msg').textContent='Fill in the phone number first.'; return; }
       if(d.charAt(0)==='0') d='254'+d.slice(1); else if(d.indexOf('254')!==0&&d.length<=10) d='254'+d;
       g('pm-qrurl').value='https://wa.me/'+d; g('pm-qr').value='1'; g('pm-msg').textContent=''; };
