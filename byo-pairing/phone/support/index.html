@@ -678,6 +678,26 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
   </section>
 </div>
 
+<!-- Promo banner: the advert strip shown during playback on every TV. Saved with fleet.promo_set, read by the TVs with byo_promo_config. -->
+<div class="dbg" id="pm-bg"></div>
+<aside class="drw" id="pm-drw" aria-label="Promo banner">
+  <div class="dh"><h3>Promo banner</h3><button class="btn sm gh" id="pm-x">Close</button></div>
+  <div class="dbody">
+    <div class="fg">
+      <div class="full fgi"><label class="lbl" for="pm-on">Banner</label><select class="inp" id="pm-on"><option value="1">On</option><option value="0">Off (no TV shows it)</option></select></div>
+      <div class="fgi"><label class="lbl" for="pm-every">Show every (minutes of playback)</label><input class="inp" id="pm-every" type="number" min="1" max="720"></div>
+      <div class="fgi"><label class="lbl" for="pm-secs">Stay for (seconds)</label><input class="inp" id="pm-secs" type="number" min="5" max="120"></div>
+      <div class="fgi"><label class="lbl" for="pm-first">First one after (minutes)</label><input class="inp" id="pm-first" type="number" min="0" max="720"><small>0 means the first one comes after the normal interval.</small></div>
+      <div class="fgi"><label class="lbl" for="pm-aud">Who sees it</label><select class="inp" id="pm-aud"><option value="all">Everyone</option><option value="trial">Only TVs on a free trial</option></select></div>
+      <div class="full fgi"><label class="lbl" for="pm-head">Headline</label><input class="inp" id="pm-head" maxlength="60"></div>
+      <div class="full fgi"><label class="lbl" for="pm-line">Line under the headline</label><input class="inp" id="pm-line" maxlength="110"></div>
+      <div class="fgi"><label class="lbl" for="pm-label">Small label above the number</label><input class="inp" id="pm-label" maxlength="30"></div>
+      <div class="fgi"><label class="lbl" for="pm-phone">Phone number</label><input class="inp" id="pm-phone" maxlength="30"></div>
+      <div class="full fgi"><label class="lbl" for="pm-email">Email or website (small line under the number)</label><input class="inp" id="pm-email" maxlength="60"><small>TVs pick up changes when the app starts, and within an hour if it is already open.</small></div>
+    </div>
+  </div>
+  <div class="dfoot"><span class="msg" id="pm-msg"></span><button class="btn" id="pm-cancel">Cancel</button><button class="btn pri" id="pm-save">Save</button></div>
+</aside>
 <script>
 (function(){
   'use strict';
@@ -1303,26 +1323,5 @@ document.addEventListener('change',function(e){ if(e.target&&e.target.id==='gate
   if(cfg.key) toCode(); else show('v-login');
 })();
 </script>
-
-<!-- Promo banner: the advert strip shown during playback on every TV. Saved with fleet.promo_set, read by the TVs with byo_promo_config. -->
-<div class="dbg" id="pm-bg"></div>
-<aside class="drw" id="pm-drw" aria-label="Promo banner">
-  <div class="dh"><h3>Promo banner</h3><button class="btn sm gh" id="pm-x">Close</button></div>
-  <div class="dbody">
-    <div class="fg">
-      <div class="full fgi"><label class="lbl" for="pm-on">Banner</label><select class="inp" id="pm-on"><option value="1">On</option><option value="0">Off (no TV shows it)</option></select></div>
-      <div class="fgi"><label class="lbl" for="pm-every">Show every (minutes of playback)</label><input class="inp" id="pm-every" type="number" min="1" max="720"></div>
-      <div class="fgi"><label class="lbl" for="pm-secs">Stay for (seconds)</label><input class="inp" id="pm-secs" type="number" min="5" max="120"></div>
-      <div class="fgi"><label class="lbl" for="pm-first">First one after (minutes)</label><input class="inp" id="pm-first" type="number" min="0" max="720"><small>0 means the first one comes after the normal interval.</small></div>
-      <div class="fgi"><label class="lbl" for="pm-aud">Who sees it</label><select class="inp" id="pm-aud"><option value="all">Everyone</option><option value="trial">Only TVs on a free trial</option></select></div>
-      <div class="full fgi"><label class="lbl" for="pm-head">Headline</label><input class="inp" id="pm-head" maxlength="60"></div>
-      <div class="full fgi"><label class="lbl" for="pm-line">Line under the headline</label><input class="inp" id="pm-line" maxlength="110"></div>
-      <div class="fgi"><label class="lbl" for="pm-label">Small label above the number</label><input class="inp" id="pm-label" maxlength="30"></div>
-      <div class="fgi"><label class="lbl" for="pm-phone">Phone number</label><input class="inp" id="pm-phone" maxlength="30"></div>
-      <div class="full fgi"><label class="lbl" for="pm-email">Email or website (small line under the number)</label><input class="inp" id="pm-email" maxlength="60"><small>TVs pick up changes when the app starts, and within an hour if it is already open.</small></div>
-    </div>
-  </div>
-  <div class="dfoot"><span class="msg" id="pm-msg"></span><button class="btn" id="pm-cancel">Cancel</button><button class="btn pri" id="pm-save">Save</button></div>
-</aside>
 </body>
 </html>
