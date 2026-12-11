@@ -1811,7 +1811,7 @@ public class PlayerActivity extends Activity {
         int sideTx = onLight ? 0xFF17191D : (amber ? ink : 0xFFF5F5F3);
         int botBg = onLight ? 0xFFE7E7E4 : (amber ? 0xFF1D1300 : 0xFF17191D);
         int botTx = onLight ? 0xFF17191D : 0xFFF5F5F3;
-        pmLf = new FrameLayout(this); pmLf.setBackgroundColor(0xFF0A0C0E); pmLf.setFocusable(false); pmLf.setVisibility(View.GONE);
+        pmLf = new FrameLayout(this); pmLf.setFocusable(false); pmLf.setVisibility(View.GONE);
         pmLf.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
 
         boolean artOnly = "only".equals(c.optString("image_mode", "background"));
@@ -1840,7 +1840,9 @@ public class PlayerActivity extends Activity {
             side.addView(qi, cLp(dp(84), dp(84), 0, 0, 0, 0, 6));
             if (!c.optString("qr_label").isEmpty()) side.addView(pmText(c.optString("qr_label"), 10.5f, sideTx, true), cLp(-2, -2, 0, 0, 0, 0, 0));
         }
-        pmLf.addView(side, new FrameLayout.LayoutParams(0, -1, Gravity.START));
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        int scW = Math.max(640, dm.widthPixels), scH = Math.max(360, dm.heightPixels);
+        pmLf.addView(side, new FrameLayout.LayoutParams(Math.round(scW * 0.26f), -1, Gravity.START));
 
         LinearLayout bot = new LinearLayout(this); bot.setOrientation(LinearLayout.HORIZONTAL); bot.setGravity(Gravity.CENTER_VERTICAL);
         bot.setBackgroundColor(botBg); bot.setPadding(dp(24), 0, dp(24), 0);
@@ -1859,14 +1861,21 @@ public class PlayerActivity extends Activity {
         final LinearLayout botF = bot;
         if (!sImg.isEmpty()) pmArt(sImg, side, contain);
         if (!bImg.isEmpty()) pmArt(bImg, bot, contain);
-        pmLf.addView(bot, new FrameLayout.LayoutParams(-1, 0, Gravity.BOTTOM));
+        FrameLayout.LayoutParams bLp = new FrameLayout.LayoutParams(-1, Math.round(scH * 0.22f), Gravity.BOTTOM);
+        bLp.leftMargin = Math.round(scW * 0.26f); pmLf.addView(bot, bLp);
 
         addContentView(pmLf, new FrameLayout.LayoutParams(-1, -1));
-        pmLf.post(new Runnable() { @Override public void run() { try {
-            int W = pmLf.getWidth(), H = pmLf.getHeight(); if (W <= 0 || H <= 0) return;
+        pmLfFit();
+    }
+    /** Keep the panels in step with the real screen size once it is known. */
+    private void pmLfFit() {
+        try { if (pmLf == null || pmLf.getChildCount() < 2) return;
+            View parent = (View) pmLf.getParent(); int W = parent != null ? parent.getWidth() : 0, H = parent != null ? parent.getHeight() : 0;
+            if (W <= 0 || H <= 0) { android.util.DisplayMetrics dm = getResources().getDisplayMetrics(); W = dm.widthPixels; H = dm.heightPixels; }
+            View side = pmLf.getChildAt(0), bot = pmLf.getChildAt(1);
             FrameLayout.LayoutParams a = (FrameLayout.LayoutParams) side.getLayoutParams(); a.width = Math.round(W * 0.26f); side.setLayoutParams(a);
-            FrameLayout.LayoutParams b = (FrameLayout.LayoutParams) botF.getLayoutParams(); b.height = Math.round(H * 0.22f); b.leftMargin = Math.round(W * 0.26f); botF.setLayoutParams(b);
-        } catch (Exception ignored) {} } });
+            FrameLayout.LayoutParams b = (FrameLayout.LayoutParams) bot.getLayoutParams(); b.height = Math.round(H * 0.22f); b.leftMargin = Math.round(W * 0.26f); bot.setLayoutParams(b);
+        } catch (Exception ignored) {}
     }
     /** Shrink the picture into the top right, or put it back. */
     private void pmVideo(final boolean small) {
@@ -1874,24 +1883,11 @@ public class PlayerActivity extends Activity {
             if (view == null || !(view.getLayoutParams() instanceof FrameLayout.LayoutParams)) return;
             final View parent = (View) view.getParent(); if (parent == null) return;
             final int W = parent.getWidth(), H = parent.getHeight(); if (W <= 0 || H <= 0) return;
-            final int fromW = view.getWidth() > 0 ? view.getWidth() : W, fromH = view.getHeight() > 0 ? view.getHeight() : H;
-            final int fromX = Math.round(view.getX()), fromY = Math.round(view.getY());
-            final int toW = small ? Math.round(W * 0.74f) : W, toH = small ? Math.round(H * 0.78f) : H;
-            final int toX = small ? Math.round(W * 0.26f) : 0, toY = 0;
-            android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(0f, 1f); va.setDuration(300);
-            va.setInterpolator(new android.view.animation.DecelerateInterpolator());
-            va.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
-                @Override public void onAnimationUpdate(android.animation.ValueAnimator an) { try {
-                    float f = (Float) an.getAnimatedValue();
-                    FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) view.getLayoutParams();
-                    p.width = Math.round(fromW + (toW - fromW) * f); p.height = Math.round(fromH + (toH - fromH) * f);
-                    p.gravity = Gravity.TOP | Gravity.START;
-                    p.leftMargin = Math.round(fromX + (toX - fromX) * f); p.topMargin = Math.round(fromY + (toY - fromY) * f);
-                    view.setLayoutParams(p);
-                } catch (Exception ignored) {} } });
-            if (!small) va.addListener(new android.animation.AnimatorListenerAdapter() { @Override public void onAnimationEnd(android.animation.Animator an) {
-                try { FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, -1); p.gravity = Gravity.TOP | Gravity.START; view.setLayoutParams(p); } catch (Exception ignored) {} } });
-            va.start();
+            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, -1);
+            if (small) { p = new FrameLayout.LayoutParams(Math.round(W * 0.74f), Math.round(H * 0.78f));
+                p.leftMargin = Math.round(W * 0.26f); p.topMargin = 0; }
+            p.gravity = Gravity.TOP | Gravity.START;
+            view.setLayoutParams(p);
         } catch (Exception ignored) {}
     }
     private void pmNextAfter(JSONObject c) {
@@ -1923,7 +1919,8 @@ public class PlayerActivity extends Activity {
         pmOn = true; pmShown++; pmCapAdd();
         pmLog("shown " + pmShown + (pmShown == 1 ? " time" : " times") + ", last after " + pmPlayed + " s of playing" + (pmIsLf ? " (L-frame)" : ""));
         pmHideAt = pmPlayed + Math.max(5, pmCfg.optInt("show_sec", 12));
-        if (pmIsLf) { pmLf.setAlpha(0f); pmLf.setVisibility(View.VISIBLE); pmLf.animate().alpha(1f).setDuration(300).start(); pmVideo(true); return; }
+        if (pmIsLf) { pmLfFit(); pmLf.setAlpha(0f); pmLf.setVisibility(View.VISIBLE); pmLf.animate().alpha(1f).setDuration(300).start();
+            h.postDelayed(new Runnable() { @Override public void run() { pmVideo(true); } }, 60); return; }
         pmView.setAlpha(0f); pmView.setTranslationY(pmTop ? -dp(40) : dp(40)); pmView.setVisibility(View.VISIBLE); pmView.animate().alpha(1f).translationY(0).setDuration(450).start();
         try { if (view != null && view.getSubtitleView() != null) view.getSubtitleView().setBottomPaddingFraction(0.2f); } catch (Exception ignored) {} }
     private void promoHide() {
