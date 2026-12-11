@@ -2434,48 +2434,49 @@ body { margin:0; background:var(--page-bg); color:var(--chrome-fg); font-family:
 #promo-bar .pm-qr-box svg { width:96px; height:96px; display:block; }
 #promo-bar .pm-qr span { font-size:15px; font-weight:700; letter-spacing:.04em; white-space:nowrap; }
 /* L-frame: the picture shrinks into the top right, panels fill the left and bottom. Nothing covers the video. */
-#promo-lf { position:absolute; inset:0; z-index:30; opacity:0; visibility:hidden; transition:opacity .3s ease; pointer-events:none; background:transparent; }
+#promo-lf { --lf-k:1; position:absolute; inset:0; z-index:30; opacity:0; visibility:hidden; transition:opacity .3s ease; pointer-events:none; background:transparent; }
 #promo-lf .lf-artwrap { position:absolute; z-index:5; pointer-events:none; }
 #promo-lf .lf-arta { left:0; top:0; width:26%; height:100%; }
 #promo-lf .lf-artb { left:26%; right:0; bottom:0; height:22%; }
-#promo-lf .lf-tx { position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; gap:12px; box-sizing:border-box; padding:96px 40px 40px; }
+/* Words above pictures so a large photo never hides the headline. Pictures still sit above the panel colour. */
+#promo-lf .lf-tx { position:absolute; inset:0; z-index:6; display:flex; flex-direction:column; gap:calc(12px * var(--lf-k)); box-sizing:border-box; padding:calc(96px * var(--lf-k)) calc(40px * var(--lf-k)) calc(40px * var(--lf-k)); }
 #promo-lf .lf-bw { display:flex; }
-#promo-lf .lf-hi { margin-top:8px; }
-#promo-lf .lf-bot .lf-tx { flex-direction:row; align-items:center; justify-content:space-between; gap:36px; padding:0 48px; }
+#promo-lf .lf-hi { margin-top:calc(8px * var(--lf-k)); }
+#promo-lf .lf-bot .lf-tx { flex-direction:row; align-items:center; justify-content:space-between; gap:calc(36px * var(--lf-k)); padding:0 calc(48px * var(--lf-k)); }
 #promo-lf .lf-art { position:absolute; max-width:100%; max-height:100%; transform-origin:center center; display:block; }
 #promo-lf .lf-scrim { position:absolute; inset:0; z-index:0; pointer-events:none; }
 #promo-lf .lf-side, #promo-lf .lf-bot { padding:0 !important; }
 #promo-lf.pm-on { opacity:1; visibility:visible; }
-#promo-lf .lf-side { position:absolute; left:0; top:0; bottom:0; width:26%; box-sizing:border-box; padding:96px 40px 40px; display:flex; flex-direction:column; gap:22px; }
-#promo-lf .lf-bot { position:absolute; left:26%; right:0; bottom:0; height:22%; box-sizing:border-box; padding:0 48px; display:flex; align-items:center; justify-content:space-between; gap:36px; }
-#promo-lf .lf-logo { max-width:180px; max-height:64px; object-fit:contain; }
-#promo-lf .lf-h { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:40px; font-weight:700; line-height:1.1; letter-spacing:-.02em; }
-#promo-lf .lf-l { font-size:22px; font-weight:500; line-height:1.35; }
-#promo-lf .lf-hi { display:flex; flex-direction:column; gap:12px; margin-top:4px; }
-#promo-lf .lf-hi div { display:flex; align-items:center; gap:12px; font-size:22px; font-weight:600; }
-#promo-lf .lf-hi i { width:10px; height:10px; border-radius:5px; flex:0 0 10px; }
-#promo-lf .lf-qr { margin-top:auto; display:flex; flex-direction:column; align-items:flex-start; gap:10px; }
-#promo-lf .lf-qr-box { background:#fff; border-radius:14px; padding:12px; display:flex; }
-#promo-lf .lf-qr-box svg { width:168px; height:168px; display:block; }
-#promo-lf .lf-qr span { font-size:19px; font-weight:700; }
-#promo-lf .lf-ph b { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:52px; font-weight:700; letter-spacing:-.02em; display:block; line-height:1.05; }
-#promo-lf .lf-ph small { font-size:17px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; display:block; }
-#promo-lf .lf-rt { text-align:right; font-size:22px; font-weight:600; line-height:1.4; }
+#promo-lf .lf-side { position:absolute; left:0; top:0; bottom:0; width:26%; box-sizing:border-box; padding:calc(96px * var(--lf-k)) calc(40px * var(--lf-k)) calc(40px * var(--lf-k)); display:flex; flex-direction:column; gap:calc(22px * var(--lf-k)); }
+#promo-lf .lf-bot { position:absolute; left:26%; right:0; bottom:0; height:22%; box-sizing:border-box; padding:0 calc(48px * var(--lf-k)); display:flex; align-items:center; justify-content:space-between; gap:calc(36px * var(--lf-k)); }
+#promo-lf .lf-logo { max-width:calc(180px * var(--lf-k)); max-height:calc(64px * var(--lf-k)); object-fit:contain; }
+#promo-lf .lf-h { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:calc(40px * var(--lf-k)); font-weight:700; line-height:1.1; letter-spacing:-.02em; }
+#promo-lf .lf-l { font-size:calc(22px * var(--lf-k)); font-weight:500; line-height:1.35; }
+#promo-lf .lf-hi { display:flex; flex-direction:column; gap:calc(12px * var(--lf-k)); margin-top:calc(4px * var(--lf-k)); }
+#promo-lf .lf-hi div { display:flex; align-items:center; gap:calc(12px * var(--lf-k)); font-size:calc(22px * var(--lf-k)); font-weight:600; }
+#promo-lf .lf-hi i { width:calc(10px * var(--lf-k)); height:calc(10px * var(--lf-k)); border-radius:calc(5px * var(--lf-k)); flex:0 0 calc(10px * var(--lf-k)); }
+#promo-lf .lf-qr { margin-top:auto; display:flex; flex-direction:column; align-items:flex-start; gap:calc(10px * var(--lf-k)); }
+#promo-lf .lf-qr-box { background:#fff; border-radius:calc(14px * var(--lf-k)); padding:calc(12px * var(--lf-k)); display:flex; }
+#promo-lf .lf-qr-box svg { width:calc(168px * var(--lf-k)); height:calc(168px * var(--lf-k)); display:block; }
+#promo-lf .lf-qr span { font-size:calc(19px * var(--lf-k)); font-weight:700; }
+#promo-lf .lf-ph b { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:calc(52px * var(--lf-k)); font-weight:700; letter-spacing:-.02em; display:block; line-height:1.05; }
+#promo-lf .lf-ph small { font-size:calc(17px * var(--lf-k)); font-weight:700; letter-spacing:.16em; text-transform:uppercase; display:block; }
+#promo-lf .lf-rt { text-align:right; font-size:calc(22px * var(--lf-k)); font-weight:600; line-height:1.4; }
 /* A badge above the headline, in three shapes. */
 .pm-badge { display:inline-block; font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-weight:700; letter-spacing:.16em; text-transform:uppercase; line-height:1.2; font-size:12px; padding:4px 11px; margin-bottom:5px; align-self:flex-start; }
 .pm-badge.pb-pill { border-radius:999px; }
 .pm-badge.pb-ribbon { border-radius:0 7px 7px 0; margin-left:-10px; padding-left:16px; }
 .pm-badge.pb-bordered { border-radius:6px; }
-#promo-lf .pm-badge { font-size:19px; padding:7px 17px; margin-bottom:14px; }
-#promo-lf .pm-badge.pb-ribbon { margin-left:-40px; padding-left:40px; }
+#promo-lf .pm-badge { font-size:calc(19px * var(--lf-k)); padding:calc(7px * var(--lf-k)) calc(17px * var(--lf-k)); margin-bottom:calc(14px * var(--lf-k)); }
+#promo-lf .pm-badge.pb-ribbon { margin-left:calc(-40px * var(--lf-k)); padding-left:calc(40px * var(--lf-k)); }
 /* Long words never run out of their panel: the headline steps down, the rest is clamped. */
-#promo-lf .lf-h.lf-h-s { font-size:33px; }
-#promo-lf .lf-h.lf-h-xs { font-size:27px; }
+#promo-lf .lf-h.lf-h-s { font-size:calc(33px * var(--lf-k)); }
+#promo-lf .lf-h.lf-h-xs { font-size:calc(27px * var(--lf-k)); }
 #promo-lf .lf-h { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
 #promo-lf .lf-l { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
 #promo-lf .lf-hi span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-#promo-lf .lf-hi.two { display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; }
-#promo-lf .lf-hi.two div { font-size:19px; }
+#promo-lf .lf-hi.two { display:grid; grid-template-columns:1fr 1fr; gap:calc(10px * var(--lf-k)) calc(16px * var(--lf-k)); }
+#promo-lf .lf-hi.two div { font-size:calc(19px * var(--lf-k)); }
 #promo-lf .lf-rt, #promo-lf .lf-ph b { overflow:hidden; text-overflow:ellipsis; }
 #promo-bar .pm-h, #promo-bar .pm-l { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #view-player.pm-lf-on .html5-player { position:absolute !important; inset:auto !important; left:26% !important; top:0 !important; right:auto !important; bottom:auto !important; width:74% !important; height:78% !important; object-fit:contain !important; background:#0a0c0e; z-index:29; transition:left .3s ease-out, top .3s ease-out, width .3s ease-out, height .3s ease-out; }
@@ -9233,7 +9234,7 @@ var Pin=(function(){
         secondary:'', backdrop:'', text_theme:'auto', badge_text:'', badge_style:'none', content_layout:'bullets',
         art_scrim:'none', art_pos:'center',
         art_zoom:100, art_x:0, art_y:0, art_zoom2:100, art_x2:0, art_y2:0,
-        text_x:0, text_y:0, text_x2:0, text_y2:0, text_colour:'', text_pos:'',
+        text_x:0, text_y:0, text_x2:0, text_y2:0, text_colour:'', text_pos:'', text_sizes:'',
         qr_enabled:false, qr_url:'', qr_label:'Scan to download', qr_position:'right',
         side_image:'', bottom_image:'', image_mode:'background', image_fit:'cover' };
     var Promo=(function(){
@@ -9264,6 +9265,7 @@ var Pin=(function(){
             o.text_x2=_pl(o.text_x2,-150,150,0); o.text_y2=_pl(o.text_y2,-150,150,0);
             if(!/^#[0-9a-f]{6}$/i.test(String(o.text_colour||''))) o.text_colour='';
             if(!/^[a-z0-9:,;\-]*$/i.test(String(o.text_pos||''))) o.text_pos='';
+            if(!/^[a-z0-9:;]*$/i.test(String(o.text_sizes||''))) o.text_sizes='';
             return o; }
         function allowed(c){ if(!c||c.enabled===false||!c.headline) return false;
             var a=c.audience||'all'; if(a==='all') return true;
@@ -9335,38 +9337,41 @@ var Pin=(function(){
             lf=document.createElement('div'); lf.id='promo-lf'; lf.setAttribute('aria-hidden','true'); vp.appendChild(lf); return lf; }
         function lfPaint(){ var w=lfEnsure(); if(!w) return; var c=cfg, A=c.accent||'#ffb020', S=_pmSurf(c);
             var sideTx=_pmTxt(c,S.side), botTx=_pmTxt(c,S.bot), only=(c.image_mode==='only');
+            // Small / Medium / Large — same scale the overlay bar already used.
+            var k=(c.size==='s'?0.84:(c.size==='l'?1.18:1)); try{ w.style.setProperty('--lf-k',String(k)); }catch(_k){}
             w.style.background=S.back;
+            var _tsDef={h:40,l:22,b:19,u:22,n:17,p:52,e:22,f:22,q:19}, _ts={};
+            String(c.text_sizes||'').split(';').forEach(function(t){ var m=/^([a-z]+):(\d+)$/i.exec(t.trim()); if(m){ var n=+m[2]; if(n>=8&&n<=120) _ts[m[1]]=n; } });
+            function pts(key){ return Math.max(8,Math.round((_ts[key]!=null?_ts[key]:_tsDef[key])*k)); }
             var dot=(c.style==='amber'&&!c.secondary)?_pmInk(A):A;
-            var hi=(c.content_layout==='headline')?'':(c.highlights||[]).map(function(t){ return '<div><i style="background:'+dot+'"></i><span>'+esc(t)+'</span></div>'; }).join('');
-            var qr=(c.qr_enabled&&c.qr_url)?(function(){ var sv=qrSvg(c.qr_url,190); return sv?('<div class="lf-qr"><div class="lf-qr-box">'+sv+'</div>'+(c.qr_label?'<span>'+esc(c.qr_label)+'</span>':'')+'</div>'):''; })():'';
+            var hi=(c.content_layout==='headline')?'':(c.highlights||[]).map(function(t){ return '<div style="font-size:'+pts('u')+'px"><i style="background:'+dot+'"></i><span>'+esc(t)+'</span></div>'; }).join('');
+            var qr=(c.qr_enabled&&c.qr_url)?(function(){ var sv=qrSvg(c.qr_url,190); return sv?('<div class="lf-qr"><div class="lf-qr-box">'+sv+'</div>'+(c.qr_label?'<span style="font-size:'+pts('q')+'px">'+esc(c.qr_label)+'</span>':'')+'</div>'):''; })():'';
             // Designed artwork can sit behind the panels or replace them, with a tint so the words stay readable.
             // The whole picture is always shown. Zoom and the two offsets place it, and it may run past the panel edge.
             function art(u,z,ax,ay,cls){ if(!u) return '';
                 var br={light:0.82,medium:0.62,heavy:0.45}[c.art_scrim]||1;
                 return '<div class="lf-artwrap '+cls+'"><img class="lf-art" alt="" src="'+esc(u)+'" onerror="this.style.display=\'none\'" style="left:calc(50% + '+ax+'%);top:calc(50% + '+ay+'%);transform:translate(-50%,-50%) scale('+(z/100)+');filter:brightness('+br+')"/></div>'; }
-            function tx(x,y){ return (x||y)?(' style="transform:translate('+x+'%,'+y+'%)"'):''; }
             // "h:12,-4;l:0,8" says where each piece of writing sits, as a share of its panel
             var _pp={}; String(c.text_pos||'').split(';').forEach(function(t){ var m=/^([a-z]+):(-?\d+),(-?\d+)$/i.exec(t.trim()); if(m) _pp[m[1]]=[+m[2],+m[3]]; });
             function pp(k,extra){ var v=_pp[k], t=v?('transform:translate('+v[0]+'%,'+v[1]+'%);'):'';
                 return ' data-p="'+k+'" style="'+t+(extra||'')+'"'; }
-            var hl=(c.headline||'').length, hCls='lf-h'+(hl>52?' lf-h-xs':(hl>34?' lf-h-s':''));
-            w.innerHTML='<div class="lf-side" style="background:'+S.side+';color:'+sideTx+'">'+
-                    '<div class="lf-tx"'+tx(c.text_x,c.text_y)+'>'+
+            // Panel colour, then pictures (may overflow), then words on top so they stay readable.
+            w.innerHTML='<div class="lf-side" style="background:'+S.side+'"></div>'+
+                '<div class="lf-bot" style="background:'+S.bot+'"></div>'+
+                art(c.side_image,c.art_zoom,c.art_x,c.art_y,'lf-arta')+
+                art(c.bottom_image,c.art_zoom2,c.art_x2,c.art_y2,'lf-artb')+
+                '<div class="lf-tx" style="left:0;top:0;bottom:0;width:26%;color:'+sideTx+';'+(c.text_x||c.text_y?'transform:translate('+c.text_x+'%,'+c.text_y+'%);':'')+'">'+
                     ((only&&c.side_image)?'':(
                     (c.logo_url?'<img class="lf-logo" alt=""'+pp('g')+' src="'+esc(c.logo_url)+'" onerror="this.style.display=\'none\'"/>':'')+
-                    (function(){ var bg=_pmBadge(c,S.side); return bg?('<div class="lf-bw"'+pp('b')+'>'+bg+'</div>'):''; })()+
-                    '<div class="'+hCls+'"'+pp('h')+'>'+esc(c.headline||'')+'</div>'+
-                    (c.line?'<div class="lf-l"'+pp('l')+'>'+esc(c.line)+'</div>':'')+
+                    (function(){ var bg=_pmBadge(c,S.side); return bg?('<div class="lf-bw"'+pp('b','font-size:'+pts('b')+'px')+'>'+bg+'</div>'):''; })()+
+                    '<div class="lf-h"'+pp('h','font-size:'+pts('h')+'px')+'>'+esc(c.headline||'')+'</div>'+
+                    (c.line?'<div class="lf-l"'+pp('l','font-size:'+pts('l')+'px')+'>'+esc(c.line)+'</div>':'')+
                     (hi?'<div class="lf-hi'+(c.content_layout==='two_col'?' two':'')+'"'+pp('u')+'>'+hi+'</div>':'')))+
-                    (qr?qr.replace('<div class="lf-qr">','<div class="lf-qr"'+pp('q')+'>'):'')+'</div></div>'+
-                '<div class="lf-bot" style="background:'+S.bot+';color:'+botTx+'">'+
-                    '<div class="lf-tx lf-tx2"'+tx(c.text_x2,c.text_y2)+'>'+
+                    (qr?qr.replace('<div class="lf-qr">','<div class="lf-qr"'+pp('q')+'>'):'')+'</div>'+
+                '<div class="lf-tx lf-tx2" style="left:26%;right:0;bottom:0;height:22%;color:'+botTx+';flex-direction:row;align-items:center;justify-content:space-between;gap:calc(36px * var(--lf-k));padding:0 calc(48px * var(--lf-k));'+(c.text_x2||c.text_y2?'transform:translate('+c.text_x2+'%,'+c.text_y2+'%);':'')+'">'+
                     ((only&&c.bottom_image)?'':(
-                    '<div class="lf-ph"'+pp('p')+'>'+(c.label?'<small style="color:'+A+'">'+esc(c.label)+'</small>':'')+'<b style="color:'+A+'">'+esc(c.phone||'')+'</b></div>'+
-                    '<div class="lf-rt"'+pp('e')+'>'+esc(c.email||'')+(c.footer_note?'<br>'+esc(c.footer_note):'')+'</div>'))+'</div>'+
-                    '</div></div>'+
-                art(c.side_image,c.art_zoom,c.art_x,c.art_y,'lf-arta')+
-                art(c.bottom_image,c.art_zoom2,c.art_x2,c.art_y2,'lf-artb'); }
+                    '<div class="lf-ph"'+pp('p')+'>'+(c.label?'<small style="color:'+A+';font-size:'+pts('n')+'px">'+esc(c.label)+'</small>':'')+'<b style="color:'+A+';font-size:'+pts('p')+'px">'+esc(c.phone||'')+'</b></div>'+
+                    '<div class="lf-rt"'+pp('e','font-size:'+pts('e')+'px')+'>'+esc(c.email||'')+(c.footer_note?'<br><span style="font-size:'+pts('f')+'px">'+esc(c.footer_note)+'</span>':'')+'</div>'))+'</div>'; }
         function lfShow(){ lfPaint(); var vp=$('view-player'); if(!vp||!lf) return; vp.classList.add('pm-lf-on'); lf.classList.add('pm-on');
             try{ var bk=_pmSurf(cfg).back, v=$('html5-player'); if(v) v.style.background=bk; vp.style.background=bk; }catch(_e){} }
         function lfHide(){ var vp=$('view-player'); if(vp) vp.classList.remove('pm-lf-on'); if(lf) lf.classList.remove('pm-on'); }
@@ -9383,9 +9388,15 @@ var Pin=(function(){
                 if(!playing) return; played++;
                 if(played>=nextAt&&!busy&&!capReached()){ show(); }
             }catch(_e){} }
-        // The console's "Show on that TV" sets a stamp in this TV's flags; the flags are read every ~20 s.
-        var seenPrev=0;
-        function fromFlags(f){ try{ var t=+(f&&f.promo_preview)||0; if(!t) return; if(!seenPrev){ seenPrev=t; return; } if(t>seenPrev){ seenPrev=t; fetchNow(); setTimeout(preview,900); } }catch(_e){} }
+        // Flags are read every ~20 s. promo_rev changes when support Saves; promo_preview is "Show on that TV".
+        var seenPrev=0, seenRev='';
+        function fromFlags(f){ try{
+                var rev=String((f&&f.promo_rev)||'');
+                if(rev&&rev!==seenRev){ var first=!seenRev; seenRev=rev; if(!first) fetchNow(); }
+                var t=+(f&&f.promo_preview)||0; if(!t) return;
+                if(!seenPrev){ seenPrev=t; return; }
+                if(t>seenPrev){ seenPrev=t; fetchNow(); setTimeout(preview,900); }
+            }catch(_e){} }
         // Back closes it at once; OK holds it open with a bigger QR card until Back.
         function big(){ try{ var st=$('stage')||document.body; var o=document.createElement('div'); o.id='promo-big';
                 var sv=(cfg.qr_enabled&&cfg.qr_url)?qrSvg(cfg.qr_url,300):'';
@@ -9399,7 +9410,7 @@ var Pin=(function(){
                 if(k===27||k===8||k===461||k===10009){ if(held) closeBig(); if(prev){ prev=false; lfHide(); var pb=document.getElementById('promo-bar'); if(pb&&pb.classList.contains('pm-prev')&&pb.parentNode) pb.parentNode.removeChild(pb); el=null; } if(on) hide(); return true; }
                 if((k===13||k===32)&&!held&&inPlayer&&(cfg.qr_enabled&&cfg.qr_url)){ big(); return true; }
             }catch(_e){} return false; }
-        function start(){ push(); reset(); setInterval(tick,1000); setTimeout(fetchNow,6000); setInterval(fetchNow,3600e3);
+        function start(){ push(); reset(); setInterval(tick,1000); setTimeout(fetchNow,6000); setInterval(fetchNow,90e3);
             try{ document.addEventListener('keydown',function(ev){ if(onKey(ev)){ ev.preventDefault(); ev.stopPropagation(); } },true); }catch(_e){} }
         // Settings > About > Promo banner > Show it now: the same bar, over whatever is on screen, for its set seconds.
         function preview(){ try{ cfg=read();

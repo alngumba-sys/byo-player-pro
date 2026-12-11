@@ -396,7 +396,8 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
 #pm-prev .pvart{ position:absolute; max-width:100%; max-height:100%; transform-origin:center center; cursor:grab; user-select:none; -webkit-user-drag:none; }
 #pm-prev .pvart:active{ cursor:grabbing; }
 #pm-prev .pvscrim{ position:absolute; inset:0; z-index:0; pointer-events:none; }
-#pm-prev .pvtx{ position:absolute; inset:0; z-index:1; box-sizing:border-box; cursor:grab; }
+/* Words sit above the pictures so the preview matches the TV and the “Text on top” setting. */
+#pm-prev .pvtx{ position:absolute; z-index:6; box-sizing:border-box; cursor:grab; }
 #pm-prev .pvtx:active{ cursor:grabbing; }
 #pm-prev.move-tx .pvart{ pointer-events:none; }
 #pm-prev:not(.move-tx) .pvtx{ pointer-events:none; }
@@ -749,17 +750,41 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
 
     <div class="pmc">
       <div class="pmt">WHAT IT SAYS</div>
-      <div class="fgi"><label class="lbl" for="pm-head">Headline</label><input class="inp" id="pm-head" maxlength="60"></div>
-      <div class="fgi"><label class="lbl" for="pm-line">Line under the headline</label><input class="inp" id="pm-line" maxlength="110"></div>
+      <small style="color:var(--faint);font-size:10.5px;margin:-2px 0 6px">Each pt box sets that line’s size on the TV. Leave blank for the default. Small/Medium/Large still scales everything.</small>
+      <div class="pmr">
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-head">Headline</label><input class="inp" id="pm-head" maxlength="60"></div>
+        <div class="fgi" style="width:64px"><label class="lbl" for="pm-sz-h">pt</label><input class="inp" id="pm-sz-h" type="number" min="8" max="120" placeholder="40"></div>
+      </div>
+      <div class="pmr">
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-line">Line under the headline</label><input class="inp" id="pm-line" maxlength="110"></div>
+        <div class="fgi" style="width:64px"><label class="lbl" for="pm-sz-l">pt</label><input class="inp" id="pm-sz-l" type="number" min="8" max="120" placeholder="22"></div>
+      </div>
       <div class="pmr">
         <div class="fgi" style="flex:1"><label class="lbl" for="pm-badge">Badge above it</label><input class="inp" id="pm-badge" maxlength="24" placeholder="ALL-IN-ONE TV"></div>
         <div class="fgi" style="width:104px"><label class="lbl" for="pm-badges">Shape</label><select class="inp sel" id="pm-badges"><option value="none">None</option><option value="pill">Pill</option><option value="ribbon">Ribbon</option><option value="bordered">Bordered</option></select></div>
+        <div class="fgi" style="width:64px"><label class="lbl" for="pm-sz-b">pt</label><input class="inp" id="pm-sz-b" type="number" min="8" max="120" placeholder="19"></div>
       </div>
-      <div class="fgi"><label class="lbl" for="pm-hi">Bullet points, one per line</label><textarea class="inp" id="pm-hi" rows="4" placeholder="13,000+ live channels&#10;70,000+ movies&#10;30,000+ series&#10;Set up in minutes"></textarea></div>
-      <div class="fgi"><label class="lbl" for="pm-label">Small label above the number</label><input class="inp" id="pm-label" maxlength="30"></div>
-      <div class="fgi"><label class="lbl" for="pm-phone">Phone number</label><input class="inp" id="pm-phone" maxlength="30"></div>
-      <div class="fgi"><label class="lbl" for="pm-email">Email or website</label><input class="inp" id="pm-email" maxlength="60"></div>
-      <div class="fgi pm-lf"><label class="lbl" for="pm-foot">Extra line on the bottom strip</label><input class="inp" id="pm-foot" maxlength="60" placeholder="Nairobi and countrywide"></div>
+      <div class="pmr">
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-hi">Bullet points, one per line</label><textarea class="inp" id="pm-hi" rows="4" placeholder="13,000+ live channels&#10;70,000+ movies&#10;30,000+ series&#10;Set up in minutes"></textarea></div>
+        <div class="fgi" style="width:64px"><label class="lbl" for="pm-sz-u">pt</label><input class="inp" id="pm-sz-u" type="number" min="8" max="120" placeholder="22"></div>
+      </div>
+      <div class="pmr">
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-label">Small label above the number</label><input class="inp" id="pm-label" maxlength="30"></div>
+        <div class="fgi" style="width:64px"><label class="lbl" for="pm-sz-n">pt</label><input class="inp" id="pm-sz-n" type="number" min="8" max="120" placeholder="17"></div>
+      </div>
+      <div class="pmr">
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-phone">Phone number</label><input class="inp" id="pm-phone" maxlength="30"></div>
+        <div class="fgi" style="width:64px"><label class="lbl" for="pm-sz-p">pt</label><input class="inp" id="pm-sz-p" type="number" min="8" max="120" placeholder="52"></div>
+      </div>
+      <div class="pmr">
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-email">Email or website</label><input class="inp" id="pm-email" maxlength="60"></div>
+        <div class="fgi" style="width:64px"><label class="lbl" for="pm-sz-e">pt</label><input class="inp" id="pm-sz-e" type="number" min="8" max="120" placeholder="22"></div>
+      </div>
+      <div class="pmr pm-lf">
+        <div class="fgi" style="flex:1"><label class="lbl" for="pm-foot">Extra line on the bottom strip</label><input class="inp" id="pm-foot" maxlength="60" placeholder="Nairobi and countrywide"></div>
+        <div class="fgi" style="width:64px"><label class="lbl" for="pm-sz-f">pt</label><input class="inp" id="pm-sz-f" type="number" min="8" max="120" placeholder="22"></div>
+      </div>
+      <input class="inp hidden" id="pm-tsizes">
     </div>
 
     <div class="pmc">
@@ -768,19 +793,19 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
       <select class="inp sel hidden" id="pm-layout"><option value="overlay">Overlay</option><option value="l_frame">L-frame</option></select>
       <div class="pmr">
         <div class="fgi" style="flex:1"><label class="lbl" for="pm-style">Style</label><select class="inp sel" id="pm-style"><option value="amber">Amber block</option><option value="dark">Dark glass</option><option value="light">Light</option><option value="outline">Outline only</option></select></div>
-        <div class="fgi" style="width:96px"><label class="lbl" for="pm-txt">Text</label><select class="inp sel" id="pm-txt"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+        <div class="fgi" style="width:110px"><label class="lbl" for="pm-txt">Words tone</label><select class="inp sel" id="pm-txt"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
       </div>
       <div class="lbl">Colours</div>
       <div class="pmr">
         <div class="swt"><label class="swbx" id="sw-acc"><input type="color" id="pm-accent" value="#ffb020"></label><span class="swlb">Accent</span></div>
         <div class="swt"><label class="swbx" id="sw-sec"><input type="color" id="pm-secp"></label><span class="swlb">Strip <button type="button" class="swa" data-auto="pm-sec">auto</button></span><input class="inp hidden" id="pm-sec" maxlength="7"></div>
         <div class="swt pm-lf"><label class="swbx" id="sw-back"><input type="color" id="pm-backp"></label><span class="swlb">Backdrop <button type="button" class="swa" data-auto="pm-back">auto</button></span><input class="inp hidden" id="pm-back" maxlength="7"></div>
-        <div class="swt"><label class="swbx" id="sw-txt"><input type="color" id="pm-txtp"></label><span class="swlb">Words <button type="button" class="swa" data-auto="pm-txtc">auto</button></span><input class="inp hidden" id="pm-txtc" maxlength="7"></div>
+        <div class="swt"><label class="swbx" id="sw-txt"><input type="color" id="pm-txtp"></label><span class="swlb">Text colour <button type="button" class="swa" data-auto="pm-txtc">auto</button></span><input class="inp hidden" id="pm-txtc" maxlength="7"></div>
       </div>
       <div class="fgi pm-lf"><label class="lbl" for="pm-clay">Bullet points sit</label><select class="inp sel" id="pm-clay"><option value="bullets">One column</option><option value="two_col">Two columns</option><option value="headline">Headline and line only</option></select></div>
       <div class="pmr">
         <div class="fgi" style="flex:1"><label class="lbl" for="pm-pos">Position</label><select class="inp sel" id="pm-pos"><option value="bottom">Bottom</option><option value="top">Top</option></select></div>
-        <div class="fgi" style="width:104px"><label class="lbl" for="pm-size">Size</label><select class="inp sel" id="pm-size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></div>
+        <div class="fgi" style="width:120px"><label class="lbl" for="pm-size">Text size</label><select class="inp sel" id="pm-size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></div>
       </div>
       <div class="pmr">
         <div class="fgi" style="flex:1"><label class="lbl" for="pm-radius">Corners</label><input class="inp" id="pm-radius" type="number" min="0" max="40"></div>
@@ -809,6 +834,7 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
       </div>
       <div class="pmr">
         <div class="fgi" style="flex:1"><label class="lbl" for="pm-qrlab">Caption under it</label><input class="inp" id="pm-qrlab" maxlength="30" placeholder="Scan to download"></div>
+        <div class="fgi" style="width:64px"><label class="lbl" for="pm-sz-q">pt</label><input class="inp" id="pm-sz-q" type="number" min="8" max="120" placeholder="19"></div>
         <div class="fgi" style="width:92px"><label class="lbl" for="pm-qrpos">Side</label><select class="inp sel" id="pm-qrpos"><option value="right">Right</option><option value="left">Left</option></select></div>
       </div>
     </div>
@@ -834,7 +860,7 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
         <div class="fgi" style="flex:1"><label class="lbl" for="pm-aud">Who sees it</label><select class="inp sel" id="pm-aud"><option value="all">Everyone</option><option value="trial">Trial or unsubscribed only</option><option value="expiring">Expiring soon (under 3 days)</option><option value="active">Active subscribers only</option></select></div>
         <div class="fgi" style="width:132px"><label class="lbl" for="pm-cap">Most times a day</label><input class="inp" id="pm-cap" type="number" min="0" max="50" placeholder="0 for no limit"></div>
       </div>
-      <div class="fgi"><label class="lbl" for="pm-tv">See it on a TV now</label><div class="pmr"><input class="inp mono" id="pm-tv" maxlength="12" placeholder="TV ID, e.g. 20D180" style="text-transform:uppercase;flex:1"><button class="btn" id="pm-show" style="white-space:nowrap">Show on that TV</button></div><small>Save first. The TV shows it within about 20 seconds.</small></div>
+      <div class="fgi"><label class="lbl" for="pm-tv">See it on a TV now</label><div class="pmr"><input class="inp mono" id="pm-tv" maxlength="12" placeholder="TV ID, e.g. 20D180" style="text-transform:uppercase;flex:1"><button class="btn" id="pm-show" style="white-space:nowrap">Show on that TV</button></div><small>Save first. Every TV picks up a Save within about 20 seconds; this button also forces it on screen now.</small></div>
     </div>
 
   </div>
@@ -1129,6 +1155,7 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
       g('pm-tx').value=(p.text_x==null?0:p.text_x); g('pm-ty').value=(p.text_y==null?0:p.text_y);
       g('pm-tx2').value=(p.text_x2==null?0:p.text_x2); g('pm-ty2').value=(p.text_y2==null?0:p.text_y2);
       g('pm-txtc').value=p.text_colour||''; g('pm-tpos').value=p.text_pos||'';
+      g('pm-tsizes').value=p.text_sizes||''; tsFill(p.text_sizes||'');
       pvSel('1');
       upShow('logo','pm-logo'); upShow('side','pm-simg'); upShow('bottom','pm-bimg');
       g('pm-pvm').value=g('pm-layout').value; segPaint(); swPaint();
@@ -1143,14 +1170,17 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
     // ---- the colour blocks; blank means the style chooses ----
     function swPaint(){ var st=g('pm-style').value, amber=st==='amber', light=st==='light';
       if(!/^#[0-9a-fA-F]{6}$/.test(g('pm-accent').value||'')) g('pm-accent').value='#ffb020';
-      var sec=g('pm-sec').value, bak=g('pm-back').value;
+      var sec=g('pm-sec').value, bak=g('pm-back').value, A=g('pm-accent').value;
       g('pm-secp').value=/^#[0-9a-fA-F]{6}$/.test(sec)?sec:(light?'#e7e7e4':(amber?'#1d1300':'#17191d'));
       g('pm-backp').value=/^#[0-9a-fA-F]{6}$/.test(bak)?bak:'#0a0c0e';
-      var tc=g('pm-txtc').value, st2=g('sw-txt');
-      g('pm-txtp').value=/^#[0-9a-fA-F]{6}$/.test(tc)?tc:(amber||light?'#1d1300':'#f5f5f3');
-      if(st2){ st2.style.background=g('pm-txtp').value; st2.style.opacity=tc?'1':'.6'; }
+      // Show the colour the left column actually paints, so Auto is not a misleading dark swatch on a red panel.
+      var tc=g('pm-txtc').value, theme=g('pm-txt').value, st2=g('sw-txt');
+      var sideBg=light?'#f5f5f3':(amber?A:'#101215');
+      var resolved=/^#[0-9a-fA-F]{6}$/.test(tc)?tc:(theme==='light'?'#f5f5f3':(theme==='dark'?'#17191d':(lumOf(sideBg)>0.55?'#1d1300':'#f5f5f3')));
+      g('pm-txtp').value=resolved;
+      if(st2){ st2.style.background=resolved; st2.style.opacity=tc?'1':'.6'; }
       var sw=g('sw-sec'), sb=g('sw-back'), sa=g('sw-acc');
-      if(sa) sa.style.background=g('pm-accent').value;
+      if(sa) sa.style.background=A;
       if(sw){ sw.style.background=g('pm-secp').value; sw.style.opacity=sec?'1':'.6'; }
       if(sb){ sb.style.background=g('pm-backp').value; sb.style.opacity=bak?'1':'.6'; } }
     // ---- uploaded pictures ----
@@ -1237,6 +1267,16 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
       g('pm-tpos').value=out.join(';'); }
     function tpAttr(k,m,extra){ var v=m[k], t=v?('transform:translate('+v[0]+'%,'+v[1]+'%);'):'';
       return ' data-p="'+k+'" style="'+t+(extra||'')+'"'; }
+    // Per-line sizes in points: "h:40;l:22;..." — blank means the built-in default.
+    var TS_KEYS=['h','l','b','u','n','p','e','f','q'], TS_DEF={h:40,l:22,b:19,u:22,n:17,p:52,e:22,f:22,q:19};
+    function tsRead(){ var m={}; String(g('pm-tsizes').value||'').split(';').forEach(function(t){
+        var x=/^([a-z]+):(\d+)$/i.exec(t.trim()); if(x){ var n=+x[2]; if(n>=8&&n<=120) m[x[1]]=n; } }); return m; }
+    function tsFromInputs(){ var out=[]; TS_KEYS.forEach(function(k){ var el=g('pm-sz-'+k); if(!el) return;
+        var n=parseInt(el.value,10); if(!isNaN(n)&&n>=8&&n<=120) out.push(k+':'+n); });
+      g('pm-tsizes').value=out.join(';'); return g('pm-tsizes').value; }
+    function tsFill(s){ var m={}; String(s||'').split(';').forEach(function(t){ var x=/^([a-z]+):(\d+)$/i.exec(t.trim()); if(x) m[x[1]]=+x[2]; });
+      TS_KEYS.forEach(function(k){ var el=g('pm-sz-'+k); if(el) el.value=m[k]||''; }); }
+    function tsGet(m,k,sk){ var n=m[k]; if(!(n>=8&&n<=120)) n=TS_DEF[k]; return Math.max(4,Math.round(n*sk)); }
     function lumOf(h){ try{ return (0.2126*parseInt(h.substr(1,2),16)+0.7152*parseInt(h.substr(3,2),16)+0.0722*parseInt(h.substr(5,2),16))/255; }catch(e){ return 0.7; } }
     function hex6(v){ v=String(v==null?'':v).trim().toLowerCase(); return /^#[0-9a-f]{6}$/.test(v)?v:''; }
     function rgba(h,al){ try{ return 'rgba('+parseInt(h.substr(1,2),16)+','+parseInt(h.substr(3,2),16)+','+parseInt(h.substr(5,2),16)+','+al+')'; }catch(e){ return 'rgba(10,12,14,'+al+')'; } }
@@ -1266,22 +1306,27 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
         var rd=(p.bstyle==='pill')?'999px':(p.bstyle==='ribbon'?'0 3px 3px 0':'3px');
         return '<div style="display:inline-block;'+st+';border-radius:'+rd+';font-size:'+sz+'px;font-weight:800;letter-spacing:.14em;padding:2px 6px;margin-bottom:3px;align-self:flex-start">'+esc2(p.badge.toUpperCase())+'</div>'; };
       if(p.layout==='l_frame'){
-        var bullets=(p.clay==='headline')?'':p.hi.map(function(t){ return '<div style="font-size:7px;font-weight:700;display:flex;gap:4px;align-items:center;min-width:0"><i style="width:3px;height:3px;border-radius:2px;background:'+(amber&&!p.sec?ink:A)+';display:block;flex:0 0 3px"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc2(t)+'</span></div>'; }).join('');
+        // Per-line points (TV size), shrunk for this miniature preview, then × Small/Medium/Large.
+        tsFromInputs();
+        var sk=(p.size==='s'?0.84:(p.size==='l'?1.18:1)), tsz=tsRead();
+        var pt=function(key){ return Math.max(4,Math.round((tsz[key]||TS_DEF[key])*0.28*sk)); };
+        var bullets=(p.clay==='headline')?'':p.hi.map(function(t){ return '<div style="font-size:'+pt('u')+'px;font-weight:700;display:flex;gap:4px;align-items:center;min-width:0"><i style="width:3px;height:3px;border-radius:2px;background:'+(amber&&!p.sec?ink:A)+';display:block;flex:0 0 3px"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc2(t)+'</span></div>'; }).join('');
+        // Panels first, pictures next (may run past a panel edge), words last so they stay readable.
         w.innerHTML='<div style="position:absolute;left:26%;top:0;width:74%;height:78%;background:'+back+';display:flex;align-items:center;justify-content:center;color:#55606c;font-size:11px">picture</div>'+
-          '<div style="position:absolute;left:0;top:0;bottom:0;width:26%;box-sizing:border-box;padding:7% 6%;background:'+sideBg+';color:'+sideTx+';display:flex;flex-direction:column;gap:4px">'+
-            '<div class="pvtx" data-k="t1" style="display:flex;flex-direction:column;gap:4px;padding:7% 6%;transform:translate('+p.tx+'%,'+p.ty+'%)">'+
-            (hideTx&&p.simg?'':((p.badge&&p.bstyle!=='none'?'<div'+tpAttr('b',p.tp,'display:flex')+'>'+badge(5,sideBg)+'</div>':'')+
-            (p.logo?'<div'+tpAttr('g',p.tp,'height:12px;background-image:url('+esc2(p.logo)+');background-size:contain;background-repeat:no-repeat;background-position:left center;margin-bottom:3px')+'></div>':'')+
-            '<div'+tpAttr('h',p.tp,'font-size:'+(p.headline.length>52?8:(p.headline.length>34?9.5:11))+'px;font-weight:800;line-height:1.15')+'>'+esc2(p.headline)+'</div>'+
-            (p.line?'<div'+tpAttr('l',p.tp,'font-size:7px;opacity:.9;line-height:1.3')+'>'+esc2(p.line)+'</div>':'')+
-            (bullets?'<div'+tpAttr('u',p.tp,'display:'+(p.clay==='two_col'?'grid;grid-template-columns:1fr 1fr;gap:3px 6px':'flex;flex-direction:column;gap:3px'))+'>'+bullets+'</div>':'')))+
-            (p.qr?'<div'+tpAttr('q',p.tp,'margin-top:auto')+'>'+fakeQr(34)+(p.qrlab?'<div style="font-size:6px;font-weight:700;margin-top:2px">'+esc2(p.qrlab)+'</div>':'')+'</div>':'')+'</div></div>'+
-          '<div style="position:absolute;left:26%;right:0;bottom:0;height:22%;box-sizing:border-box;padding:0 3%;background:'+botBg+';color:'+botTx+';display:flex;align-items:center;justify-content:space-between">'+
-            '<div class="pvtx" data-k="t2" style="display:flex;align-items:center;justify-content:space-between;padding:0 3%;transform:translate('+p.tx2+'%,'+p.ty2+'%)">'+
-            (hideTx&&p.bimg?'':('<div'+tpAttr('p',p.tp)+'><div style="font-size:6px;font-weight:800;letter-spacing:.14em;color:'+A+'">'+esc2(p.label)+'</div><div style="font-size:15px;font-weight:800;color:'+A+';line-height:1.1">'+esc2(p.phone)+'</div></div>'+
-            '<div'+tpAttr('e',p.tp,'text-align:right;font-size:7px;font-weight:700')+'>'+esc2(p.email)+(p.foot?'<br>'+esc2(p.foot):'')+'</div>'))+'</div></div>'+
+          '<div style="position:absolute;left:0;top:0;bottom:0;width:26%;background:'+sideBg+'"></div>'+
+          '<div style="position:absolute;left:26%;right:0;bottom:0;height:22%;background:'+botBg+'"></div>'+
           art(p.simg,p.zoom,p.ax,p.ay,'1','left:0;top:0;width:26%;height:100%')+
-          art(p.bimg,p.zoom2,p.ax2,p.ay2,'2','left:26%;right:0;bottom:0;height:22%');
+          art(p.bimg,p.zoom2,p.ax2,p.ay2,'2','left:26%;right:0;bottom:0;height:22%')+
+          '<div class="pvtx" data-k="t1" style="left:0;top:0;bottom:0;width:26%;color:'+sideTx+';display:flex;flex-direction:column;gap:4px;padding:7% 6%;transform:translate('+p.tx+'%,'+p.ty+'%)">'+
+            (hideTx&&p.simg?'':((p.badge&&p.bstyle!=='none'?'<div'+tpAttr('b',p.tp,'display:flex')+'>'+badge(pt('b'),sideBg)+'</div>':'')+
+            (p.logo?'<div'+tpAttr('g',p.tp,'height:'+Math.max(8,pt('b')+2)+'px;background-image:url('+esc2(p.logo)+');background-size:contain;background-repeat:no-repeat;background-position:left center;margin-bottom:3px')+'></div>':'')+
+            '<div'+tpAttr('h',p.tp,'font-size:'+pt('h')+'px;font-weight:800;line-height:1.15')+'>'+esc2(p.headline)+'</div>'+
+            (p.line?'<div'+tpAttr('l',p.tp,'font-size:'+pt('l')+'px;opacity:.9;line-height:1.3')+'>'+esc2(p.line)+'</div>':'')+
+            (bullets?'<div'+tpAttr('u',p.tp,'display:'+(p.clay==='two_col'?'grid;grid-template-columns:1fr 1fr;gap:3px 6px':'flex;flex-direction:column;gap:3px'))+'>'+bullets+'</div>':'')))+
+            (p.qr?'<div'+tpAttr('q',p.tp,'margin-top:auto')+'>'+fakeQr(Math.max(20,pt('q')*2))+(p.qrlab?'<div style="font-size:'+pt('q')+'px;font-weight:700;margin-top:2px">'+esc2(p.qrlab)+'</div>':'')+'</div>':'')+'</div>'+
+          '<div class="pvtx" data-k="t2" style="left:26%;right:0;bottom:0;height:22%;color:'+botTx+';display:flex;align-items:center;justify-content:space-between;padding:0 3%;transform:translate('+p.tx2+'%,'+p.ty2+'%)">'+
+            (hideTx&&p.bimg?'':('<div'+tpAttr('p',p.tp)+'><div style="font-size:'+pt('n')+'px;font-weight:800;letter-spacing:.14em;color:'+A+'">'+esc2(p.label)+'</div><div style="font-size:'+pt('p')+'px;font-weight:800;color:'+A+';line-height:1.1">'+esc2(p.phone)+'</div></div>'+
+            '<div'+tpAttr('e',p.tp,'text-align:right;font-size:'+pt('e')+'px;font-weight:700')+'>'+esc2(p.email)+(p.foot?'<br><span style="font-size:'+pt('f')+'px">'+esc2(p.foot)+'</span>':'')+'</div>'))+'</div>';
       } else {
         var k=(p.size==='s'?0.84:(p.size==='l'?1.18:1)); var bg=light?'#f5f5f3':(p.style==='outline'?'rgba(10,12,14,.78)':(p.style==='dark'?'rgba(16,18,21,.95)':A));
         var mtx=tx(light?'#f5f5f3':(amber?A:'#101215'));
@@ -1297,6 +1342,7 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
     [].forEach.call(document.querySelectorAll('#pm-drw .inp'),function(el){ el.addEventListener('input',draw); el.addEventListener('change',draw); });
     g('pm-layout').onchange=function(){ lfToggle(); segPaint(); draw(); };
     g('pm-style').addEventListener('change',swPaint);
+    g('pm-txt').addEventListener('change',swPaint);
     g('pm-accent').addEventListener('input',swPaint);
     g('pm-secp').oninput=function(){ g('pm-sec').value=g('pm-secp').value; swPaint(); draw(); };
     g('pm-backp').oninput=function(){ g('pm-back').value=g('pm-backp').value; swPaint(); draw(); };
@@ -1321,7 +1367,7 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
         var k=t.getAttribute('data-k'), panel=t.parentNode, id=pvIds(k); pvSel(k);
         pvDrag={ art:true, el:t, w:panel.offsetWidth||1, h:panel.offsetHeight||1, sx:e.clientX, sy:e.clientY, ax:num(id.x,0), ay:num(id.y,0), id:id };
         e.preventDefault(); return; }
-      if(piece){ var box=piece.closest('.pvtx'), pan=box?box.parentNode:piece.parentNode, m=tpRead(), key=piece.getAttribute('data-p');
+      if(piece){ var box=piece.closest('.pvtx'), pan=box||piece.parentNode, m=tpRead(), key=piece.getAttribute('data-p');
         var cur=m[key]||[0,0];
         pvDrag={ art:false, el:piece, key:key, map:m, w:pan.offsetWidth||1, h:pan.offsetHeight||1, sx:e.clientX, sy:e.clientY, ax:cur[0], ay:cur[1] };
         e.preventDefault(); } });
@@ -1364,10 +1410,11 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
         art_zoom:num('pm-zoom',100), art_x:num('pm-ax',0), art_y:num('pm-ay',0),
         art_zoom2:num('pm-zoom2',100), art_x2:num('pm-ax2',0), art_y2:num('pm-ay2',0),
         text_x:num('pm-tx',0), text_y:num('pm-ty',0), text_x2:num('pm-tx2',0), text_y2:num('pm-ty2',0),
-        text_colour:hex6(g('pm-txtc').value), text_pos:String(g('pm-tpos').value||'').slice(0,200) };
+        text_colour:hex6(g('pm-txtc').value), text_pos:String(g('pm-tpos').value||'').slice(0,200),
+        text_sizes:tsFromInputs() };
       if(!body.headline){ g('pm-msg').textContent='Write a headline first.'; return; }
       b.disabled=true; g('pm-msg').textContent='Saving...';
-      api('fleet.promo_set',body).then(function(r){ b.disabled=false; if(r&&r.ok){ fill(r.promo); g('pm-msg').textContent=''; toast('Saved. TVs pick it up at their next start, or within an hour.'); shut(); } else g('pm-msg').textContent=(r&&r.error)||'Could not save.'; }); };
+      api('fleet.promo_set',body).then(function(r){ b.disabled=false; if(r&&r.ok){ fill(r.promo); g('pm-msg').textContent=''; toast('Saved. TVs pick it up within about 20 seconds — the next time the banner shows uses this look.'); shut(); } else g('pm-msg').textContent=(r&&r.error)||'Could not save.'; }); };
   })();
 
 
