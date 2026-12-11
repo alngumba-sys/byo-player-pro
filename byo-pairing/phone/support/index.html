@@ -698,6 +698,11 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
       <div class="full fgi" style="border-top:1px solid var(--line); padding-top:12px; margin-top:4px"><label class="lbl">How it looks</label></div>
       <div class="fgi"><label class="lbl" for="pm-style">Style</label><select class="inp" id="pm-style"><option value="amber">Amber block</option><option value="dark">Dark glass</option><option value="light">Light</option><option value="outline">Outline only</option></select></div>
       <div class="fgi"><label class="lbl" for="pm-accent">Accent colour</label><input class="inp" id="pm-accent" type="color" style="height:38px;padding:4px"></div>
+      <div class="fgi"><label class="lbl" for="pm-sec">Bottom strip colour</label><div style="display:flex;gap:6px"><input class="inp" id="pm-sec" maxlength="7" placeholder="Auto" style="text-transform:lowercase"><input id="pm-secp" type="color" style="width:44px;height:38px;padding:2px;border:1px solid var(--line);border-radius:8px;background:transparent"></div><small>The strip the phone number sits on. Blank lets the style choose, which is the dark brown you have now.</small></div>
+      <div class="fgi"><label class="lbl" for="pm-back">Backdrop colour (L-frame)</label><div style="display:flex;gap:6px"><input class="inp" id="pm-back" maxlength="7" placeholder="Auto" style="text-transform:lowercase"><input id="pm-backp" type="color" style="width:44px;height:38px;padding:2px;border:1px solid var(--line);border-radius:8px;background:transparent"></div><small>Behind and around the shrunk picture. Blank is near black.</small></div>
+      <div class="fgi"><label class="lbl" for="pm-txt">Text colour</label><select class="inp" id="pm-txt"><option value="auto">Work it out (high contrast)</option><option value="light">Always light text</option><option value="dark">Always dark text</option></select></div>
+      <div class="fgi"><label class="lbl" for="pm-badge">Badge above the headline</label><input class="inp" id="pm-badge" maxlength="24" placeholder="ALL-IN-ONE TV"></div>
+      <div class="fgi"><label class="lbl" for="pm-badges">Badge shape</label><select class="inp" id="pm-badges"><option value="none">None</option><option value="pill">Pill</option><option value="ribbon">Ribbon</option><option value="bordered">Bordered</option></select></div>
       <div class="fgi"><label class="lbl" for="pm-radius">Corner roundness (px)</label><input class="inp" id="pm-radius" type="number" min="0" max="40"></div>
       <div class="fgi"><label class="lbl" for="pm-border">Border thickness (px)</label><input class="inp" id="pm-border" type="number" min="0" max="6"><small>0 for none. Drawn in the accent colour.</small></div>
       <div class="fgi"><label class="lbl" for="pm-pos">Position</label><select class="inp" id="pm-pos"><option value="bottom">Bottom of the screen</option><option value="top">Top of the screen</option></select></div>
@@ -710,6 +715,9 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
       <div class="full fgi pm-lf"><label class="lbl" for="pm-simg">Artwork for the left column (image address)</label><input class="inp" id="pm-simg" maxlength="400" placeholder="https://..."></div>
       <div class="full fgi pm-lf"><label class="lbl" for="pm-bimg">Artwork for the bottom strip (image address)</label><input class="inp" id="pm-bimg" maxlength="400" placeholder="https://..."></div>
       <div class="fgi pm-lf"><label class="lbl" for="pm-imode">Artwork and text</label><select class="inp" id="pm-imode"><option value="background">Text on top of the artwork</option><option value="only">Artwork only, no text</option></select></div>
+      <div class="full fgi pm-lf"><label class="lbl" for="pm-clay">How the bullet points sit</label><select class="inp" id="pm-clay"><option value="bullets">One column</option><option value="two_col">Two columns</option><option value="headline">Headline and line only</option></select></div>
+      <div class="fgi pm-lf"><label class="lbl" for="pm-scrim">Tint over the artwork</label><select class="inp" id="pm-scrim"><option value="none">None</option><option value="light">Light</option><option value="medium">Medium</option><option value="heavy">Heavy</option></select><small>Darkens the picture behind the words so they stay readable.</small></div>
+      <div class="fgi pm-lf"><label class="lbl" for="pm-apos">Part of the artwork to keep</label><select class="inp" id="pm-apos"><option value="center">Middle</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option></select></div>
       <div class="fgi pm-lf"><label class="lbl" for="pm-ifit">How it fills</label><select class="inp" id="pm-ifit"><option value="cover">Fill the panel (crop)</option><option value="contain">Fit inside (no crop)</option></select></div>
       <div class="full fgi" style="border-top:1px solid var(--line); padding-top:12px; margin-top:4px"><label class="lbl">QR code</label></div>
       <div class="fgi"><label class="lbl" for="pm-qr">Show a QR code</label><select class="inp" id="pm-qr"><option value="0">Off</option><option value="1">On</option></select></div>
@@ -717,7 +725,7 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
       <div class="full fgi"><label class="lbl" for="pm-qrurl">Where it leads</label><div class="row" style="display:flex;gap:8px"><input class="inp" id="pm-qrurl" maxlength="300" placeholder="https://byoplayer-pair.netlify.app/get"><button class="btn" id="pm-qrwa">Use WhatsApp link</button></div></div>
       <div class="full fgi"><label class="lbl" for="pm-qrlab">Caption under it</label><input class="inp" id="pm-qrlab" maxlength="30" placeholder="Scan to download"></div>
       <div class="full fgi" style="border-top:1px solid var(--line); padding-top:12px; margin-top:4px"><label class="lbl" for="pm-tv">See it on a TV now</label><div class="row" style="display:flex;gap:8px"><input class="inp mono" id="pm-tv" maxlength="12" placeholder="TV ID, e.g. 20D180" style="text-transform:uppercase"><button class="btn" id="pm-show">Show on that TV</button></div><small>Save first. The TV shows it within about 20 seconds, as long as the app is open and not playing full screen.</small></div>
-    <div class="fgi full" style="border-top:1px solid var(--line); padding-top:12px; margin-top:4px"><label class="lbl">Preview</label><div id="pm-prev" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#0a0c0e;border:1px solid var(--line)"></div><small>A sketch of the TV screen. The QR is drawn as a placeholder here; the real one is generated on the TV.</small></div>
+    <div class="fgi full" style="border-top:1px solid var(--line); padding-top:12px; margin-top:4px"><label class="lbl" for="pm-pvm">Preview</label><select class="inp" id="pm-pvm" style="max-width:260px;margin-bottom:8px"><option value="auto">As the Layout setting</option><option value="l_frame">Show the L-frame</option><option value="overlay">Show the overlay banner</option></select><div id="pm-prev" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#0a0c0e;border:1px solid var(--line)"></div><small>A sketch of the TV screen. The QR is drawn as a placeholder here; the real one is generated on the TV.</small></div>
   </div>
   <div class="dfoot"><span class="msg" id="pm-msg"></span><button class="btn" id="pm-cancel">Cancel</button><button class="btn pri" id="pm-save">Save</button></div>
 </aside>
@@ -1000,6 +1008,10 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
       g('pm-logo').value=p.logo_url||''; g('pm-hi').value=(p.highlights||[]).join('\n'); g('pm-foot').value=p.footer_note||'';
       g('pm-qr').value=p.qr_enabled?'1':'0'; g('pm-qrpos').value=p.qr_position==='left'?'left':'right'; g('pm-qrurl').value=p.qr_url||''; g('pm-qrlab').value=p.qr_label||'Scan to download';
       g('pm-simg').value=p.side_image||''; g('pm-bimg').value=p.bottom_image||''; g('pm-imode').value=p.image_mode==='only'?'only':'background'; g('pm-ifit').value=p.image_fit==='contain'?'contain':'cover';
+      g('pm-sec').value=p.secondary||''; g('pm-back').value=p.backdrop||''; g('pm-secp').value=p.secondary||'#1d1300'; g('pm-backp').value=p.backdrop||'#0a0c0e';
+      g('pm-txt').value=(p.text_theme==='light'||p.text_theme==='dark')?p.text_theme:'auto';
+      g('pm-badge').value=p.badge_text||''; g('pm-badges').value=p.badge_style||'none';
+      g('pm-clay').value=p.content_layout||'bullets'; g('pm-scrim').value=p.art_scrim||'none'; g('pm-apos').value=p.art_pos||'center';
       lfToggle(); draw(); }
     function lfToggle(){ var on=g('pm-layout').value==='l_frame'; [].forEach.call(document.querySelectorAll('#pm-drw .pm-lf'),function(x){ x.style.display=on?'':'none'; }); }
     g('pm-open').onclick=function(){ g('pm-msg').textContent='Loading...'; g('pm-drw').classList.add('on'); g('pm-bg').classList.add('on');
@@ -1009,41 +1021,61 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
     function fakeQr(px){ var n=9, out=''; for(var r=0;r<n;r++){ for(var c2=0;c2<n;c2++){ var on=((r*7+c2*5+(r*c2))%3===0)||(r<3&&c2<3)||(r<3&&c2>n-4)||(r>n-4&&c2<3);
           out+='<i style="position:absolute;left:'+(c2*100/n)+'%;top:'+(r*100/n)+'%;width:'+(100/n)+'%;height:'+(100/n)+'%;background:'+(on?'#000':'transparent')+'"></i>'; } }
       return '<div style="position:relative;width:'+px+'px;height:'+px+'px;background:#fff;border-radius:3px;padding:2px;box-sizing:border-box"><div style="position:relative;width:100%;height:100%">'+out+'</div></div>'; }
+    function lumOf(h){ try{ return (0.2126*parseInt(h.substr(1,2),16)+0.7152*parseInt(h.substr(3,2),16)+0.0722*parseInt(h.substr(5,2),16))/255; }catch(e){ return 0.7; } }
+    function hex6(v){ v=String(v==null?'':v).trim().toLowerCase(); return /^#[0-9a-f]{6}$/.test(v)?v:''; }
+    function rgba(h,al){ try{ return 'rgba('+parseInt(h.substr(1,2),16)+','+parseInt(h.substr(3,2),16)+','+parseInt(h.substr(5,2),16)+','+al+')'; }catch(e){ return 'rgba(10,12,14,'+al+')'; } }
     function draw(){ var w=g('pm-prev'); if(!w) return; var p={ headline:g('pm-head').value, line:g('pm-line').value, label:g('pm-label').value, phone:g('pm-phone').value, email:g('pm-email').value,
           accent:g('pm-accent').value||'#ffb020', style:g('pm-style').value, radius:parseInt(g('pm-radius').value,10)||0, border:parseInt(g('pm-border').value,10)||0, position:g('pm-pos').value, size:g('pm-size').value,
-          layout:g('pm-layout').value, hi:g('pm-hi').value.split(/\n+/).map(function(x){return x.trim();}).filter(Boolean).slice(0,4), foot:g('pm-foot').value,
-          qr:g('pm-qr').value==='1', qrlab:g('pm-qrlab').value, qrpos:g('pm-qrpos').value, simg:g('pm-simg').value.trim(), bimg:g('pm-bimg').value.trim(), imode:g('pm-imode').value, ifit:g('pm-ifit').value, logo:g('pm-logo').value.trim() };
-      var A=p.accent, lum=(function(h){ try{ return (0.2126*parseInt(h.substr(1,2),16)+0.7152*parseInt(h.substr(3,2),16)+0.0722*parseInt(h.substr(5,2),16))/255; }catch(e){ return 0.7; } })(A);
-      var ink=lum>0.55?'#1d1300':'#f5f5f3', light=p.style==='light', amber=p.style==='amber';
-      var sideBg=light?'#f5f5f3':(amber?A:'#101215'), sideTx=light?'#17191d':(amber?ink:'#f5f5f3');
-      var botBg=light?'#e7e7e4':(amber?'#1d1300':'#17191d'), botTx=light?'#17191d':'#f5f5f3';
-      var img=function(u){ return u?('background-image:url('+esc2(u)+');background-size:'+(p.ifit==='contain'?'contain':'cover')+';background-position:center;background-repeat:no-repeat;'):''; };
+          hi:g('pm-hi').value.split(/\n+/).map(function(x){return x.trim();}).filter(Boolean).slice(0,4), foot:g('pm-foot').value,
+          qr:g('pm-qr').value==='1', qrlab:g('pm-qrlab').value, qrpos:g('pm-qrpos').value, simg:g('pm-simg').value.trim(), bimg:g('pm-bimg').value.trim(), imode:g('pm-imode').value, ifit:g('pm-ifit').value, logo:g('pm-logo').value.trim(),
+          sec:hex6(g('pm-sec').value), bak:hex6(g('pm-back').value), txt:g('pm-txt').value, badge:g('pm-badge').value.trim(), bstyle:g('pm-badges').value,
+          clay:g('pm-clay').value, scrim:g('pm-scrim').value, apos:g('pm-apos').value };
+      var pvm=g('pm-pvm').value; p.layout=(pvm==='auto')?g('pm-layout').value:pvm;
+      var A=p.accent, ink=lumOf(A)>0.55?'#1d1300':'#f5f5f3', light=p.style==='light', amber=p.style==='amber';
+      var tx=function(bg){ return p.txt==='light'?'#f5f5f3':(p.txt==='dark'?'#17191d':(lumOf(bg)>0.55?'#1d1300':'#f5f5f3')); };
+      var sideBg=light?'#f5f5f3':(amber?A:'#101215'), sideTx=tx(sideBg);
+      var botBg=p.sec||(light?'#e7e7e4':(amber?'#1d1300':'#17191d')), botTx=tx(botBg);
+      var back=p.bak||'#0a0c0e'; w.style.background=back;
       var hideTx=(p.imode==='only');
+      var img=function(u,surf){ if(!u) return '';
+        var sc={light:0.45,medium:0.65,heavy:0.82}[p.scrim]||0;
+        var tint=(sc&&!hideTx)?('linear-gradient('+rgba(surf,sc)+','+rgba(surf,sc)+'),'):'';
+        return 'background-image:'+tint+'url('+esc2(u)+');background-size:'+(p.ifit==='contain'?'contain':'cover')+';background-position:'+p.apos+';background-repeat:no-repeat;'; };
+      var badge=function(sz,surf){ if(!p.badge||p.bstyle==='none') return '';
+        var same=String(surf||'').toLowerCase()===String(A).toLowerCase(), M=same?ink:A;
+        var st=(p.bstyle==='bordered')?('color:'+M+';border:1px solid '+M):('background:'+M+';color:'+(same?A:ink));
+        var rd=(p.bstyle==='pill')?'999px':(p.bstyle==='ribbon'?'0 3px 3px 0':'3px');
+        return '<div style="display:inline-block;'+st+';border-radius:'+rd+';font-size:'+sz+'px;font-weight:800;letter-spacing:.14em;padding:2px 6px;margin-bottom:3px;align-self:flex-start">'+esc2(p.badge.toUpperCase())+'</div>'; };
       if(p.layout==='l_frame'){
-        w.innerHTML='<div style="position:absolute;left:26%;top:0;width:74%;height:78%;background:#000;display:flex;align-items:center;justify-content:center;color:#55606c;font-size:11px">picture</div>'+
-          '<div style="position:absolute;left:0;top:0;bottom:0;width:26%;box-sizing:border-box;padding:7% 6%;background:'+sideBg+';'+img(p.simg)+'color:'+sideTx+';display:flex;flex-direction:column;gap:4px;overflow:hidden">'+
-            (hideTx&&p.simg?'':((p.logo?'<div style="height:12px;'+img(p.logo)+'background-position:left center;margin-bottom:3px"></div>':'')+
-            '<div style="font-size:11px;font-weight:800;line-height:1.15">'+esc2(p.headline)+'</div>'+
-            (p.line?'<div style="font-size:7px;opacity:.9;line-height:1.3">'+esc2(p.line)+'</div>':'')+
-            p.hi.map(function(t){ return '<div style="font-size:7px;font-weight:700;display:flex;gap:4px;align-items:center"><i style="width:3px;height:3px;border-radius:2px;background:'+(amber?ink:A)+';display:block"></i>'+esc2(t)+'</div>'; }).join('')))+
+        var bullets=(p.clay==='headline')?'':p.hi.map(function(t){ return '<div style="font-size:7px;font-weight:700;display:flex;gap:4px;align-items:center;min-width:0"><i style="width:3px;height:3px;border-radius:2px;background:'+(amber&&!p.sec?ink:A)+';display:block;flex:0 0 3px"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc2(t)+'</span></div>'; }).join('');
+        var bulletWrap=bullets?('<div style="display:'+(p.clay==='two_col'?'grid;grid-template-columns:1fr 1fr;gap:3px 6px':'flex;flex-direction:column;gap:3px')+'">'+bullets+'</div>'):'';
+        w.innerHTML='<div style="position:absolute;left:26%;top:0;width:74%;height:78%;background:'+back+';display:flex;align-items:center;justify-content:center;color:#55606c;font-size:11px">picture</div>'+
+          '<div style="position:absolute;left:0;top:0;bottom:0;width:26%;box-sizing:border-box;padding:7% 6%;background:'+sideBg+';'+img(p.simg,sideBg)+'color:'+sideTx+';display:flex;flex-direction:column;gap:4px;overflow:hidden">'+
+            (hideTx&&p.simg?'':(badge(5,sideBg)+(p.logo?'<div style="height:12px;background-image:url('+esc2(p.logo)+');background-size:contain;background-repeat:no-repeat;background-position:left center;margin-bottom:3px"></div>':'')+
+            '<div style="font-size:'+(p.headline.length>52?8:(p.headline.length>34?9.5:11))+'px;font-weight:800;line-height:1.15">'+esc2(p.headline)+'</div>'+
+            (p.line?'<div style="font-size:7px;opacity:.9;line-height:1.3">'+esc2(p.line)+'</div>':'')+bulletWrap))+
             (p.qr?'<div style="margin-top:auto">'+fakeQr(34)+(p.qrlab?'<div style="font-size:6px;font-weight:700;margin-top:2px">'+esc2(p.qrlab)+'</div>':'')+'</div>':'')+'</div>'+
-          '<div style="position:absolute;left:26%;right:0;bottom:0;height:22%;box-sizing:border-box;padding:0 3%;background:'+botBg+';'+img(p.bimg)+'color:'+botTx+';display:flex;align-items:center;justify-content:space-between;overflow:hidden">'+
+          '<div style="position:absolute;left:26%;right:0;bottom:0;height:22%;box-sizing:border-box;padding:0 3%;background:'+botBg+';'+img(p.bimg,botBg)+'color:'+botTx+';display:flex;align-items:center;justify-content:space-between;overflow:hidden">'+
             (hideTx&&p.bimg?'':('<div><div style="font-size:6px;font-weight:800;letter-spacing:.14em;color:'+A+'">'+esc2(p.label)+'</div><div style="font-size:15px;font-weight:800;color:'+A+';line-height:1.1">'+esc2(p.phone)+'</div></div>'+
             '<div style="text-align:right;font-size:7px;font-weight:700">'+esc2(p.email)+(p.foot?'<br>'+esc2(p.foot):'')+'</div>'))+'</div>';
       } else {
         var k=(p.size==='s'?0.84:(p.size==='l'?1.18:1)); var bg=light?'#f5f5f3':(p.style==='outline'?'rgba(10,12,14,.78)':(p.style==='dark'?'rgba(16,18,21,.95)':A));
-        var tx=light?'#17191d':(amber?ink:'#f5f5f3');
+        var mtx=tx(light?'#f5f5f3':(amber?A:'#101215'));
         var qrHtml=p.qr?('<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 5px">'+fakeQr(26)+(p.qrlab?'<div style="font-size:5px;font-weight:700">'+esc2(p.qrlab)+'</div>':'')+'</div>'):'';
         w.innerHTML='<div style="position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center;color:#55606c;font-size:11px">picture</div>'+
-          '<div style="position:absolute;left:5%;right:5%;'+(p.position==='top'?'top:5%':'bottom:5%')+';height:'+Math.round(14*k)+'%;border-radius:'+Math.round(p.radius/3)+'px;'+(p.border?'border:'+Math.max(1,Math.round(p.border/2))+'px solid '+A+';':'')+'background:'+bg+';'+'color:'+tx+';display:flex;align-items:stretch;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.5)">'+
+          '<div style="position:absolute;left:5%;right:5%;'+(p.position==='top'?'top:5%':'bottom:5%')+';height:'+Math.round(14*k)+'%;border-radius:'+Math.round(p.radius/3)+'px;'+(p.border?'border:'+Math.max(1,Math.round(p.border/2))+'px solid '+A+';':'')+'background:'+bg+';'+'color:'+mtx+';display:flex;align-items:stretch;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.5)">'+
             (p.qr&&p.qrpos==='left'?qrHtml:'')+
-            '<div style="background:'+(amber?'#17191d':'transparent')+';color:'+(amber?'#f5f5f3':tx)+';display:flex;align-items:center;padding:0 8px;font-size:9px;font-weight:800;white-space:nowrap">BYO Player</div>'+
-            '<div style="flex:1;min-width:0;padding:0 8px;display:flex;flex-direction:column;justify-content:center;gap:1px"><div style="font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc2(p.headline)+'</div><div style="font-size:7px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc2(p.line)+'</div></div>'+
-            '<div style="background:'+(amber?ink:'transparent')+';color:'+(light?'#17191d':A)+';padding:0 8px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end"><div style="font-size:5px;font-weight:800;letter-spacing:.12em;color:'+(light?'#17191d':'#f5f5f3')+'">'+esc2(p.label)+'</div><div style="font-size:13px;font-weight:800;line-height:1.05">'+esc2(p.phone)+'</div><div style="font-size:6px;font-weight:700;color:'+(light?'#17191d':'#f5f5f3')+'">'+esc2(p.email)+'</div></div>'+
+            '<div style="background:'+(amber?'#17191d':'transparent')+';color:'+(amber?'#f5f5f3':mtx)+';display:flex;align-items:center;padding:0 8px;font-size:9px;font-weight:800;white-space:nowrap">BYO Player</div>'+
+            '<div style="flex:1;min-width:0;padding:0 8px;display:flex;flex-direction:column;justify-content:center;gap:1px">'+badge(4,amber?A:'')+'<div style="font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc2(p.headline)+'</div><div style="font-size:7px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc2(p.line)+'</div></div>'+
+            '<div style="background:'+(amber?botBg:'transparent')+';color:'+(light?'#17191d':A)+';padding:0 8px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end"><div style="font-size:5px;font-weight:800;letter-spacing:.12em;color:'+(amber?tx(botBg):mtx)+'">'+esc2(p.label)+'</div><div style="font-size:13px;font-weight:800;line-height:1.05">'+esc2(p.phone)+'</div><div style="font-size:6px;font-weight:700;color:'+(amber?tx(botBg):mtx)+'">'+esc2(p.email)+'</div></div>'+
             (p.qr&&p.qrpos!=='left'?qrHtml:'')+'</div>';
       } }
     [].forEach.call(document.querySelectorAll('#pm-drw .inp'),function(el){ el.addEventListener('input',draw); el.addEventListener('change',draw); });
     g('pm-layout').onchange=function(){ lfToggle(); draw(); };
+    g('pm-secp').oninput=function(){ g('pm-sec').value=g('pm-secp').value; draw(); };
+    g('pm-backp').oninput=function(){ g('pm-back').value=g('pm-backp').value; draw(); };
+    g('pm-sec').addEventListener('input',function(){ if(hex6(g('pm-sec').value)) g('pm-secp').value=hex6(g('pm-sec').value); });
+    g('pm-back').addEventListener('input',function(){ if(hex6(g('pm-back').value)) g('pm-backp').value=hex6(g('pm-back').value); });
     g('pm-qrwa').onclick=function(){ var d=g('pm-phone').value.replace(/\D/g,''); if(!d){ g('pm-msg').textContent='Fill in the phone number first.'; return; }
       if(d.charAt(0)==='0') d='254'+d.slice(1); else if(d.indexOf('254')!==0&&d.length<=10) d='254'+d;
       g('pm-qrurl').value='https://wa.me/'+d; g('pm-qr').value='1'; g('pm-msg').textContent=''; };
@@ -1056,7 +1088,10 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
         max_per_day:parseInt(g('pm-cap').value,10)||0, safe_margin:g('pm-safe').value==='1', layout_mode:g('pm-layout').value,
         logo_url:g('pm-logo').value.trim(), highlights:g('pm-hi').value.split(/\n+/).map(function(x){return x.trim();}).filter(Boolean).slice(0,4), footer_note:g('pm-foot').value.trim(),
         qr_enabled:g('pm-qr').value==='1', qr_url:g('pm-qrurl').value.trim(), qr_label:g('pm-qrlab').value.trim()||'Scan to download', qr_position:g('pm-qrpos').value,
-        side_image:g('pm-simg').value.trim(), bottom_image:g('pm-bimg').value.trim(), image_mode:g('pm-imode').value, image_fit:g('pm-ifit').value };
+        side_image:g('pm-simg').value.trim(), bottom_image:g('pm-bimg').value.trim(), image_mode:g('pm-imode').value, image_fit:g('pm-ifit').value,
+        secondary:hex6(g('pm-sec').value), backdrop:hex6(g('pm-back').value), text_theme:g('pm-txt').value,
+        badge_text:g('pm-badge').value.trim(), badge_style:g('pm-badges').value, content_layout:g('pm-clay').value,
+        art_scrim:g('pm-scrim').value, art_pos:g('pm-apos').value };
       if(!body.headline){ g('pm-msg').textContent='Write a headline first.'; return; }
       b.disabled=true; g('pm-msg').textContent='Saving...';
       api('fleet.promo_set',body).then(function(r){ b.disabled=false; if(r&&r.ok){ fill(r.promo); g('pm-msg').textContent=''; toast('Saved. TVs pick it up at their next start, or within an hour.'); shut(); } else g('pm-msg').textContent=(r&&r.error)||'Could not save.'; }); };

@@ -2451,6 +2451,23 @@ body { margin:0; background:var(--page-bg); color:var(--chrome-fg); font-family:
 #promo-lf .lf-ph b { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-size:52px; font-weight:700; letter-spacing:-.02em; display:block; line-height:1.05; }
 #promo-lf .lf-ph small { font-size:17px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; display:block; }
 #promo-lf .lf-rt { text-align:right; font-size:22px; font-weight:600; line-height:1.4; }
+/* A badge above the headline, in three shapes. */
+.pm-badge { display:inline-block; font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-weight:700; letter-spacing:.16em; text-transform:uppercase; line-height:1.2; font-size:12px; padding:4px 11px; margin-bottom:5px; align-self:flex-start; }
+.pm-badge.pb-pill { border-radius:999px; }
+.pm-badge.pb-ribbon { border-radius:0 7px 7px 0; margin-left:-10px; padding-left:16px; }
+.pm-badge.pb-bordered { border-radius:6px; }
+#promo-lf .pm-badge { font-size:19px; padding:7px 17px; margin-bottom:14px; }
+#promo-lf .pm-badge.pb-ribbon { margin-left:-40px; padding-left:40px; }
+/* Long words never run out of their panel: the headline steps down, the rest is clamped. */
+#promo-lf .lf-h.lf-h-s { font-size:33px; }
+#promo-lf .lf-h.lf-h-xs { font-size:27px; }
+#promo-lf .lf-h { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+#promo-lf .lf-l { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+#promo-lf .lf-hi span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#promo-lf .lf-hi.two { display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; }
+#promo-lf .lf-hi.two div { font-size:19px; }
+#promo-lf .lf-rt, #promo-lf .lf-ph b { overflow:hidden; text-overflow:ellipsis; }
+#promo-bar .pm-h, #promo-bar .pm-l { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #view-player.pm-lf-on .html5-player { position:absolute !important; inset:auto !important; left:26% !important; top:0 !important; right:auto !important; bottom:auto !important; width:74% !important; height:78% !important; object-fit:contain !important; background:#0a0c0e; z-index:29; transition:left .3s ease-out, top .3s ease-out, width .3s ease-out, height .3s ease-out; }
 #view-player .html5-player { transition:left .3s ease-out, top .3s ease-out, width .3s ease-out, height .3s ease-out; }
 #promo-bar.pm-top { transform:translateY(-60px); }
@@ -9203,6 +9220,8 @@ var Pin=(function(){
         label:'CALL OR WHATSAPP', phone:'0712 207 911', email:'info@byoplayer.com',
         style:'amber', accent:'#ffb020', radius:18, border:0, position:'bottom', size:'m',
         max_per_day:0, safe_margin:true, layout_mode:'overlay', logo_url:'', highlights:[], footer_note:'',
+        secondary:'', backdrop:'', text_theme:'auto', badge_text:'', badge_style:'none', content_layout:'bullets',
+        art_scrim:'none', art_pos:'center',
         qr_enabled:false, qr_url:'', qr_label:'Scan to download', qr_position:'right',
         side_image:'', bottom_image:'', image_mode:'background', image_fit:'cover' };
     var Promo=(function(){
@@ -9218,6 +9237,14 @@ var Pin=(function(){
             if(!Array.isArray(o.highlights)) o.highlights=[]; o.highlights=o.highlights.slice(0,4);
             o.qr_enabled=!!o.qr_enabled; o.qr_position=(o.qr_position==='left')?'left':'right'; if(!o.qr_label) o.qr_label='Scan to download';
             o.image_mode=(o.image_mode==='only')?'only':'background'; o.image_fit=(o.image_fit==='contain')?'contain':'cover';
+            if(!/^#[0-9a-f]{6}$/i.test(String(o.secondary||''))) o.secondary='';
+            if(!/^#[0-9a-f]{6}$/i.test(String(o.backdrop||''))) o.backdrop='';
+            if(['light','dark'].indexOf(o.text_theme)<0) o.text_theme='auto';
+            if(['pill','ribbon','bordered'].indexOf(o.badge_style)<0) o.badge_style='none';
+            o.badge_text=String(o.badge_text||'').slice(0,24);
+            if(['two_col','headline'].indexOf(o.content_layout)<0) o.content_layout='bullets';
+            if(['light','medium','heavy'].indexOf(o.art_scrim)<0) o.art_scrim='none';
+            if(['top','bottom','left','right'].indexOf(o.art_pos)<0) o.art_pos='center';
             return o; }
         function allowed(c){ if(!c||c.enabled===false||!c.headline) return false;
             var a=c.audience||'all'; if(a==='all') return true;
@@ -9244,6 +9271,22 @@ var Pin=(function(){
         function qrSvg(url,px){ try{ if(!url||typeof QRCode==='undefined') return ''; var q=QRCode.make(String(url));
                 return QRCode.toSVG(q, Math.max(2,Math.floor((px||150)/(q.size+6))), 3); }catch(_e){ return ''; } }
         function _pmInk(a){ try{ var r=parseInt(a.substr(1,2),16),g2=parseInt(a.substr(3,2),16),b2=parseInt(a.substr(5,2),16); return ((0.2126*r+0.7152*g2+0.0722*b2)/255)>0.55?'#1d1300':'#f5f5f3'; }catch(_e){ return '#1d1300'; } }
+        // The surfaces a banner is built from. Blank in the console means "work it out from the style",
+        // which is what every TV did before these settings existed.
+        function _pmRgba(hex,al){ try{ return 'rgba('+parseInt(hex.substr(1,2),16)+','+parseInt(hex.substr(3,2),16)+','+parseInt(hex.substr(5,2),16)+','+al+')'; }catch(_e){ return 'rgba(10,12,14,'+al+')'; } }
+        function _pmSurf(c){ var A=c.accent||'#ffb020', light=(c.style==='light'), amber=(c.style==='amber');
+            var side=light?'#f5f5f3':(amber?A:'#101215');
+            var bot=c.secondary||(light?'#e7e7e4':(amber?'#1d1300':'#17191d'));
+            return { side:side, bot:bot, back:(c.backdrop||'#0a0c0e') }; }
+        function _pmTxt(c,bg){ return c.text_theme==='light'?'#f5f5f3':(c.text_theme==='dark'?'#17191d':_pmInk(bg)); }
+        // A short word or two above the headline.
+        function _pmBadge(c,surf){ if(!c.badge_text||c.badge_style==='none') return '';
+            var A=c.accent||'#ffb020', st='';
+            // On a panel already in the accent colour the badge would vanish, so it flips to the ink colour.
+            var same=String(surf||'').toLowerCase()===String(A).toLowerCase(), M=same?_pmInk(A):A;
+            if(c.badge_style==='bordered') st='color:'+M+';border:2px solid '+M+';background:transparent';
+            else st='background:'+M+';color:'+(same?A:_pmInk(A));
+            return '<span class="pm-badge pb-'+c.badge_style+'" style="'+st+'">'+esc(c.badge_text)+'</span>'; }
         function skin(b){ try{ var c=cfg, A=c.accent||'#ffb020', ink=_pmInk(A), k=(c.size==='s'?0.82:(c.size==='l'?1.18:1));
                 b.style.borderRadius=c.radius+'px'; b.style.height=Math.round(136*k)+'px'; b.style.fontSize=(k*100)+'%';
                 b.style.border=c.border>0?(c.border+'px solid '+A):'none';
@@ -9251,7 +9294,8 @@ var Pin=(function(){
                 b.classList.toggle('pm-top', c.position==='top'); if(c.position==='top'){ b.style.top=m+'px'; b.style.bottom='auto'; } else { b.style.bottom=m+'px'; b.style.top='auto'; }
                 var mid=b.querySelector('.pm-mid'), br=b.querySelector('.pm-brand'), ct=b.querySelector('.pm-c');
                 var hL=(c.style==='light'), txt=hL?'#17191d':'#f5f5f3', dim=hL?'rgba(23,25,29,.74)':'rgba(245,245,243,.86)';
-                if(c.style==='amber'){ b.style.background=A; if(mid){ mid.style.background=A; mid.style.color=ink; } if(br){ br.style.background='#17191d'; br.style.color='#f5f5f3'; } if(ct){ ct.style.background=ink; ct.style.color=A; } }
+                var sec=_pmSurf(c).bot;
+                if(c.style==='amber'){ b.style.background=A; if(mid){ mid.style.background=A; mid.style.color=_pmTxt(c,A); } if(br){ br.style.background='#17191d'; br.style.color='#f5f5f3'; } if(ct){ ct.style.background=sec; ct.style.color=A; } }
                 else { b.style.background=(hL?'#f5f5f3':(c.style==='outline'?'rgba(10,12,14,.74)':'rgba(16,18,21,.94)'));
                     if(c.style==='outline'&&c.border<2) b.style.border='2px solid '+A;
                     if(mid){ mid.style.background='transparent'; mid.style.color=txt; } if(br){ br.style.background='transparent'; br.style.color=txt; } if(ct){ ct.style.background='transparent'; ct.style.color=A; } }
@@ -9259,7 +9303,7 @@ var Pin=(function(){
                 if(c.style!=='amber'){ if(pb) pb.style.color=(hL?'#17191d':A); if(ps) ps.style.color=dim; if(sm) sm.style.color=dim; }
             }catch(_e){} }
         function paint(){ var b=ensure(); if(!b) return; var lg=''; try{ var im=document.querySelector('.topbar .brand-mark, .brand-mark'); if(im&&im.src) lg='<img alt="" src="'+im.src+'"/>'; }catch(_e){}
-            b.innerHTML='<div class="pm-brand">'+lg+'<span>'+esc((Store.theme&&Store.theme.appName)||'BYO Player')+'</span></div><div class="pm-mid"><div class="pm-h">'+esc(cfg.headline||'')+'</div><div class="pm-l">'+esc(cfg.line||'')+'</div></div>'+
+            b.innerHTML='<div class="pm-brand">'+lg+'<span>'+esc((Store.theme&&Store.theme.appName)||'BYO Player')+'</span></div><div class="pm-mid">'+_pmBadge(cfg,(cfg.style==='amber'?(cfg.accent||'#ffb020'):''))+'<div class="pm-h">'+esc(cfg.headline||'')+'</div><div class="pm-l">'+esc(cfg.line||'')+'</div></div>'+
                 ((cfg.phone||cfg.email)?'<div class="pm-c"><small>'+esc(cfg.label||'')+'</small><b>'+esc(cfg.phone||'')+'</b><span>'+esc(cfg.email||'')+'</span></div>':'');
             if(cfg.qr_enabled&&cfg.qr_url){ var sv=qrSvg(cfg.qr_url,120); if(sv){ var q=document.createElement('div'); q.className='pm-qr';
                     q.innerHTML='<div class="pm-qr-box">'+sv+'</div>'+(cfg.qr_label?'<span>'+esc(cfg.qr_label)+'</span>':'');
@@ -9269,24 +9313,29 @@ var Pin=(function(){
         var lf=null;
         function lfEnsure(){ var vp=$('view-player'); if(!vp) return null; if(lf&&lf.parentNode) return lf;
             lf=document.createElement('div'); lf.id='promo-lf'; lf.setAttribute('aria-hidden','true'); vp.appendChild(lf); return lf; }
-        function lfPaint(){ var w=lfEnsure(); if(!w) return; var c=cfg, A=c.accent||'#ffb020', ink=_pmInk(A), light=(c.style==='light');
-            var sideBg=light?'#f5f5f3':(c.style==='amber'?A:'#101215'), sideTx=light?'#17191d':(c.style==='amber'?ink:'#f5f5f3');
-            var botBg=light?'#e7e7e4':(c.style==='amber'?'#1d1300':'#17191d'), botTx=light?'#17191d':'#f5f5f3';
-            var hi=(c.highlights||[]).map(function(t){ return '<div><i style="background:'+(c.style==='amber'?ink:A)+'"></i><span>'+esc(t)+'</span></div>'; }).join('');
+        function lfPaint(){ var w=lfEnsure(); if(!w) return; var c=cfg, A=c.accent||'#ffb020', S=_pmSurf(c);
+            var sideTx=_pmTxt(c,S.side), botTx=_pmTxt(c,S.bot), only=(c.image_mode==='only');
+            w.style.background=S.back;
+            var dot=(c.style==='amber'&&!c.secondary)?_pmInk(A):A;
+            var hi=(c.content_layout==='headline')?'':(c.highlights||[]).map(function(t){ return '<div><i style="background:'+dot+'"></i><span>'+esc(t)+'</span></div>'; }).join('');
             var qr=(c.qr_enabled&&c.qr_url)?(function(){ var sv=qrSvg(c.qr_url,190); return sv?('<div class="lf-qr"><div class="lf-qr-box">'+sv+'</div>'+(c.qr_label?'<span>'+esc(c.qr_label)+'</span>':'')+'</div>'):''; })():'';
-            // Designed artwork can sit behind the panels, or replace them entirely.
-            function art(u){ return u?('background-image:url('+esc(u)+');background-size:'+(c.image_fit==='contain'?'contain':'cover')+';background-position:center;background-repeat:no-repeat;'):''; }
-            var only=(c.image_mode==='only');
-            w.innerHTML='<div class="lf-side" style="background:'+sideBg+';'+art(c.side_image)+'color:'+sideTx+'">'+
+            // Designed artwork can sit behind the panels or replace them, with a tint so the words stay readable.
+            function art(u,surf){ if(!u) return '';
+                var sc={light:0.45,medium:0.65,heavy:0.82}[c.art_scrim]||0;
+                var tint=(sc&&!only)?('linear-gradient('+_pmRgba(surf,sc)+','+_pmRgba(surf,sc)+'),'):'';
+                return 'background-image:'+tint+'url('+esc(u)+');background-size:'+(c.image_fit==='contain'?'contain':'cover')+';background-position:'+c.art_pos+';background-repeat:no-repeat;'; }
+            var hl=(c.headline||'').length, hCls='lf-h'+(hl>52?' lf-h-xs':(hl>34?' lf-h-s':''));
+            w.innerHTML='<div class="lf-side" style="background:'+S.side+';'+art(c.side_image,S.side)+'color:'+sideTx+'">'+
                     ((only&&c.side_image)?'':(
                     (c.logo_url?'<img class="lf-logo" alt="" src="'+esc(c.logo_url)+'" onerror="this.style.display=\'none\'"/>':'')+
-                    '<div><div class="lf-h">'+esc(c.headline||'')+'</div>'+(c.line?'<div class="lf-l" style="margin-top:10px">'+esc(c.line)+'</div>':'')+'</div>'+
-                    (hi?'<div class="lf-hi">'+hi+'</div>':'')))+qr+'</div>'+
-                '<div class="lf-bot" style="background:'+botBg+';'+art(c.bottom_image)+'color:'+botTx+'">'+
+                    '<div>'+_pmBadge(c,S.side)+'<div class="'+hCls+'">'+esc(c.headline||'')+'</div>'+(c.line?'<div class="lf-l" style="margin-top:10px">'+esc(c.line)+'</div>':'')+'</div>'+
+                    (hi?'<div class="lf-hi'+(c.content_layout==='two_col'?' two':'')+'">'+hi+'</div>':'')))+qr+'</div>'+
+                '<div class="lf-bot" style="background:'+S.bot+';'+art(c.bottom_image,S.bot)+'color:'+botTx+'">'+
                     ((only&&c.bottom_image)?'':(
                     '<div class="lf-ph">'+(c.label?'<small style="color:'+A+'">'+esc(c.label)+'</small>':'')+'<b style="color:'+A+'">'+esc(c.phone||'')+'</b></div>'+
                     '<div class="lf-rt">'+esc(c.email||'')+(c.footer_note?'<br>'+esc(c.footer_note):'')+'</div>'))+'</div>'; }
-        function lfShow(){ lfPaint(); var vp=$('view-player'); if(!vp||!lf) return; vp.classList.add('pm-lf-on'); lf.classList.add('pm-on'); }
+        function lfShow(){ lfPaint(); var vp=$('view-player'); if(!vp||!lf) return; vp.classList.add('pm-lf-on'); lf.classList.add('pm-on');
+            try{ var v=$('html5-player'); if(v) v.style.background=_pmSurf(cfg).back; }catch(_e){} }
         function lfHide(){ var vp=$('view-player'); if(vp) vp.classList.remove('pm-lf-on'); if(lf) lf.classList.remove('pm-on'); }
         function isLf(){ return (cfg&&cfg.layout_mode==='l_frame'); }
         function hide(){ on=false; if(el) el.classList.remove('pm-on'); lfHide(); nextAt=played+cfg.every_min*60; }

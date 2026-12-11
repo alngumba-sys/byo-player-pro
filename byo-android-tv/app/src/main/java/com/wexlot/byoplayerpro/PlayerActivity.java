@@ -1659,6 +1659,42 @@ public class PlayerActivity extends Activity {
     }
     private int pmHex(String s, int fallback) { try { if (s != null && s.matches("#[0-9a-fA-F]{6}")) return android.graphics.Color.parseColor(s); } catch (Exception ignored) {} return fallback; }
     private boolean pmLight(int c) { return (0.2126f * android.graphics.Color.red(c) + 0.7152f * android.graphics.Color.green(c) + 0.0722f * android.graphics.Color.blue(c)) / 255f > 0.55f; }
+    /** Blank in the console means "work it out from the style", which is what every TV did before these settings. */
+    private int pmSec(JSONObject c, boolean onLight) {
+        String v = c.optString("secondary", ""); if (v.matches("#[0-9a-fA-F]{6}")) return pmHex(v, 0xFF1D1300);
+        return onLight ? 0xFFE7E7E4 : ("amber".equals(c.optString("style", "amber")) ? 0xFF1D1300 : 0xFF17191D);
+    }
+    private int pmBack(JSONObject c) { String v = c.optString("backdrop", ""); return v.matches("#[0-9a-fA-F]{6}") ? pmHex(v, 0xFF0A0C0E) : 0xFF0A0C0E; }
+    private int pmTx(JSONObject c, int bg) {
+        String t = c.optString("text_theme", "auto");
+        if ("light".equals(t)) return 0xFFF5F5F3; if ("dark".equals(t)) return 0xFF17191D;
+        return pmLight(bg) ? 0xFF1D1300 : 0xFFF5F5F3;
+    }
+    /** A short word or two above the headline: pill, ribbon or bordered. */
+    private TextView pmBadge(JSONObject c, int AMB, float sp, int surface) {
+        String t = c.optString("badge_text", ""), st = c.optString("badge_style", "none");
+        if (t.isEmpty() || "none".equals(st)) return null;
+        boolean bord = "bordered".equals(st);
+        // On a panel already in the accent colour the badge would vanish, so it flips to the ink colour.
+        boolean same = (surface | 0xFF000000) == (AMB | 0xFF000000);
+        int ink2 = pmLight(AMB) ? 0xFF1D1300 : 0xFFF5F5F3;
+        int mark = same ? ink2 : AMB, on = same ? AMB : ink2;
+        TextView v = pmText(t.toUpperCase(java.util.Locale.US), sp, bord ? mark : on, true);
+        v.setLetterSpacing(0.14f); v.setPadding(dp(12), dp(4), dp(12), dp(5));
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        if (bord) { g.setColor(0x00000000); g.setStroke(dp(2), mark); g.setCornerRadius(dp(6)); }
+        else { g.setColor(mark); g.setCornerRadius("pill".equals(st) ? dp(40) : dp(3)); }
+        v.setBackground(g); return v;
+    }
+    /** Which part of the artwork to keep when it is cropped. 0 middle, 1 top, 2 bottom, 3 left, 4 right. */
+    private int pmArtPos(JSONObject c) { String p = c.optString("art_pos", "center");
+        return "top".equals(p) ? 1 : ("bottom".equals(p) ? 2 : ("left".equals(p) ? 3 : ("right".equals(p) ? 4 : 0))); }
+    /** A tint over the artwork so the words stay readable. */
+    private int pmScrim(JSONObject c, int surface) {
+        String s = c.optString("art_scrim", "none"); if ("only".equals(c.optString("image_mode", "background"))) return 0;
+        int a = "light".equals(s) ? 115 : ("medium".equals(s) ? 166 : ("heavy".equals(s) ? 209 : 0));
+        return a == 0 ? 0 : ((a << 24) | (surface & 0x00FFFFFF));
+    }
     private TextView pmText(String t, float sp, int color, boolean bold) { TextView v = new TextView(this); v.setText(t == null ? "" : t); v.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); v.setTextColor(color); v.setSingleLine(true); v.setEllipsize(android.text.TextUtils.TruncateAt.END); v.setIncludeFontPadding(false); if (bold) v.setTypeface(Typeface.DEFAULT_BOLD); return v; }
     private void pmLog(String m) { try { getSharedPreferences("byo_ui", MODE_PRIVATE).edit().putString("promo_log", m).apply(); } catch (Exception ignored) {} }
     private void promoInit() {
@@ -1689,10 +1725,12 @@ public class PlayerActivity extends Activity {
             LinearLayout mid = new LinearLayout(this); mid.setOrientation(LinearLayout.VERTICAL); mid.setGravity(Gravity.CENTER_VERTICAL); mid.setPadding(dp(16), 0, dp(16), 0);
             boolean hasC = !c.optString("phone").isEmpty() || !c.optString("email").isEmpty();
             if (!plain) mid.setBackground(pmBg(AMB, 0, hasC ? 0 : rad));
-            int midTx = plain ? TXT : INK;
+            int midTx = plain ? TXT : pmTx(c, AMB);
+            TextView bdg = pmBadge(c, AMB, 9f * sc, plain ? 0 : AMB);
+            if (bdg != null) { LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2); bp.bottomMargin = dp(3); mid.addView(bdg, bp); }
             mid.addView(pmText(c.optString("headline"), 19f * sc, midTx, true)); TextView ln = pmText(c.optString("line"), 12.5f * sc, midTx, true); if (!c.optString("line").isEmpty()) mid.addView(ln);
             pmView.addView(mid, new LinearLayout.LayoutParams(0, -1, 1f));
-            if (hasC) { LinearLayout ct = new LinearLayout(this); ct.setOrientation(LinearLayout.VERTICAL); ct.setGravity(Gravity.CENTER_VERTICAL | Gravity.END); ct.setPadding(dp(18), 0, dp(18), 0); if (!plain) ct.setBackground(pmBg(INK, 0, rad));
+            if (hasC) { LinearLayout ct = new LinearLayout(this); ct.setOrientation(LinearLayout.VERTICAL); ct.setGravity(Gravity.CENTER_VERTICAL | Gravity.END); ct.setPadding(dp(18), 0, dp(18), 0); if (!plain) ct.setBackground(pmBg(pmSec(c, onLight), 0, rad));
                 if (!c.optString("label").isEmpty()) { TextView lb = pmText(c.optString("label").toUpperCase(), 10f * sc, plain ? (onLight ? 0xB317191D : 0xDBF5F5F3) : 0xFFF5F5F3, true); lb.setLetterSpacing(0.14f); lb.setGravity(Gravity.END); ct.addView(lb, new LinearLayout.LayoutParams(-2, -2)); }
                 if (!c.optString("phone").isEmpty()) { TextView ph2 = pmText(c.optString("phone"), 25f * sc, onLight ? 0xFF17191D : AMB, true); ct.addView(ph2, new LinearLayout.LayoutParams(-2, -2)); }
                 if (!c.optString("email").isEmpty()) { TextView em = pmText(c.optString("email"), 10.5f * sc, plain ? (onLight ? 0xB317191D : 0xDBF5F5F3) : 0xFFF5F5F3, true); ct.addView(em, new LinearLayout.LayoutParams(-2, -2)); }
@@ -1716,11 +1754,11 @@ public class PlayerActivity extends Activity {
         } catch (Exception e) { pmCfg = null; pmLog("could not build it: " + e); }
     }
     /** Artwork for the L-frame panels: fetched once, kept in the app's own folder, applied when it arrives. */
-    private void pmArt(final String url, final View target, final boolean contain) {
+    private void pmArt(final String url, final View target, final boolean contain, final int scrim, final int pos) {
         if (url == null || url.length() < 8 || target == null) return;
         try {
             final java.io.File f = new java.io.File(getCacheDir(), "promo_" + Integer.toHexString(url.hashCode()) + ".img");
-            if (f.exists() && f.length() > 0) { pmArtSet(f, target, contain); return; }
+            if (f.exists() && f.length() > 0) { pmArtSet(f, target, contain, scrim, pos); return; }
             new Thread(new Runnable() { @Override public void run() {
                 java.io.InputStream in = null; java.io.FileOutputStream out = null;
                 try {
@@ -1732,13 +1770,13 @@ public class PlayerActivity extends Activity {
                     byte[] buf = new byte[8192]; int n, total = 0;
                     while ((n = in.read(buf)) > 0) { total += n; if (total > 6 * 1024 * 1024) { out.close(); f.delete(); return; } out.write(buf, 0, n); }
                     out.flush(); out.close(); out = null;
-                    h.post(new Runnable() { @Override public void run() { pmArtSet(f, target, contain); } });
+                    h.post(new Runnable() { @Override public void run() { pmArtSet(f, target, contain, scrim, pos); } });
                 } catch (Exception ignored) { try { f.delete(); } catch (Exception e2) {} }
                 finally { try { if (in != null) in.close(); } catch (Exception e3) {} try { if (out != null) out.close(); } catch (Exception e4) {} }
             } }).start();
         } catch (Exception ignored) {}
     }
-    private void pmArtSet(java.io.File f, View target, boolean contain) {
+    private void pmArtSet(java.io.File f, View target, boolean contain, int scrim, int pos) {
         try {
             android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
             o.inJustDecodeBounds = true; android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), o);
@@ -1747,22 +1785,26 @@ public class PlayerActivity extends Activity {
             android.graphics.BitmapFactory.Options o2 = new android.graphics.BitmapFactory.Options(); o2.inSampleSize = sample;
             android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), o2);
             if (bm == null) return;
-            android.graphics.drawable.BitmapDrawable d = new android.graphics.drawable.BitmapDrawable(getResources(), bm);
-            if (contain) { d.setGravity(Gravity.CENTER); target.setBackground(d); }
-            else { target.setBackground(new pmCropDrawable(bm)); }
+            android.graphics.drawable.Drawable base;
+            if (contain) { android.graphics.drawable.BitmapDrawable d = new android.graphics.drawable.BitmapDrawable(getResources(), bm);
+                d.setGravity(pos == 1 ? Gravity.TOP : (pos == 2 ? Gravity.BOTTOM : (pos == 3 ? Gravity.START : (pos == 4 ? Gravity.END : Gravity.CENTER)))); base = d; }
+            else base = new pmCropDrawable(bm, pos);
+            if (scrim != 0) base = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{ base, new android.graphics.drawable.ColorDrawable(scrim) });
+            target.setBackground(base);
         } catch (Exception ignored) {}
     }
     /** Fills the panel and crops the overflow, the way background-size: cover does on the web. */
     private class pmCropDrawable extends android.graphics.drawable.Drawable {
-        private final android.graphics.Bitmap bm; private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
-        pmCropDrawable(android.graphics.Bitmap b) { bm = b; }
+        private final android.graphics.Bitmap bm; private final int pos; private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
+        pmCropDrawable(android.graphics.Bitmap b, int focal) { bm = b; pos = focal; }
         @Override public void draw(android.graphics.Canvas cv) {
             android.graphics.Rect b = getBounds(); if (b.width() <= 0 || b.height() <= 0 || bm == null) return;
             float s = Math.max(b.width() / (float) bm.getWidth(), b.height() / (float) bm.getHeight());
             float w = bm.getWidth() * s, hh = bm.getHeight() * s;
+            float ex = b.width() - w, ey = b.height() - hh;
+            float ox = pos == 3 ? 0 : (pos == 4 ? ex : ex / 2f), oy = pos == 1 ? 0 : (pos == 2 ? ey : ey / 2f);
             cv.save(); cv.clipRect(b);
-            cv.drawBitmap(bm, null, new android.graphics.RectF(b.left + (b.width() - w) / 2f, b.top + (b.height() - hh) / 2f,
-                    b.left + (b.width() + w) / 2f, b.top + (b.height() + hh) / 2f), p);
+            cv.drawBitmap(bm, null, new android.graphics.RectF(b.left + ox, b.top + oy, b.left + ox + w, b.top + oy + hh), p);
             cv.restore();
         }
         @Override public void setAlpha(int a) {} @Override public void setColorFilter(android.graphics.ColorFilter c) {}
@@ -1808,9 +1850,12 @@ public class PlayerActivity extends Activity {
         int ink = pmLight(AMB) ? 0xFF1D1300 : 0xFFF5F5F3;
         boolean amber = "amber".equals(c.optString("style", "amber"));
         int sideBg = onLight ? 0xFFF5F5F3 : (amber ? AMB : 0xFF101215);
-        int sideTx = onLight ? 0xFF17191D : (amber ? ink : 0xFFF5F5F3);
-        int botBg = onLight ? 0xFFE7E7E4 : (amber ? 0xFF1D1300 : 0xFF17191D);
-        int botTx = onLight ? 0xFF17191D : 0xFFF5F5F3;
+        int sideTx;
+        int botBg = pmSec(c, onLight);
+        sideTx = pmTx(c, sideBg);
+        int botTx = pmTx(c, botBg);
+        boolean secSet = c.optString("secondary", "").matches("#[0-9a-fA-F]{6}");
+        String clay = c.optString("content_layout", "bullets");
         pmLf = new FrameLayout(this); pmLf.setFocusable(false); pmLf.setVisibility(View.GONE);
         pmLf.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
 
@@ -1821,16 +1866,22 @@ public class PlayerActivity extends Activity {
         side.setBackgroundColor(sideBg); side.setPadding(dp(22), dp(24), dp(22), dp(22));
         boolean sideText = !(artOnly && !sImg.isEmpty());
         if (sideText) {
-        TextView hd = pmText(c.optString("headline"), 23f, sideTx, true); hd.setSingleLine(false); hd.setMaxLines(3); side.addView(hd, cLp(-1, -2, 0, 0, 0, 0, 8));
+        TextView lfb = pmBadge(c, AMB, 11f, sideBg);
+        if (lfb != null) { LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(-2, -2); lp2.bottomMargin = dp(9); side.addView(lfb, lp2); }
+        int hlen = c.optString("headline").length();
+        TextView hd = pmText(c.optString("headline"), hlen > 52 ? 17f : (hlen > 34 ? 20f : 23f), sideTx, true); hd.setSingleLine(false); hd.setMaxLines(4); side.addView(hd, cLp(-1, -2, 0, 0, 0, 0, 8));
         if (!c.optString("line").isEmpty()) { TextView ln = pmText(c.optString("line"), 12f, sideTx, false); ln.setSingleLine(false); ln.setMaxLines(4); side.addView(ln, cLp(-1, -2, 0, 0, 0, 0, 12)); }
-        try { JSONArray hi = c.optJSONArray("highlights");
+        try { JSONArray hi = "headline".equals(clay) ? null : c.optJSONArray("highlights");
+            boolean two = "two_col".equals(clay); LinearLayout pair = null;
             for (int i = 0; hi != null && i < hi.length() && i < 4; i++) {
                 LinearLayout r = new LinearLayout(this); r.setOrientation(LinearLayout.HORIZONTAL); r.setGravity(Gravity.CENTER_VERTICAL);
                 View dot = new View(this); android.graphics.drawable.GradientDrawable dg = new android.graphics.drawable.GradientDrawable();
-                dg.setColor(amber ? ink : AMB); dg.setCornerRadius(dp(3)); dot.setBackground(dg);
+                dg.setColor(amber && !secSet ? ink : AMB); dg.setCornerRadius(dp(3)); dot.setBackground(dg);
                 r.addView(dot, new LinearLayout.LayoutParams(dp(6), dp(6)));
-                TextView t = pmText(hi.optString(i), 12.5f, sideTx, true); r.addView(t, cLp(-2, -2, 0, 7, 0, 0, 0));
-                side.addView(r, cLp(-1, -2, 0, 0, 0, 0, 7)); } } catch (Exception ignored) {}
+                TextView t = pmText(hi.optString(i), two ? 11f : 12.5f, sideTx, true); r.addView(t, cLp(-2, -2, 0, 7, 0, 0, 0));
+                if (two) { if (i % 2 == 0) { pair = new LinearLayout(this); pair.setOrientation(LinearLayout.HORIZONTAL); side.addView(pair, cLp(-1, -2, 0, 0, 0, 0, 7)); }
+                    pair.addView(r, new LinearLayout.LayoutParams(0, -2, 1f)); }
+                else side.addView(r, cLp(-1, -2, 0, 0, 0, 0, 7)); } } catch (Exception ignored) {}
         }
         View spacer = new View(this); side.addView(spacer, cLp(-1, 0, 1f, 0, 0, 0, 0));
         if (pmQrBm != null) {
@@ -1849,7 +1900,7 @@ public class PlayerActivity extends Activity {
         boolean botText = !(artOnly && !bImg.isEmpty());
         if (botText) {
         LinearLayout ph = new LinearLayout(this); ph.setOrientation(LinearLayout.VERTICAL);
-        if (!c.optString("label").isEmpty()) { TextView lb = pmText(c.optString("label").toUpperCase(), 9.5f, AMB, true); lb.setLetterSpacing(0.16f); ph.addView(lb); }
+        if (!c.optString("label").isEmpty()) { TextView lb = pmText(c.optString("label").toUpperCase(java.util.Locale.US), 9.5f, AMB, true); lb.setLetterSpacing(0.16f); ph.addView(lb); }
         if (!c.optString("phone").isEmpty()) ph.addView(pmText(c.optString("phone"), 27f, AMB, true));
         bot.addView(ph, cLp(-2, -2, 0, 0, 0, 0, 0));
         View gap = new View(this); bot.addView(gap, cLp(0, 1, 1f, 0, 0, 0, 0));
@@ -1859,14 +1910,17 @@ public class PlayerActivity extends Activity {
         bot.addView(rt, cLp(-2, -2, 0, 0, 0, 0, 0));
         }
         final LinearLayout botF = bot;
-        if (!sImg.isEmpty()) pmArt(sImg, side, contain);
-        if (!bImg.isEmpty()) pmArt(bImg, bot, contain);
+        int focal = pmArtPos(c);
+        if (!sImg.isEmpty()) pmArt(sImg, side, contain, pmScrim(c, sideBg), focal);
+        if (!bImg.isEmpty()) pmArt(bImg, bot, contain, pmScrim(c, botBg), focal);
         FrameLayout.LayoutParams bLp = new FrameLayout.LayoutParams(-1, Math.round(scH * 0.22f), Gravity.BOTTOM);
         bLp.leftMargin = Math.round(scW * 0.26f); pmLf.addView(bot, bLp);
 
         addContentView(pmLf, new FrameLayout.LayoutParams(-1, -1));
         pmLfFit();
     }
+    /** What shows around the shrunk picture. */
+    private void pmBackdrop(int colour) { try { if (view != null && view.getParent() instanceof View) ((View) view.getParent()).setBackgroundColor(colour); } catch (Exception ignored) {} }
     /** Keep the panels in step with the real screen size once it is known. */
     private void pmLfFit() {
         try { if (pmLf == null || pmLf.getChildCount() < 2) return;
@@ -1919,14 +1973,14 @@ public class PlayerActivity extends Activity {
         pmOn = true; pmShown++; pmCapAdd();
         pmLog("shown " + pmShown + (pmShown == 1 ? " time" : " times") + ", last after " + pmPlayed + " s of playing" + (pmIsLf ? " (L-frame)" : ""));
         pmHideAt = pmPlayed + Math.max(5, pmCfg.optInt("show_sec", 12));
-        if (pmIsLf) { pmLfFit(); pmLf.setAlpha(0f); pmLf.setVisibility(View.VISIBLE); pmLf.animate().alpha(1f).setDuration(300).start();
+        if (pmIsLf) { pmLfFit(); pmBackdrop(pmBack(pmCfg)); pmLf.setAlpha(0f); pmLf.setVisibility(View.VISIBLE); pmLf.animate().alpha(1f).setDuration(300).start();
             h.postDelayed(new Runnable() { @Override public void run() { pmVideo(true); } }, 60); return; }
         pmView.setAlpha(0f); pmView.setTranslationY(pmTop ? -dp(40) : dp(40)); pmView.setVisibility(View.VISIBLE); pmView.animate().alpha(1f).translationY(0).setDuration(450).start();
         try { if (view != null && view.getSubtitleView() != null) view.getSubtitleView().setBottomPaddingFraction(0.2f); } catch (Exception ignored) {} }
     private void promoHide() {
         if (pmIsLf) { pmOn = false; pmHeld = false; pmNextAt = pmPlayed + Math.max(1, pmCfg.optInt("every_min", 20)) * 60L;
             if (pmLf != null) pmLf.animate().alpha(0f).setDuration(260).withEndAction(new Runnable() { @Override public void run() { if (!pmOn && pmLf != null) pmLf.setVisibility(View.GONE); } }).start();
-            pmVideo(false); return; }
+            pmVideo(false); h.postDelayed(new Runnable() { @Override public void run() { if (!pmOn) pmBackdrop(0xFF000000); } }, 320); return; }
         if (pmView == null) return; pmOn = false; pmHeld = false; pmNextAt = pmPlayed + Math.max(1, pmCfg.optInt("every_min", 20)) * 60L;
         pmView.animate().alpha(0f).translationY(pmTop ? -dp(40) : dp(40)).setDuration(350).withEndAction(() -> { if (!pmOn && pmView != null) pmView.setVisibility(View.GONE); }).start();
         try { if (view != null && view.getSubtitleView() != null) view.getSubtitleView().setBottomPaddingFraction(androidx.media3.ui.SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION); } catch (Exception ignored) {} }

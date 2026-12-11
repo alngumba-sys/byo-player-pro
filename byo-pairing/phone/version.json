@@ -1,6 +1,6 @@
 {
-  "versionCode": 323,
-  "versionName": "3.37.139",
+  "versionCode": 324,
+  "versionName": "3.37.140",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "The promo preview no longer takes over the OK button outside live TV."
+  "notes": "The promo banner can now be designed from the console: colours, badge, layout and artwork."
 }
