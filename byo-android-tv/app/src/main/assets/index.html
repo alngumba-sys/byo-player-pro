@@ -14195,9 +14195,16 @@ var Pin=(function(){
                 if(!playing) return; played++;
                 if(played>=nextAt&&!busy&&!capReached()){ show(); }
             }catch(_e){} }
-        // The console's "Show on that TV" sets a stamp in this TV's flags; the flags are read every ~20 s.
-        var seenPrev=0;
-        function fromFlags(f){ try{ var t=+(f&&f.promo_preview)||0; if(!t) return; if(!seenPrev){ seenPrev=t; return; } if(t>seenPrev){ seenPrev=t; fetchNow(); setTimeout(preview,900); } }catch(_e){} }
+        // Flags are read every ~20 s. promo_rev changes when support Saves; promo_preview is "Show on that TV".
+        var seenPrev=0, seenRev='';
+        function fromFlags(f){ try{
+                var rev=String((f&&f.promo_rev)||'');
+                if(rev&&rev!==seenRev){ var first=!seenRev; seenRev=rev; if(!first) fetchNow(); }
+                var t=+(f&&f.promo_preview)||0; if(!t) return;
+                if(!seenPrev){ seenPrev=t; return; }
+                if(t>seenPrev){ seenPrev=t; fetchNow(); setTimeout(preview,900); }
+            }catch(_e){} }
+
         // Back closes it at once; OK holds it open with a bigger QR card until Back.
         function big(){ try{ var st=$('stage')||document.body; var o=document.createElement('div'); o.id='promo-big';
                 var sv=(cfg.qr_enabled&&cfg.qr_url)?qrSvg(cfg.qr_url,300):'';
@@ -14211,7 +14218,7 @@ var Pin=(function(){
                 if(k===27||k===8||k===461||k===10009){ if(held) closeBig(); if(prev){ prev=false; lfHide(); var pb=document.getElementById('promo-bar'); if(pb&&pb.classList.contains('pm-prev')&&pb.parentNode) pb.parentNode.removeChild(pb); el=null; } if(on) hide(); return true; }
                 if((k===13||k===32)&&!held&&inPlayer&&(cfg.qr_enabled&&cfg.qr_url)){ big(); return true; }
             }catch(_e){} return false; }
-        function start(){ push(); reset(); setInterval(tick,1000); setTimeout(fetchNow,6000); setInterval(fetchNow,3600e3);
+        function start(){ push(); reset(); setInterval(tick,1000); setTimeout(fetchNow,6000); setInterval(fetchNow,90e3);
             try{ document.addEventListener('keydown',function(ev){ if(onKey(ev)){ ev.preventDefault(); ev.stopPropagation(); } },true); }catch(_e){} }
         // Settings > About > Promo banner > Show it now: the same bar, over whatever is on screen, for its set seconds.
         function preview(){ try{ cfg=read();

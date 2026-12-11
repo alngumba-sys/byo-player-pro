@@ -1640,6 +1640,13 @@ public class PlayerActivity extends Activity {
     private LinearLayout pmView; private JSONObject pmCfg; private boolean pmTop = false;
     private FrameLayout pmLf; private boolean pmIsLf = false, pmHeld = false; private android.graphics.Bitmap pmQrBm;
     private FrameLayout.LayoutParams pmVideoFull; private long pmPlayed = 0, pmNextAt = 0, pmHideAt = 0; private boolean pmOn = false;
+    private String pmBuiltFrom = "";
+    /** WebView saved new promo settings: rebuild before the next show (no TV restart). */
+    public static void requestPromoReload() {
+        final PlayerActivity a = current();
+        if (a == null) return;
+        a.h.post(new Runnable() { @Override public void run() { a.promoEnsureLatest(); } });
+    }
     private android.graphics.drawable.GradientDrawable pmBg(int color, float l, float r) { android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setColor(color); g.setCornerRadii(new float[]{ l, l, r, r, r, r, l, l }); return g; }
     /** The app sends the QR as "size:rowbits|rowbits|...", so no QR encoder is needed here. */
     private android.graphics.Bitmap pmQr(String m, int px) {
@@ -1730,9 +1737,32 @@ public class PlayerActivity extends Activity {
     }
     private TextView pmText(String t, float sp, int color, boolean bold) { TextView v = new TextView(this); v.setText(t == null ? "" : t); v.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); v.setTextColor(color); v.setSingleLine(true); v.setEllipsize(android.text.TextUtils.TruncateAt.END); v.setIncludeFontPadding(false); if (bold) v.setTypeface(Typeface.DEFAULT_BOLD); return v; }
     private void pmLog(String m) { try { getSharedPreferences("byo_ui", MODE_PRIVATE).edit().putString("promo_log", m).apply(); } catch (Exception ignored) {} }
+    private void promoTeardown() {
+        try {
+            pmCloseBig(); pmOn = false; pmHeld = false;
+            if (pmLf != null && pmLf.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) pmLf.getParent()).removeView(pmLf);
+            if (pmView != null && pmView.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) pmView.getParent()).removeView(pmView);
+        } catch (Exception ignored) {}
+        pmLf = null; pmView = null; pmCfg = null; pmQrBm = null; pmArtA = null; pmArtB = null; pmLayerA = null; pmLayerB = null;
+        pmSideWrap = null; pmSideTx = null; pmBotTx = null; pmIsLf = false; pmBuiltFrom = "";
+        try { h.removeCallbacks(pmTick); } catch (Exception ignored) {}
+    }
+    /** If support saved a new look, rebuild from prefs while the banner is not on screen. Keeps the play timer. */
+    private void promoEnsureLatest() {
+        try {
+            if (pmOn || pmHeld) return;
+            String js = getSharedPreferences("byo_ui", MODE_PRIVATE).getString("promo", ""); if (js == null) js = "";
+            if (js.equals(pmBuiltFrom)) return;
+            long keptPlayed = pmPlayed, keptNext = pmNextAt, keptShown = pmShown;
+            promoTeardown();
+            promoInit();
+            pmPlayed = keptPlayed; pmNextAt = keptNext; pmShown = (int) keptShown;
+        } catch (Exception ignored) {}
+    }
     private void promoInit() {
         try {
-            String js = getSharedPreferences("byo_ui", MODE_PRIVATE).getString("promo", ""); if (js == null || js.isEmpty()) { pmLog("no settings reached the player"); return; }
+            String js = getSharedPreferences("byo_ui", MODE_PRIVATE).getString("promo", ""); if (js == null || js.isEmpty()) { pmLog("no settings reached the player"); pmBuiltFrom = ""; return; }
+            pmBuiltFrom = js;
             JSONObject c = new JSONObject(js); if (!c.optBoolean("show", false) || c.optString("headline").isEmpty()) { pmLog("switched off for this TV"); return; }
             final int AMB = pmHex(c.optString("accent"), 0xFFFFB020);
             final int INK = pmLight(AMB) ? 0xFF1D1300 : 0xFFF5F5F3, GRAPH = 0xFF17191D;
@@ -2110,8 +2140,11 @@ public class PlayerActivity extends Activity {
         pmView.animate().alpha(0f).translationY(pmTop ? -dp(40) : dp(40)).setDuration(350).withEndAction(() -> { if (!pmOn && pmView != null) pmView.setVisibility(View.GONE); }).start();
         try { if (view != null && view.getSubtitleView() != null) view.getSubtitleView().setBottomPaddingFraction(androidx.media3.ui.SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION); } catch (Exception ignored) {} }
     private final Runnable pmTick = new Runnable() { @Override public void run() {
-        if (finishing || pmCfg == null) return; h.postDelayed(this, 1000);
-        try { boolean playing = player != null && player.isPlaying(), busy = pmBusy();
+        if (finishing) return; h.postDelayed(this, 1000);
+        try {
+            if (!pmOn && !pmHeld) promoEnsureLatest();
+            if (pmCfg == null) return;
+            boolean playing = player != null && player.isPlaying(), busy = pmBusy();
             if (pmOn) { if (pmHeld) return; if (!playing || (busy && !pmIsLf) || pmPlayed >= pmHideAt) promoHide(); else pmPlayed++; return; }
             if (!playing) return; pmPlayed++;
             if (pmPlayed == pmNextAt && busy) pmLog("due at " + pmPlayed + " s but the on-screen panels were open");

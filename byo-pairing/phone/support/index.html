@@ -860,7 +860,7 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
         <div class="fgi" style="flex:1"><label class="lbl" for="pm-aud">Who sees it</label><select class="inp sel" id="pm-aud"><option value="all">Everyone</option><option value="trial">Trial or unsubscribed only</option><option value="expiring">Expiring soon (under 3 days)</option><option value="active">Active subscribers only</option></select></div>
         <div class="fgi" style="width:132px"><label class="lbl" for="pm-cap">Most times a day</label><input class="inp" id="pm-cap" type="number" min="0" max="50" placeholder="0 for no limit"></div>
       </div>
-      <div class="fgi"><label class="lbl" for="pm-tv">See it on a TV now</label><div class="pmr"><input class="inp mono" id="pm-tv" maxlength="12" placeholder="TV ID, e.g. 20D180" style="text-transform:uppercase;flex:1"><button class="btn" id="pm-show" style="white-space:nowrap">Show on that TV</button></div><small>Save first. The TV shows it within about 20 seconds.</small></div>
+      <div class="fgi"><label class="lbl" for="pm-tv">See it on a TV now</label><div class="pmr"><input class="inp mono" id="pm-tv" maxlength="12" placeholder="TV ID, e.g. 20D180" style="text-transform:uppercase;flex:1"><button class="btn" id="pm-show" style="white-space:nowrap">Show on that TV</button></div><small>Save first. Every TV picks up a Save within about 20 seconds; this button also forces it on screen now.</small></div>
     </div>
 
   </div>
@@ -1414,7 +1414,7 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
         text_sizes:tsFromInputs() };
       if(!body.headline){ g('pm-msg').textContent='Write a headline first.'; return; }
       b.disabled=true; g('pm-msg').textContent='Saving...';
-      api('fleet.promo_set',body).then(function(r){ b.disabled=false; if(r&&r.ok){ fill(r.promo); g('pm-msg').textContent=''; toast('Saved. TVs pick it up at their next start, or within an hour.'); shut(); } else g('pm-msg').textContent=(r&&r.error)||'Could not save.'; }); };
+      api('fleet.promo_set',body).then(function(r){ b.disabled=false; if(r&&r.ok){ fill(r.promo); g('pm-msg').textContent=''; toast('Saved. TVs pick it up within about 20 seconds — the next time the banner shows uses this look.'); shut(); } else g('pm-msg').textContent=(r&&r.error)||'Could not save.'; }); };
   })();
 
 

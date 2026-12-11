@@ -357,7 +357,10 @@ public class MainActivity extends Activity {
             // Hotel mode: the page tells us the Supabase address, the room code and whether Hotel mode is on.
             // The room's own key, which the hotel service sends with every check. Empty clears it.
             @android.webkit.JavascriptInterface public String promoLog() { try { return getSharedPreferences("byo_ui", MODE_PRIVATE).getString("promo_log", ""); } catch (Exception e) { return ""; } }
-            @android.webkit.JavascriptInterface public void setPromo(String v) { try { getSharedPreferences("byo_ui", MODE_PRIVATE).edit().putString("promo", v == null ? "" : v).apply(); } catch (Exception ignored) {} }
+            @android.webkit.JavascriptInterface public void setPromo(String v) {
+                try { getSharedPreferences("byo_ui", MODE_PRIVATE).edit().putString("promo", v == null ? "" : v).apply(); } catch (Exception ignored) {}
+                try { PlayerActivity.requestPromoReload(); } catch (Exception ignored) {}
+            }
             @android.webkit.JavascriptInterface public void setLook(String v) { try { getSharedPreferences("byo_ui", MODE_PRIVATE).edit().putString("look", v == null ? "" : v).apply(); } catch (Exception ignored) {} }
             @android.webkit.JavascriptInterface public void hotelSetTvKey(String tvKey) {
                 try { String k = tvKey == null ? "" : tvKey.replaceAll("[^A-Za-z0-9]", "");
