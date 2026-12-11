@@ -391,11 +391,15 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
 .pmzoom span{ font-size:10.5px; color:var(--muted); white-space:nowrap; }
 .pmzoom #pm-zval{ width:40px; text-align:right; }
 .pmzoom input[type=range]{ flex:1; accent-color:var(--acc); height:18px; }
-#pm-prev .pvwrap{ position:absolute; inset:0; z-index:0; }
+#pm-prev .pvwrap{ position:absolute; inset:0; z-index:3; pointer-events:none; }
+#pm-prev .pvart{ pointer-events:auto; }
 #pm-prev .pvart{ position:absolute; max-width:100%; max-height:100%; transform-origin:center center; cursor:grab; user-select:none; -webkit-user-drag:none; }
 #pm-prev .pvart:active{ cursor:grabbing; }
 #pm-prev .pvscrim{ position:absolute; inset:0; z-index:0; pointer-events:none; }
-#pm-prev .pvtx{ position:relative; z-index:1; pointer-events:none; }
+#pm-prev .pvtx{ position:absolute; inset:0; z-index:1; box-sizing:border-box; cursor:grab; }
+#pm-prev .pvtx:active{ cursor:grabbing; }
+#pm-prev.move-tx .pvart{ pointer-events:none; }
+#pm-prev:not(.move-tx) .pvtx{ pointer-events:none; }
 .swa{ border:0; background:transparent; color:var(--acc); font-size:10px; cursor:pointer; padding:0; text-decoration:underline; }
 .upt{ display:flex; align-items:center; gap:9px; padding:8px; border-radius:10px; background:var(--row); border:1px solid var(--line); }
 .upt.empty{ background:#0a1322; border-style:dashed; border-color:var(--inl); }
@@ -769,6 +773,7 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
         <div class="swt"><label class="swbx" id="sw-acc"><input type="color" id="pm-accent" value="#ffb020"></label><span class="swlb">Accent</span></div>
         <div class="swt"><label class="swbx" id="sw-sec"><input type="color" id="pm-secp"></label><span class="swlb">Strip <button type="button" class="swa" data-auto="pm-sec">auto</button></span><input class="inp hidden" id="pm-sec" maxlength="7"></div>
         <div class="swt pm-lf"><label class="swbx" id="sw-back"><input type="color" id="pm-backp"></label><span class="swlb">Backdrop <button type="button" class="swa" data-auto="pm-back">auto</button></span><input class="inp hidden" id="pm-back" maxlength="7"></div>
+        <div class="swt"><label class="swbx" id="sw-txt"><input type="color" id="pm-txtp"></label><span class="swlb">Words <button type="button" class="swa" data-auto="pm-txtc">auto</button></span><input class="inp hidden" id="pm-txtc" maxlength="7"></div>
       </div>
       <div class="fgi pm-lf"><label class="lbl" for="pm-clay">Bullet points sit</label><select class="inp sel" id="pm-clay"><option value="bullets">One column</option><option value="two_col">Two columns</option><option value="headline">Headline and line only</option></select></div>
       <div class="pmr">
@@ -810,10 +815,12 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
       <div class="pmt pmt-row">PREVIEW<div class="seg sm" data-seg="pm-pvm"><button type="button" class="segb" data-v="l_frame">L-frame</button><button type="button" class="segb" data-v="overlay">Overlay</button></div></div>
       <select class="inp sel hidden" id="pm-pvm"><option value="auto">As the layout</option><option value="l_frame">L-frame</option><option value="overlay">Overlay</option></select>
       <div id="pm-prev" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0a0c0e;border:1px solid var(--line)"></div>
-      <div class="pmzoom pm-lf"><span id="pm-zlab">Left column picture</span><input type="range" id="pm-zoomr" min="40" max="300" value="100"><span id="pm-zval">100%</span></div>
-      <small class="pm-lf" style="color:var(--faint);font-size:10.5px;margin-top:-4px">Drag a picture in the preview to move it. Double click it to put it back.</small>
+      <div class="pmzoom pm-lf"><div class="seg sm" id="pm-move"><button type="button" class="segb on" data-m="art">Picture</button><button type="button" class="segb" data-m="tx">Words</button></div><input type="range" id="pm-zoomr" min="40" max="600" value="100"><span id="pm-zval">100%</span></div>
+      <div class="pmzoom pm-lf" style="margin-top:-4px"><span id="pm-zlab">Left column picture</span></div>
+      <small class="pm-lf" style="color:var(--faint);font-size:10.5px;margin-top:-4px">Drag a picture to move it, or drag the words. Double click either to put it back.</small>
       <input class="inp hidden" id="pm-zoom"><input class="inp hidden" id="pm-ax"><input class="inp hidden" id="pm-ay">
       <input class="inp hidden" id="pm-zoom2"><input class="inp hidden" id="pm-ax2"><input class="inp hidden" id="pm-ay2">
+      <input class="inp hidden" id="pm-tx"><input class="inp hidden" id="pm-ty"><input class="inp hidden" id="pm-tx2"><input class="inp hidden" id="pm-ty2">
       <div class="pmt pmt2">WHEN IT SHOWS</div>
       <div class="pmr">
         <div class="fgi" style="flex:1"><label class="lbl" for="pm-every">Show every (min)</label><input class="inp" id="pm-every" type="number" min="1" max="720"></div>
@@ -1116,6 +1123,9 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
       g('pm-clay').value=p.content_layout||'bullets'; g('pm-scrim').value=p.art_scrim||'none'; g('pm-apos').value=p.art_pos||'center';
       g('pm-zoom').value=(p.art_zoom==null?100:p.art_zoom); g('pm-ax').value=(p.art_x==null?0:p.art_x); g('pm-ay').value=(p.art_y==null?0:p.art_y);
       g('pm-zoom2').value=(p.art_zoom2==null?100:p.art_zoom2); g('pm-ax2').value=(p.art_x2==null?0:p.art_x2); g('pm-ay2').value=(p.art_y2==null?0:p.art_y2);
+      g('pm-tx').value=(p.text_x==null?0:p.text_x); g('pm-ty').value=(p.text_y==null?0:p.text_y);
+      g('pm-tx2').value=(p.text_x2==null?0:p.text_x2); g('pm-ty2').value=(p.text_y2==null?0:p.text_y2);
+      g('pm-txtc').value=p.text_colour||'';
       pvSel('1');
       upShow('logo','pm-logo'); upShow('side','pm-simg'); upShow('bottom','pm-bimg');
       g('pm-pvm').value=g('pm-layout').value; segPaint(); swPaint();
@@ -1123,7 +1133,7 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
     // ---- segmented controls drive the plain selects underneath ----
     function segPaint(){ [].forEach.call(document.querySelectorAll('#pm-drw .seg'),function(sg){ var sel=g(sg.getAttribute('data-seg')); if(!sel) return;
         [].forEach.call(sg.querySelectorAll('.segb'),function(b){ b.classList.toggle('on', b.getAttribute('data-v')===sel.value); }); }); }
-    function segWire(){ [].forEach.call(document.querySelectorAll('#pm-drw .seg'),function(sg){ var id=sg.getAttribute('data-seg');
+    function segWire(){ [].forEach.call(document.querySelectorAll('#pm-drw .seg'),function(sg){ var id=sg.getAttribute('data-seg'); if(!id) return;
         [].forEach.call(sg.querySelectorAll('.segb'),function(b){ b.onclick=function(){ var sel=g(id); sel.value=b.getAttribute('data-v');
             if(id==='pm-layout'){ g('pm-pvm').value=sel.value; lfToggle(); }
             segPaint(); draw(); }; }); }); }
@@ -1133,6 +1143,9 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
       var sec=g('pm-sec').value, bak=g('pm-back').value;
       g('pm-secp').value=/^#[0-9a-fA-F]{6}$/.test(sec)?sec:(light?'#e7e7e4':(amber?'#1d1300':'#17191d'));
       g('pm-backp').value=/^#[0-9a-fA-F]{6}$/.test(bak)?bak:'#0a0c0e';
+      var tc=g('pm-txtc').value, st2=g('sw-txt');
+      g('pm-txtp').value=/^#[0-9a-fA-F]{6}$/.test(tc)?tc:(amber||light?'#1d1300':'#f5f5f3');
+      if(st2){ st2.style.background=g('pm-txtp').value; st2.style.opacity=tc?'1':'.6'; }
       var sw=g('sw-sec'), sb=g('sw-back'), sa=g('sw-acc');
       if(sa) sa.style.background=g('pm-accent').value;
       if(sw){ sw.style.background=g('pm-secp').value; sw.style.opacity=sec?'1':'.6'; }
@@ -1214,19 +1227,19 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
           sec:hex6(g('pm-sec').value), bak:hex6(g('pm-back').value), txt:g('pm-txt').value, badge:g('pm-badge').value.trim(), bstyle:g('pm-badges').value,
           clay:g('pm-clay').value, scrim:g('pm-scrim').value, apos:g('pm-apos').value,
           zoom:num('pm-zoom',100), ax:num('pm-ax',0), ay:num('pm-ay',0),
-          zoom2:num('pm-zoom2',100), ax2:num('pm-ax2',0), ay2:num('pm-ay2',0) };
+          zoom2:num('pm-zoom2',100), ax2:num('pm-ax2',0), ay2:num('pm-ay2',0),
+          tx:num('pm-tx',0), ty:num('pm-ty',0), tx2:num('pm-tx2',0), ty2:num('pm-ty2',0), txc:hex6(g('pm-txtc').value) };
       var pvm=g('pm-pvm').value; p.layout=(pvm==='auto')?g('pm-layout').value:pvm;
       var A=p.accent, ink=lumOf(A)>0.55?'#1d1300':'#f5f5f3', light=p.style==='light', amber=p.style==='amber';
-      var tx=function(bg){ return p.txt==='light'?'#f5f5f3':(p.txt==='dark'?'#17191d':(lumOf(bg)>0.55?'#1d1300':'#f5f5f3')); };
+      var tx=function(bg){ if(p.txc) return p.txc;
+        return p.txt==='light'?'#f5f5f3':(p.txt==='dark'?'#17191d':(lumOf(bg)>0.55?'#1d1300':'#f5f5f3')); };
       var sideBg=light?'#f5f5f3':(amber?A:'#101215'), sideTx=tx(sideBg);
       var botBg=p.sec||(light?'#e7e7e4':(amber?'#1d1300':'#17191d')), botTx=tx(botBg);
       var back=p.bak||'#0a0c0e'; w.style.background=back;
       var hideTx=(p.imode==='only');
-      var art=function(u,surf,z,ax,ay,k){ if(!u) return '';
-        var sc={light:0.45,medium:0.65,heavy:0.82}[p.scrim]||0;
-        var h='<div class="pvwrap"><img class="pvart" data-k="'+k+'" draggable="false" src="'+esc2(u)+'" style="left:calc(50% + '+ax+'%);top:calc(50% + '+ay+'%);transform:translate(-50%,-50%) scale('+(z/100)+')"></div>';
-        if(sc&&!hideTx) h+='<div class="pvscrim" style="background:'+rgba(surf,sc)+'"></div>';
-        return h; };
+      var art=function(u,z,ax,ay,k){ if(!u) return '';
+        var br={light:0.82,medium:0.62,heavy:0.45}[p.scrim]||1;
+        return '<div class="pvwrap"><img class="pvart" data-k="'+k+'" draggable="false" src="'+esc2(u)+'" style="left:calc(50% + '+ax+'%);top:calc(50% + '+ay+'%);transform:translate(-50%,-50%) scale('+(z/100)+');filter:brightness('+br+')"></div>'; };
       var badge=function(sz,surf){ if(!p.badge||p.bstyle==='none') return '';
         var same=String(surf||'').toLowerCase()===String(A).toLowerCase(), M=same?ink:A;
         var st=(p.bstyle==='bordered')?('color:'+M+';border:1px solid '+M):('background:'+M+';color:'+(same?A:ink));
@@ -1237,17 +1250,15 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
         var bulletWrap=bullets?('<div style="display:'+(p.clay==='two_col'?'grid;grid-template-columns:1fr 1fr;gap:3px 6px':'flex;flex-direction:column;gap:3px')+'">'+bullets+'</div>'):'';
         w.innerHTML='<div style="position:absolute;left:26%;top:0;width:74%;height:78%;background:'+back+';display:flex;align-items:center;justify-content:center;color:#55606c;font-size:11px">picture</div>'+
           '<div style="position:absolute;left:0;top:0;bottom:0;width:26%;box-sizing:border-box;padding:7% 6%;background:'+sideBg+';color:'+sideTx+';display:flex;flex-direction:column;gap:4px">'+
-            art(p.simg,sideBg,p.zoom,p.ax,p.ay,'1')+
-            '<div class="pvtx" style="display:flex;flex-direction:column;gap:4px;height:100%">'+
+            '<div class="pvtx" data-k="t1" style="display:flex;flex-direction:column;gap:4px;padding:7% 6%;transform:translate('+p.tx+'%,'+p.ty+'%)">'+
             (hideTx&&p.simg?'':(badge(5,sideBg)+(p.logo?'<div style="height:12px;background-image:url('+esc2(p.logo)+');background-size:contain;background-repeat:no-repeat;background-position:left center;margin-bottom:3px"></div>':'')+
             '<div style="font-size:'+(p.headline.length>52?8:(p.headline.length>34?9.5:11))+'px;font-weight:800;line-height:1.15">'+esc2(p.headline)+'</div>'+
             (p.line?'<div style="font-size:7px;opacity:.9;line-height:1.3">'+esc2(p.line)+'</div>':'')+bulletWrap))+
-            (p.qr?'<div style="margin-top:auto">'+fakeQr(34)+(p.qrlab?'<div style="font-size:6px;font-weight:700;margin-top:2px">'+esc2(p.qrlab)+'</div>':'')+'</div>':'')+'</div></div>'+
+            (p.qr?'<div style="margin-top:auto">'+fakeQr(34)+(p.qrlab?'<div style="font-size:6px;font-weight:700;margin-top:2px">'+esc2(p.qrlab)+'</div>':'')+'</div>':'')+'</div>'+art(p.simg,p.zoom,p.ax,p.ay,'1')+'</div>'+
           '<div style="position:absolute;left:26%;right:0;bottom:0;height:22%;box-sizing:border-box;padding:0 3%;background:'+botBg+';color:'+botTx+';display:flex;align-items:center;justify-content:space-between">'+
-            art(p.bimg,botBg,p.zoom2,p.ax2,p.ay2,'2')+
-            '<div class="pvtx" style="display:flex;align-items:center;justify-content:space-between;width:100%">'+
+            '<div class="pvtx" data-k="t2" style="display:flex;align-items:center;justify-content:space-between;padding:0 3%;transform:translate('+p.tx2+'%,'+p.ty2+'%)">'+
             (hideTx&&p.bimg?'':('<div><div style="font-size:6px;font-weight:800;letter-spacing:.14em;color:'+A+'">'+esc2(p.label)+'</div><div style="font-size:15px;font-weight:800;color:'+A+';line-height:1.1">'+esc2(p.phone)+'</div></div>'+
-            '<div style="text-align:right;font-size:7px;font-weight:700">'+esc2(p.email)+(p.foot?'<br>'+esc2(p.foot):'')+'</div>'))+'</div></div>';
+            '<div style="text-align:right;font-size:7px;font-weight:700">'+esc2(p.email)+(p.foot?'<br>'+esc2(p.foot):'')+'</div>'))+'</div>'+art(p.bimg,p.zoom2,p.ax2,p.ay2,'2')+'</div>';
       } else {
         var k=(p.size==='s'?0.84:(p.size==='l'?1.18:1)); var bg=light?'#f5f5f3':(p.style==='outline'?'rgba(10,12,14,.78)':(p.style==='dark'?'rgba(16,18,21,.95)':A));
         var mtx=tx(light?'#f5f5f3':(amber?A:'#101215'));
@@ -1266,12 +1277,14 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
     g('pm-accent').addEventListener('input',swPaint);
     g('pm-secp').oninput=function(){ g('pm-sec').value=g('pm-secp').value; swPaint(); draw(); };
     g('pm-backp').oninput=function(){ g('pm-back').value=g('pm-backp').value; swPaint(); draw(); };
+    g('pm-txtp').oninput=function(){ g('pm-txtc').value=g('pm-txtp').value; swPaint(); draw(); };
     [].forEach.call(document.querySelectorAll('#pm-drw .swa'),function(b){ b.onclick=function(){ g(b.getAttribute('data-auto')).value=''; swPaint(); draw(); }; });
     // ---- place a picture by dragging it in the preview; the slider sizes it ----
     var pvK='1', pvDrag=null;
-    function pvIds(k){ return k==='2'?{z:'pm-zoom2',x:'pm-ax2',y:'pm-ay2'}:{z:'pm-zoom',x:'pm-ax',y:'pm-ay'}; }
+    function pvIds(k){ return k==='2'?{z:'pm-zoom2',x:'pm-ax2',y:'pm-ay2'}
+      :(k==='t1'?{z:'',x:'pm-tx',y:'pm-ty'}:(k==='t2'?{z:'',x:'pm-tx2',y:'pm-ty2'}:{z:'pm-zoom',x:'pm-ax',y:'pm-ay'})); }
     function pvClamp(v){ return Math.max(-150,Math.min(150,Math.round(v))); }
-    function pvSel(k){ pvK=k; var id=pvIds(k);
+    function pvSel(k){ if(k==='t1'||k==='t2') return; pvK=k; var id=pvIds(k);
       g('pm-zlab').textContent=(k==='2'?'Bottom strip picture':'Left column picture');
       var z=num(id.z,100); g('pm-zoomr').value=z; g('pm-zval').textContent=z+'%'; }
     function pvApply(){ var id=pvIds(pvK), z=num(id.z,100);
@@ -1279,22 +1292,30 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
       im.style.left='calc(50% + '+num(id.x,0)+'%)'; im.style.top='calc(50% + '+num(id.y,0)+'%)';
       im.style.transform='translate(-50%,-50%) scale('+(z/100)+')'; }
     g('pm-prev').addEventListener('mousedown',function(e){ var t=e.target;
-      if(!t.classList||!t.classList.contains('pvart')) return;
-      var k=t.getAttribute('data-k'), panel=t.parentNode.parentNode, id=pvIds(k);
+      if(!t.classList) return;
+      var words=t.closest? t.closest('.pvtx') : null;
+      var el=t.classList.contains('pvart')?t:(words||null); if(!el) return;
+      var k=el.getAttribute('data-k'), panel=el.classList.contains('pvart')?el.parentNode.parentNode:el.parentNode, id=pvIds(k);
       pvSel(k);
-      pvDrag={ k:k, img:t, w:panel.offsetWidth||1, h:panel.offsetHeight||1, sx:e.clientX, sy:e.clientY, ax:num(id.x,0), ay:num(id.y,0) };
+      pvDrag={ k:k, el:el, isTx:!el.classList.contains('pvart'), w:panel.offsetWidth||1, h:panel.offsetHeight||1, sx:e.clientX, sy:e.clientY, ax:num(id.x,0), ay:num(id.y,0) };
       e.preventDefault(); });
     document.addEventListener('mousemove',function(e){ if(!pvDrag) return;
       var id=pvIds(pvDrag.k);
       var nx=pvClamp(pvDrag.ax+(e.clientX-pvDrag.sx)/pvDrag.w*100);
       var ny=pvClamp(pvDrag.ay+(e.clientY-pvDrag.sy)/pvDrag.h*100);
       g(id.x).value=nx; g(id.y).value=ny;
-      pvDrag.img.style.left='calc(50% + '+nx+'%)'; pvDrag.img.style.top='calc(50% + '+ny+'%)'; });
+      if(pvDrag.isTx) pvDrag.el.style.transform='translate('+nx+'%,'+ny+'%)';
+      else { pvDrag.el.style.left='calc(50% + '+nx+'%)'; pvDrag.el.style.top='calc(50% + '+ny+'%)'; } });
     document.addEventListener('mouseup',function(){ if(pvDrag){ pvDrag=null; } });
-    g('pm-prev').addEventListener('dblclick',function(e){ var t=e.target;
-      if(!t.classList||!t.classList.contains('pvart')) return;
-      var id=pvIds(t.getAttribute('data-k'));
-      g(id.z).value=100; g(id.x).value=0; g(id.y).value=0; pvSel(t.getAttribute('data-k')); draw(); });
+    g('pm-prev').addEventListener('dblclick',function(e){ var t=e.target; if(!t.classList) return;
+      var words=t.closest? t.closest('.pvtx') : null;
+      var el=t.classList.contains('pvart')?t:(words||null); if(!el) return;
+      var k=el.getAttribute('data-k'), id=pvIds(k);
+      if(id.z) g(id.z).value=100; g(id.x).value=0; g(id.y).value=0; pvSel(k); draw(); });
+    [].forEach.call(g('pm-move').querySelectorAll('.segb'),function(b){ b.onclick=function(){
+      var tx=b.getAttribute('data-m')==='tx';
+      g('pm-prev').classList.toggle('move-tx',tx);
+      [].forEach.call(g('pm-move').querySelectorAll('.segb'),function(x){ x.classList.toggle('on',x===b); }); }; });
     g('pm-zoomr').addEventListener('input',function(){ var id=pvIds(pvK), z=parseInt(g('pm-zoomr').value,10)||100;
       g(id.z).value=z; g('pm-zval').textContent=z+'%'; pvApply(); });
     segWire(); segPaint(); swPaint(); pvSel('1'); upWire('logo','pm-logo'); upWire('side','pm-simg'); upWire('bottom','pm-bimg');
@@ -1315,7 +1336,9 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
         badge_text:g('pm-badge').value.trim(), badge_style:g('pm-badges').value, content_layout:g('pm-clay').value,
         art_scrim:g('pm-scrim').value, art_pos:g('pm-apos').value,
         art_zoom:num('pm-zoom',100), art_x:num('pm-ax',0), art_y:num('pm-ay',0),
-        art_zoom2:num('pm-zoom2',100), art_x2:num('pm-ax2',0), art_y2:num('pm-ay2',0) };
+        art_zoom2:num('pm-zoom2',100), art_x2:num('pm-ax2',0), art_y2:num('pm-ay2',0),
+        text_x:num('pm-tx',0), text_y:num('pm-ty',0), text_x2:num('pm-tx2',0), text_y2:num('pm-ty2',0),
+        text_colour:hex6(g('pm-txtc').value) };
       if(!body.headline){ g('pm-msg').textContent='Write a headline first.'; return; }
       b.disabled=true; g('pm-msg').textContent='Saving...';
       api('fleet.promo_set',body).then(function(r){ b.disabled=false; if(r&&r.ok){ fill(r.promo); g('pm-msg').textContent=''; toast('Saved. TVs pick it up at their next start, or within an hour.'); shut(); } else g('pm-msg').textContent=(r&&r.error)||'Could not save.'; }); };

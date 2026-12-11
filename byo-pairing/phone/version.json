@@ -1,6 +1,6 @@
 {
-  "versionCode": 325,
-  "versionName": "3.37.141",
+  "versionCode": 326,
+  "versionName": "3.37.142",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Promo artwork is now shown whole, and you place it by dragging in the console."
+  "notes": "Promo pictures sit in front, size up to 600 per cent, and the words can be moved and coloured."
 }

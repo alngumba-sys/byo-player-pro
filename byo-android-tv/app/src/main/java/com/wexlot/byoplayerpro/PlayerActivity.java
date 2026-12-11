@@ -1666,6 +1666,7 @@ public class PlayerActivity extends Activity {
     }
     private int pmBack(JSONObject c) { String v = c.optString("backdrop", ""); return v.matches("#[0-9a-fA-F]{6}") ? pmHex(v, 0xFF0A0C0E) : 0xFF0A0C0E; }
     private int pmTx(JSONObject c, int bg) {
+        String v = c.optString("text_colour", ""); if (v.matches("#[0-9a-fA-F]{6}")) return pmHex(v, 0xFFF5F5F3);
         String t = c.optString("text_theme", "auto");
         if ("light".equals(t)) return 0xFFF5F5F3; if ("dark".equals(t)) return 0xFF17191D;
         return pmLight(bg) ? 0xFF1D1300 : 0xFFF5F5F3;
@@ -1689,11 +1690,16 @@ public class PlayerActivity extends Activity {
     /** Which part of the artwork to keep when it is cropped. 0 middle, 1 top, 2 bottom, 3 left, 4 right. */
     private int pmArtPos(JSONObject c) { String p = c.optString("art_pos", "center");
         return "top".equals(p) ? 1 : ("bottom".equals(p) ? 2 : ("left".equals(p) ? 3 : ("right".equals(p) ? 4 : 0))); }
-    /** A tint over the artwork so the words stay readable. */
-    private int pmScrim(JSONObject c, int surface) {
-        String s = c.optString("art_scrim", "none"); if ("only".equals(c.optString("image_mode", "background"))) return 0;
-        int a = "light".equals(s) ? 115 : ("medium".equals(s) ? 166 : ("heavy".equals(s) ? 209 : 0));
-        return a == 0 ? 0 : ((a << 24) | (surface & 0x00FFFFFF));
+    /** How much the picture itself is dimmed. */
+    private float pmDim(JSONObject c) {
+        String s = c.optString("art_scrim", "none");
+        return "light".equals(s) ? 0.82f : ("medium".equals(s) ? 0.62f : ("heavy".equals(s) ? 0.45f : 1f));
+    }
+    /** Move a panel's words by a share of the panel, so a picture over them can be worked around. */
+    private void pmWordShift(View words, int px, int py, int W, int H) {
+        try { if (words == null || (px == 0 && py == 0)) return;
+            words.setTranslationX(W * px / 100f); words.setTranslationY(H * py / 100f);
+        } catch (Exception ignored) {}
     }
     private TextView pmText(String t, float sp, int color, boolean bold) { TextView v = new TextView(this); v.setText(t == null ? "" : t); v.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); v.setTextColor(color); v.setSingleLine(true); v.setEllipsize(android.text.TextUtils.TruncateAt.END); v.setIncludeFontPadding(false); if (bold) v.setTypeface(Typeface.DEFAULT_BOLD); return v; }
     private void pmLog(String m) { try { getSharedPreferences("byo_ui", MODE_PRIVATE).edit().putString("promo_log", m).apply(); } catch (Exception ignored) {} }
@@ -1951,8 +1957,12 @@ public class PlayerActivity extends Activity {
         FrameLayout.LayoutParams bLp = new FrameLayout.LayoutParams(-1, Math.round(scH * 0.22f), Gravity.BOTTOM);
         bLp.leftMargin = Math.round(scW * 0.26f); pmLf.addView(botWrap, bLp);
         // the pictures sit behind the words and may run past the panel edge
-        if (!sImg.isEmpty()) pmArtA = pmArtAdd(sideWrap, side, sImg, pmScrim(c, sideBg), c.optInt("art_zoom", 100), c.optInt("art_x", 0), c.optInt("art_y", 0));
-        if (!bImg.isEmpty()) pmArtB = pmArtAdd(botWrap, bot, bImg, pmScrim(c, botBg), c.optInt("art_zoom2", 100), c.optInt("art_x2", 0), c.optInt("art_y2", 0));
+        float dim = pmDim(c);
+        if (!sImg.isEmpty()) pmArtA = pmArtAdd(sideWrap, side, sImg, dim, c.optInt("art_zoom", 100), c.optInt("art_x", 0), c.optInt("art_y", 0));
+        if (!bImg.isEmpty()) pmArtB = pmArtAdd(botWrap, bot, bImg, dim, c.optInt("art_zoom2", 100), c.optInt("art_x2", 0), c.optInt("art_y2", 0));
+        // the words can be nudged out from under the picture
+        pmWordShift(side, c.optInt("text_x", 0), c.optInt("text_y", 0), Math.round(scW * 0.26f), scH);
+        pmWordShift(bot, c.optInt("text_x2", 0), c.optInt("text_y2", 0), scW - Math.round(scW * 0.26f), Math.round(scH * 0.22f));
 
         addContentView(pmLf, new FrameLayout.LayoutParams(-1, -1));
         pmLfFit();
@@ -1963,13 +1973,14 @@ public class PlayerActivity extends Activity {
     private android.widget.ImageView pmArtA, pmArtB;
     private int[] pmPlaceA = { 100, 0, 0 }, pmPlaceB = { 100, 0, 0 };
     private FrameLayout pmSideWrap;
-    private android.widget.ImageView pmArtAdd(FrameLayout wrap, View words, String url, int scrim, int z, int ax, int ay) {
+    private android.widget.ImageView pmArtAdd(FrameLayout wrap, View words, String url, float dim, int z, int ax, int ay) {
         try {
             android.widget.ImageView iv = new android.widget.ImageView(this);
             iv.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
             if (wrap == pmSideWrap) pmPlaceA = new int[]{ z, ax, ay }; else pmPlaceB = new int[]{ z, ax, ay };
-            wrap.addView(iv, 0, new FrameLayout.LayoutParams(1, 1));
-            if (scrim != 0) { View sc = new View(this); sc.setBackgroundColor(scrim); wrap.addView(sc, 1, new FrameLayout.LayoutParams(-1, -1)); }
+            if (dim < 1f) { android.graphics.ColorMatrix m = new android.graphics.ColorMatrix(); m.setScale(dim, dim, dim, 1f);
+                iv.setColorFilter(new android.graphics.ColorMatrixColorFilter(m)); }
+            wrap.addView(iv, new FrameLayout.LayoutParams(1, 1));
             pmArt(url, iv, true, 0, 0);
             return iv;
         } catch (Exception e) { return null; }
