@@ -15,6 +15,11 @@ byo-pairing/phone/.netlify/
 # builds the live pairing site straight from byo-pairing/phone, so those two APKs
 # must be committed and pushed with every release or the live download breaks.
 
+# Signing material (never commit; use Cloud Agent secrets)
+*.keystore
+*.jks
+*.p12
+
 # OS / editor cruft
 .DS_Store
 
