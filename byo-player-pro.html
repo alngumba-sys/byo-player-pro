@@ -5912,7 +5912,9 @@ var Pin=(function(){
     // Live channels whose name says there is no event on ("NFHS Network 02: NO EVENT") are never shown. Every way the
     // channel list gets filled (M3U, Xtream, Emby, saved copy) goes through this, so the groups and counts drop them too.
     var NO_EVENT_RE=/\bno[\s_-]*events?\b/i;
-    (function(){ var _live=[]; try{ Object.defineProperty(S,'live',{ enumerable:true, configurable:true, get:function(){ return _live; }, set:function(v){ _live=Array.isArray(v)?v.filter(function(c){ return !(c&&c.name&&NO_EVENT_RE.test(String(c.name))); }):v; } }); }catch(e){} })();
+    // School sport is never shown anywhere: high school, middle school, varsity and the NFHS networks, by channel name or by group.
+    var SCHOOL_RE=/\b(nfhs|high[\s_-]?schools?|middle[\s_-]?schools?|junior[\s_-]?high|varsity|junior[\s_-]?varsity|jv|prep[\s_-]?schools?)\b/i;
+    (function(){ var _live=[]; try{ Object.defineProperty(S,'live',{ enumerable:true, configurable:true, get:function(){ return _live; }, set:function(v){ _live=Array.isArray(v)?v.filter(function(c){ return !(c&&((c.name&&(NO_EVENT_RE.test(String(c.name))||SCHOOL_RE.test(String(c.name))))||(c.genre&&SCHOOL_RE.test(String(c.genre))))); }):v; } }); }catch(e){} })();
     function esc(s){ return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
     // Effective genre for filtering: prefer the richer TMDB genre (resolved lazily as cards enrich)
     // over the raw M3U group-title, which is often a single generic bucket like "Movies" or "VOD".
@@ -9150,6 +9152,15 @@ var Pin=(function(){
         return { start:start, refresh:fetchNow, _state:function(){ return { cfg:cfg, played:played, nextAt:nextAt, on:on }; }, _set:function(p,n){ played=p; if(n!=null) nextAt=n; }, _tick:tick };
     })();
     try{ Promo.start(); }catch(_e){}
+    // Guide rows that are still waiting for programmes: fill each one in place when its programmes arrive, and ask for
+    // the programmes of rows on or near the screen (the first draw only asks for the first 60 channels).
+    function guideLive(){ try{ var gv=$('view-guide'); if(!gv||!gv.classList.contains('active-view')||typeof LiveEpg==='undefined') return;
+            var gr=$('guide-rows'); if(!gr) return; var innerH=window.innerHeight||1080, asked=0, kids=gr.children;
+            for(var i=0;i<kids.length;i++){ var r=kids[i]; if(!r.__wait||!r.__c) continue;
+                if(LiveEpg.peek(r.__c)!==null){ try{ r.__refill(); }catch(_r){ r.__wait=false; } continue; }
+                var bx=r.getBoundingClientRect(); if(bx.bottom>-360&&bx.top<innerH+360&&asked<16){ asked++; LiveEpg.want(r.__c, true); } }
+        }catch(_e){} }
+    try{ window.__guideLive=guideLive; setInterval(guideLive,1200); }catch(_e){}
     function uicNote(m){ try{ if(window.ByoAndroid&&ByoAndroid.crumb) ByoAndroid.crumb(String(m)); }catch(_e){} }
     // Multi-View opened from the player: for a few seconds, nothing but a key press may move the app off it. Whatever
     // tries is written to the TV's "Last steps" so it can be found.
@@ -10462,13 +10473,15 @@ var Pin=(function(){
     function channelSchedule(c){ return buildSchedule(c.epgGenre||c.genre||'News', c.order||0); }
     /* ---- Real "what's on now" from your provider (Xtream short EPG), fetched only for channels on screen ---- */
     var LiveEpg=(function(){
-        var cache={}, queue=[], inflight=0, MAX=3, TTL=20*60000, renderT=null, io=null;
+        var cache={}, queue=[], inflight=0, MAX=4, TTL=20*60000, renderT=null, io=null;
         function apiOf(c){ if(c&&c._src&&c._src.api&&c._src.kind==='xtream') return c._src.api; return (S.xtream&&(!c||!c._src))?S.xtream:null; }
         function key(c){ return (c._src?c._src.idx:'x')+':'+c.streamId; }
         function dec(v){ v=String(v||''); if(!v) return ''; try{ var t=atob(v); try{ return decodeURIComponent(escape(t)); }catch(e){ return t; } }catch(e2){ return v; } }
         function peek(c){ if(!c||c.streamId==null||c.streamId==='') return null; var e=cache[key(c)]; return e?e.list:null; }
-        function want(c){ if(!c||c.streamId==null||c.streamId==='') return; var api=apiOf(c); if(!api||!api.shortEpg) return; var k=key(c), e=cache[k];
-            if(e&&(e.loading||Date.now()-e.ts<TTL)) return; cache[k]={ ts:0, loading:true, list:e?e.list:null }; queue.push(c); pump(); }
+        // first=true: this channel is on screen right now, so it jumps the queue.
+        function want(c, first){ if(!c||c.streamId==null||c.streamId==='') return; var api=apiOf(c); if(!api||!api.shortEpg) return; var k=key(c), e=cache[k];
+            if(e&&e.loading){ if(first){ var qi=queue.indexOf(c); if(qi>0){ queue.splice(qi,1); queue.unshift(c); } } return; }
+            if(e&&Date.now()-e.ts<TTL) return; cache[k]={ ts:0, loading:true, list:e?e.list:null }; if(first) queue.unshift(c); else queue.push(c); pump(); }
         function pump(){ while(inflight<MAX&&queue.length){ (function(c){ inflight++; var k=key(c), api=apiOf(c);
             Net.fetchJSON(api.shortEpg(c.streamId), function(j){ inflight--;
                 var arr=(j&&(j.epg_listings||j.listings))||[]; var list=[];

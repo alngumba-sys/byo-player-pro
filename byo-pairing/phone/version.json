@@ -1,6 +1,6 @@
 {
-  "versionCode": 316,
-  "versionName": "3.37.132",
+  "versionCode": 317,
+  "versionName": "3.37.133",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Channel list: highlight then OK, no accidental Guide, steady Guide, promo banner, Sports card names in full"
+  "notes": "School sport removed everywhere, Guide rows fill in as you scroll"
 }

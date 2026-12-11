@@ -823,7 +823,30 @@ _rep("""b.innerHTML=bell+'<div class="gp-title">'+esc(sl.title)+'</div><div clas
 """b.innerHTML=sl.noEpg?('<div class="gp-title" style="opacity:.6">'+esc(sl.title)+'</div>'):(bell+'<div class="gp-title">'+esc(sl.title)+'</div><div class="gp-time">'+sportTag+hhmm(sl.start)+'–'+hhmm(sl.end)+(isLive&&!isSport?' <span class="gp-badge">● LIVE</span>':'')+'</div>');""", 'guidenoepg')
 # When programmes arrive, redraw the Guide (only while the viewer is not moving through its rows).
 _rep("try{ if(window.__byoH2NowRefresh) window.__byoH2NowRefresh(); }catch(e){} },350); }",
-     "try{ if(window.__byoH2NowRefresh) window.__byoH2NowRefresh(); }catch(e){} try{ var gv=$('view-guide'); if(gv&&gv.classList.contains('active-view')){ var cur=Nav.current, gr=$('guide-rows'); if(!(cur&&gr&&gr.contains(cur))){ clearTimeout(window.__gAutoT); window.__gAutoT=setTimeout(function(){ try{ var gv2=$('view-guide'); if(!gv2||!gv2.classList.contains('active-view')) return; var cur2=Nav.current, gr2=$('guide-rows'); if(cur2&&gr2&&gr2.contains(cur2)) return; var sc=$('guide-scroll')||(gr2&&gr2.parentNode); var sx=sc?sc.scrollTop:0, sl=sc?sc.scrollLeft:0; window.__gAutoAt=Date.now(); renderGuide(); var f=S._guideScrollToNow, until=Date.now()+900; function keep(){ try{ var s2=$('guide-scroll')||sc; if(s2){ s2.scrollTop=sx; s2.scrollLeft=sl; var tm=document.querySelector('#guide-times .gt-inner'); if(tm) tm.style.transform='translateX('+(-s2.scrollLeft)+'px)'; } }catch(_k){} } S._guideScrollToNow=function(){ var r=f&&f.apply(this,arguments); if(Date.now()<until) keep(); return r; }; try{ S._guideScrollToNow(); }catch(_e){} keep(); }catch(_e2){} }, Math.max(0, 15000-(Date.now()-(window.__gAutoAt||0)))); } } }catch(e){} },1200); }", 'guiderefresh')
+     "try{ if(window.__byoH2NowRefresh) window.__byoH2NowRefresh(); }catch(e){} try{ if(window.__guideLive) window.__guideLive(); }catch(e){} },1200); }", 'guiderefresh')
+# Guide rows fill themselves in. Each row can rebuild its own programmes when they arrive (no full redraw, so nothing
+# flashes and the highlight stays put), rows near the screen ask for their programmes as the viewer scrolls, and the
+# "loading / no information" note sits next to the now line where it can be seen.
+_rep("        return { peek:peek, want:want, observe:observe, tried:function(c){ return !!(c&&c.streamId!=null&&cache[key(c)]); } };",
+     "        return { peek:peek, want:want, observe:observe, tried:function(c){ return !!(c&&c.streamId!=null&&cache[key(c)]); }, can:function(c){ try{ var a=(c&&c.streamId!=null&&c.streamId!=='')?apiOf(c):null; return !!(a&&a.shortEpg); }catch(e){ return false; } } };", 'epgcan')
+_rep("""        var _gWant=0;
+        chans.forEach(function(c){
+            var sched;
+""", """        var _gWant=0;
+        chans.forEach(function(c){ var sched; function _mkSched(){
+""", 'guiderow1')
+_rep("""if(!sched.slots.length) sched.slots=[{ start:new Date(winStart.getTime()), end:new Date(winStart.getTime()+totalMin*60000), title:((c.streamId==null||c.streamId===''||!LiveEpg.tried(c))?'No guide for this playlist':(_L===null?'Loading guide…':'No guide information for this channel')), noEpg:true }]; }""",
+"""if(!sched.slots.length) sched.slots=[{ start:new Date(Math.max(winStart.getTime(), Date.now()-40*60000)), end:new Date(winStart.getTime()+totalMin*60000), title:(!LiveEpg.can(c)?'No guide for this playlist':(_L===null?'Loading guide…':'No guide information for this channel')), noEpg:true }]; } } _mkSched();""", 'guiderow2')
+_rep("""            sched.slots.forEach(function(sl){
+                var startMin=(sl.start-winStart)/60000;""", """            function _fill(){ track.innerHTML=''; var now=new Date(); sched.slots.forEach(function(sl){
+                var startMin=(sl.start-winStart)/60000;""", 'guiderow3')
+_rep("""                track.appendChild(b);
+            });
+            row.appendChild(track); rows.appendChild(row);""", """                track.appendChild(b);
+            }); } _fill();
+            row.__c=c; row.__wait=!!(!c.epgGenre&&sched.slots.length===1&&sched.slots[0].noEpg&&LiveEpg.can(c)&&LiveEpg.peek(c)===null);
+            row.__refill=function(){ var had=!!(Nav.current&&track.contains(Nav.current)); _mkSched(); _fill(); row.__wait=false; if(had){ var t=track.querySelector('.live-prog')||track.querySelector('.guide-prog')||chan; if(t) Nav.setFocus(t); } };
+            row.appendChild(track); rows.appendChild(row);""", 'guiderow4')
 # Titles a big provider list could not fit at load time: the genre picker offers every category, opening one loads
 # all of it, and search also looks through the provider's full list kept on the TV.
 _rep("        var items = isChan ? channelsOf(list) : genresOf(list);",
