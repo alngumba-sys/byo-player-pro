@@ -1,6 +1,6 @@
 {
-  "versionCode": 336,
-  "versionName": "3.37.152",
+  "versionCode": 337,
+  "versionName": "3.37.153",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Each arm of the promo L-frame can be a colour of its own or left to its picture, and the words and QR code now sit above the pictures."
+  "notes": "An arm of the promo L-frame set to Picture is filled with a picture of its own, uploaded in the console, separate from the artwork that sits on top."
 }

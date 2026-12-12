@@ -2051,8 +2051,15 @@ public class PlayerActivity extends Activity {
 
         boolean artOnly = "only".equals(c.optString("image_mode", "background"));
         boolean contain = "contain".equals(c.optString("image_fit", "cover"));
+        // A tint of brightness(x) on the web is the same as a black sheet at 1 - x over the picture here.
+        float fdim = pmDim(c);
+        int fScrim = fdim >= 1f ? 0 : (Math.round((1f - fdim) * 255f) << 24);
+        String aPos = c.optString("art_pos", "center");
+        int fPos = "top".equals(aPos) ? 1 : ("bottom".equals(aPos) ? 2 : ("left".equals(aPos) ? 3 : ("right".equals(aPos) ? 4 : 0)));
         String sImg = c.optString("side_image", ""), bImg = c.optString("bottom_image", "");
         final FrameLayout sideWrap = new FrameLayout(this); sideWrap.setBackgroundColor(sidePic ? 0x00000000 : sideBg);
+        // an arm set to a picture is filled with its own, cropped or fitted to the arm
+        if (sidePic) pmArt(c.optString("side_fill_image", ""), sideWrap, contain, fScrim, fPos);
         pmSideWrap = sideWrap;
         final LinearLayout side = new LinearLayout(this); side.setOrientation(LinearLayout.VERTICAL);
         side.setPadding(Math.round(40 * sk * u), Math.round(96 * sk * u), Math.round(40 * sk * u), Math.round(40 * sk * u));
@@ -2095,6 +2102,7 @@ public class PlayerActivity extends Activity {
         pmLf.addView(sideWrap, new FrameLayout.LayoutParams(Math.round(scW * 0.26f), -1, Gravity.START));
 
         final FrameLayout botWrap = new FrameLayout(this); botWrap.setBackgroundColor(botPic ? 0x00000000 : botBg);
+        if (botPic) pmArt(c.optString("bottom_fill_image", ""), botWrap, contain, fScrim, fPos);
         LinearLayout bot = new LinearLayout(this); bot.setOrientation(LinearLayout.HORIZONTAL); bot.setGravity(Gravity.CENTER_VERTICAL);
         bot.setPadding(Math.round(48 * sk * u), 0, Math.round(48 * sk * u), 0);
         boolean botText = !(artOnly && !bImg.isEmpty());

@@ -69,6 +69,10 @@ function norm(c){ c=c||{}; var o={}, i;
     o.headline=String(c.headline||''); o.line=String(c.line||''); o.label=String(c.label||'');
     o.phone=String(c.phone||''); o.email=String(c.email||''); o.foot=String(c.footer_note||'');
     o.logo=link(c.logo_url); o.simg=link(c.side_image); o.bimg=link(c.bottom_image);
+    // the picture an arm is filled with, cropped or fitted to the arm; the cut-out above is separate
+    o.sfill=link(c.side_fill_image); o.bfill=link(c.bottom_fill_image);
+    o.fit=(c.image_fit==='contain')?'contain':'cover';
+    o.focal={top:'50% 0%',bottom:'50% 100%',left:'0% 50%',right:'100% 50%'}[c.art_pos]||'50% 50%';
     o.hi=[]; if(isArr(c.highlights)){ for(i=0;i<c.highlights.length&&o.hi.length<4;i++){ var t=String(c.highlights[i]==null?'':c.highlights[i]).replace(/^\s+|\s+$/g,''); if(t) o.hi.push(t); } }
     o.layout=pick(c.content_layout,['two_col','headline'],'bullets');
     o.badge=String(c.badge_text||'').slice(0,24); o.bstyle=pick(c.badge_style,['pill','ribbon','bordered'],'none');
@@ -134,7 +138,11 @@ function css(k){
     s+' .ps-lab{display:block;font-weight:700;letter-spacing:.16em;text-transform:uppercase;line-height:1.25;white-space:nowrap}',
     s+' .ps-num{display:block;font-family:'+DISP+';font-weight:700;letter-spacing:-.02em;line-height:1.05;white-space:nowrap}',
     s+' .ps-rt{text-align:right;font-weight:600;line-height:1.4;overflow:hidden;word-wrap:break-word;overflow-wrap:break-word}',
-    /* a picture sits above its panel colour and may run past the panel edge, with the words and QR above it */
+    /* the picture an arm is filled with: clipped to the arm, under everything else in it */
+    s+' .ps-fill{position:absolute;z-index:2;overflow:hidden;background-repeat:no-repeat}',
+    s+' .ps-filla{left:0;top:0;width:'+SW+'px;height:'+H+'px}',
+    s+' .ps-fillb{left:'+SW+'px;top:'+VH+'px;width:'+BW+'px;height:'+BH+'px}',
+    /* the cut-out sits above the arm's fill and may run past the arm's edge, with the words and QR above it */
     s+' .ps-artwrap{position:absolute;z-index:5}',
     s+' .ps-arta{left:0;top:0;width:'+SW+'px;height:'+H+'px}',
     s+' .ps-artb{left:'+SW+'px;top:'+VH+'px;width:'+BW+'px;height:'+BH+'px}',
@@ -187,10 +195,14 @@ function build(o,opts){
             '<span class="ps-num" style="color:'+A+';font-size:'+pt('p')+'px">'+esc(o.phone)+'</span></div>';
         bot+='<div class="ps-rt"'+at('e',2,'font-size:'+pt('e')+'px;')+'>'+esc(o.email)+(o.foot?'<br><span class="ps-fn" style="font-size:'+pt('f')+'px">'+esc(o.foot)+'</span>':'')+'</div>';
     }
-    // panel colour, then the pictures, then the words and QR on top of both
+    // what fills an arm when it is set to a picture rather than a colour
+    function fill(u,cls){ if(!u) return '';
+        return '<div class="ps-fill '+cls+'" style="background-image:url('+esc(u).replace(/[()]/g,'')+');background-size:'+o.fit+';background-position:'+o.focal+
+            (o.br<1?';-webkit-filter:brightness('+o.br+');filter:brightness('+o.br+')':'')+'"></div>'; }
+    // panel colour or fill picture, then the cut-out, then the words and QR on top of both
     return ((opts&&opts.preview)?'<div class="ps-video">picture</div>':'')+
-        (o.sideFill==='colour'?'<div class="ps-side" style="background:'+o.side+'"></div>':'')+
-        (o.botFill==='colour'?'<div class="ps-bot" style="background:'+o.bot+'"></div>':'')+
+        (o.sideFill==='colour'?'<div class="ps-side" style="background:'+o.side+'"></div>':fill(o.sfill,'ps-filla'))+
+        (o.botFill==='colour'?'<div class="ps-bot" style="background:'+o.bot+'"></div>':fill(o.bfill,'ps-fillb'))+
         pic(o.simg,o.z1,o.ax1,o.ay1,'1','ps-arta')+
         pic(o.bimg,o.z2,o.ax2,o.ay2,'2','ps-artb')+
         '<div class="ps-tx ps-tx1" style="color:'+o.sideTx+';'+mv(o.tx1,o.ty1,SW,H)+'">'+side+'</div>'+

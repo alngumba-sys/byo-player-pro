@@ -806,7 +806,7 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
           <div class="seg sm" data-seg="pm-bfill"><button type="button" class="segb" data-v="colour">Colour</button><button type="button" class="segb" data-v="picture">Picture</button></div>
           <select class="inp sel hidden" id="pm-bfill"><option value="colour">Colour</option><option value="picture">Picture</option></select></div>
       </div>
-      <small class="pm-lf" style="color:var(--faint);font-size:10.5px;margin-top:-6px">Picture leaves that arm of the L unpainted, so only its uploaded picture shows. The words and QR code always sit on top.</small>
+      <small class="pm-lf" style="color:var(--faint);font-size:10.5px;margin-top:-6px">Colour uses the swatch above. Picture fills that arm with a picture you upload under PICTURES. Either way the artwork, the words and the QR code sit on top.</small>
       <div class="fgi pm-lf"><label class="lbl" for="pm-clay">Bullet points sit</label><select class="inp sel" id="pm-clay"><option value="bullets">One column</option><option value="two_col">Two columns</option><option value="headline">Headline and line only</option></select></div>
       <div class="pmr">
         <div class="fgi" style="flex:1"><label class="lbl" for="pm-pos">Position</label><select class="inp sel" id="pm-pos"><option value="bottom">Bottom</option><option value="top">Top</option></select></div>
@@ -822,8 +822,10 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
     <div class="pmc">
       <div class="pmt">PICTURES</div>
       <div class="upt empty" id="upt-logo"><div class="upt-th" id="th-logo">+</div><div class="upt-m"><b>Logo</b><span id="nm-logo">Drop a picture here, or</span></div><div class="upt-a"><button type="button" class="btn sm" data-up="logo">Choose</button><button type="button" class="btn sm dgr" data-rm="logo">Remove</button></div><input type="file" accept="image/*" class="hidden" id="f-logo"><input class="inp hidden" id="pm-logo" maxlength="300"></div>
-      <div class="upt empty pm-lf" id="upt-side"><div class="upt-th" id="th-side">+</div><div class="upt-m"><b>Left column artwork</b><span id="nm-side">Drop a picture here, or</span></div><div class="upt-a"><button type="button" class="btn sm" data-up="side">Choose</button><button type="button" class="btn sm dgr" data-rm="side">Remove</button></div><input type="file" accept="image/*" class="hidden" id="f-side"><input class="inp hidden" id="pm-simg" maxlength="400"></div>
-      <div class="upt empty pm-lf" id="upt-bottom"><div class="upt-th" id="th-bottom">+</div><div class="upt-m"><b>Bottom strip artwork</b><span id="nm-bottom">Drop a picture here, or</span></div><div class="upt-a"><button type="button" class="btn sm" data-up="bottom">Choose</button><button type="button" class="btn sm dgr" data-rm="bottom">Remove</button></div><input type="file" accept="image/*" class="hidden" id="f-bottom"><input class="inp hidden" id="pm-bimg" maxlength="400"></div>
+      <div class="upt empty pm-lf pm-fillup" id="upt-sidefill" style="display:none"><div class="upt-th" id="th-sidefill">+</div><div class="upt-m"><b>Left column picture</b><span id="nm-sidefill">Drop a picture here, or</span></div><div class="upt-a"><button type="button" class="btn sm" data-up="sidefill">Choose</button><button type="button" class="btn sm dgr" data-rm="sidefill">Remove</button></div><input type="file" accept="image/*" class="hidden" id="f-sidefill"><input class="inp hidden" id="pm-sfimg" maxlength="400"></div>
+      <div class="upt empty pm-lf" id="upt-side"><div class="upt-th" id="th-side">+</div><div class="upt-m"><b>Left column artwork, on top</b><span id="nm-side">Drop a picture here, or</span></div><div class="upt-a"><button type="button" class="btn sm" data-up="side">Choose</button><button type="button" class="btn sm dgr" data-rm="side">Remove</button></div><input type="file" accept="image/*" class="hidden" id="f-side"><input class="inp hidden" id="pm-simg" maxlength="400"></div>
+      <div class="upt empty pm-lf pm-fillup" id="upt-bottomfill" style="display:none"><div class="upt-th" id="th-bottomfill">+</div><div class="upt-m"><b>Bottom strip picture</b><span id="nm-bottomfill">Drop a picture here, or</span></div><div class="upt-a"><button type="button" class="btn sm" data-up="bottomfill">Choose</button><button type="button" class="btn sm dgr" data-rm="bottomfill">Remove</button></div><input type="file" accept="image/*" class="hidden" id="f-bottomfill"><input class="inp hidden" id="pm-bfimg" maxlength="400"></div>
+      <div class="upt empty pm-lf" id="upt-bottom"><div class="upt-th" id="th-bottom">+</div><div class="upt-m"><b>Bottom strip artwork, on top</b><span id="nm-bottom">Drop a picture here, or</span></div><div class="upt-a"><button type="button" class="btn sm" data-up="bottom">Choose</button><button type="button" class="btn sm dgr" data-rm="bottom">Remove</button></div><input type="file" accept="image/*" class="hidden" id="f-bottom"><input class="inp hidden" id="pm-bimg" maxlength="400"></div>
       <div class="pmr pm-lf">
         <div class="fgi" style="flex:1"><label class="lbl" for="pm-imode">Artwork and text</label><select class="inp sel" id="pm-imode"><option value="background">Text on top</option><option value="only">Artwork only</option></select></div>
         <div class="fgi" style="width:104px"><label class="lbl" for="pm-ifit">Fills</label><select class="inp sel" id="pm-ifit"><option value="cover">Crop</option><option value="contain">Fit inside</option></select></div>
@@ -944,6 +946,10 @@ function norm(c){ c=c||{}; var o={}, i;
     o.headline=String(c.headline||''); o.line=String(c.line||''); o.label=String(c.label||'');
     o.phone=String(c.phone||''); o.email=String(c.email||''); o.foot=String(c.footer_note||'');
     o.logo=link(c.logo_url); o.simg=link(c.side_image); o.bimg=link(c.bottom_image);
+    // the picture an arm is filled with, cropped or fitted to the arm; the cut-out above is separate
+    o.sfill=link(c.side_fill_image); o.bfill=link(c.bottom_fill_image);
+    o.fit=(c.image_fit==='contain')?'contain':'cover';
+    o.focal={top:'50% 0%',bottom:'50% 100%',left:'0% 50%',right:'100% 50%'}[c.art_pos]||'50% 50%';
     o.hi=[]; if(isArr(c.highlights)){ for(i=0;i<c.highlights.length&&o.hi.length<4;i++){ var t=String(c.highlights[i]==null?'':c.highlights[i]).replace(/^\s+|\s+$/g,''); if(t) o.hi.push(t); } }
     o.layout=pick(c.content_layout,['two_col','headline'],'bullets');
     o.badge=String(c.badge_text||'').slice(0,24); o.bstyle=pick(c.badge_style,['pill','ribbon','bordered'],'none');
@@ -1009,7 +1015,11 @@ function css(k){
     s+' .ps-lab{display:block;font-weight:700;letter-spacing:.16em;text-transform:uppercase;line-height:1.25;white-space:nowrap}',
     s+' .ps-num{display:block;font-family:'+DISP+';font-weight:700;letter-spacing:-.02em;line-height:1.05;white-space:nowrap}',
     s+' .ps-rt{text-align:right;font-weight:600;line-height:1.4;overflow:hidden;word-wrap:break-word;overflow-wrap:break-word}',
-    /* a picture sits above its panel colour and may run past the panel edge, with the words and QR above it */
+    /* the picture an arm is filled with: clipped to the arm, under everything else in it */
+    s+' .ps-fill{position:absolute;z-index:2;overflow:hidden;background-repeat:no-repeat}',
+    s+' .ps-filla{left:0;top:0;width:'+SW+'px;height:'+H+'px}',
+    s+' .ps-fillb{left:'+SW+'px;top:'+VH+'px;width:'+BW+'px;height:'+BH+'px}',
+    /* the cut-out sits above the arm's fill and may run past the arm's edge, with the words and QR above it */
     s+' .ps-artwrap{position:absolute;z-index:5}',
     s+' .ps-arta{left:0;top:0;width:'+SW+'px;height:'+H+'px}',
     s+' .ps-artb{left:'+SW+'px;top:'+VH+'px;width:'+BW+'px;height:'+BH+'px}',
@@ -1062,10 +1072,14 @@ function build(o,opts){
             '<span class="ps-num" style="color:'+A+';font-size:'+pt('p')+'px">'+esc(o.phone)+'</span></div>';
         bot+='<div class="ps-rt"'+at('e',2,'font-size:'+pt('e')+'px;')+'>'+esc(o.email)+(o.foot?'<br><span class="ps-fn" style="font-size:'+pt('f')+'px">'+esc(o.foot)+'</span>':'')+'</div>';
     }
-    // panel colour, then the pictures, then the words and QR on top of both
+    // what fills an arm when it is set to a picture rather than a colour
+    function fill(u,cls){ if(!u) return '';
+        return '<div class="ps-fill '+cls+'" style="background-image:url('+esc(u).replace(/[()]/g,'')+');background-size:'+o.fit+';background-position:'+o.focal+
+            (o.br<1?';-webkit-filter:brightness('+o.br+');filter:brightness('+o.br+')':'')+'"></div>'; }
+    // panel colour or fill picture, then the cut-out, then the words and QR on top of both
     return ((opts&&opts.preview)?'<div class="ps-video">picture</div>':'')+
-        (o.sideFill==='colour'?'<div class="ps-side" style="background:'+o.side+'"></div>':'')+
-        (o.botFill==='colour'?'<div class="ps-bot" style="background:'+o.bot+'"></div>':'')+
+        (o.sideFill==='colour'?'<div class="ps-side" style="background:'+o.side+'"></div>':fill(o.sfill,'ps-filla'))+
+        (o.botFill==='colour'?'<div class="ps-bot" style="background:'+o.bot+'"></div>':fill(o.bfill,'ps-fillb'))+
         pic(o.simg,o.z1,o.ax1,o.ay1,'1','ps-arta')+
         pic(o.bimg,o.z2,o.ax2,o.ay2,'2','ps-artb')+
         '<div class="ps-tx ps-tx1" style="color:'+o.sideTx+';'+mv(o.tx1,o.ty1,SW,H)+'">'+side+'</div>'+
@@ -1412,12 +1426,14 @@ g.PromoStage={ W:W, H:H, SIDE_W:SW, BOTTOM_H:BH, BOTTOM_W:BW, VIDEO_H:VH, DEF:DE
       g('pm-zoom2').value=(p.art_zoom2==null?100:p.art_zoom2); g('pm-ax2').value=(p.art_x2==null?0:p.art_x2); g('pm-ay2').value=(p.art_y2==null?0:p.art_y2);
       g('pm-tx').value=(p.text_x==null?0:p.text_x); g('pm-ty').value=(p.text_y==null?0:p.text_y);
       g('pm-tx2').value=(p.text_x2==null?0:p.text_x2); g('pm-ty2').value=(p.text_y2==null?0:p.text_y2);
+      g('pm-sfimg').value=p.side_fill_image||''; g('pm-bfimg').value=p.bottom_fill_image||'';
       g('pm-sidec').value=p.side_colour||''; g('pm-sfill').value=(p.side_fill==='picture')?'picture':'colour';
       g('pm-bfill').value=(p.bottom_fill==='picture')?'picture':'colour';
       g('pm-txtc').value=p.text_colour||''; g('pm-tpos').value=p.text_pos||'';
       g('pm-tsizes').value=p.text_sizes||''; tsFill(p.text_sizes||'');
       pvSel('1');
       upShow('logo','pm-logo'); upShow('side','pm-simg'); upShow('bottom','pm-bimg');
+      upShow('sidefill','pm-sfimg'); upShow('bottomfill','pm-bfimg');
       g('pm-pvm').value=g('pm-layout').value; segPaint(); swPaint();
       lfToggle(); draw();
       try{ PromoStage.ready(document,function(){ tpUpgrade(); }); }catch(_e){} }
@@ -1433,6 +1449,7 @@ g.PromoStage={ W:W, H:H, SIDE_W:SW, BOTTOM_H:BH, BOTTOM_W:BW, VIDEO_H:VH, DEF:DE
     function segWire(){ [].forEach.call(document.querySelectorAll('#pm-drw .seg'),function(sg){ var id=sg.getAttribute('data-seg'); if(!id) return;
         [].forEach.call(sg.querySelectorAll('.segb'),function(b){ b.onclick=function(){ var sel=g(id); sel.value=b.getAttribute('data-v');
             if(id==='pm-layout'){ g('pm-pvm').value=sel.value; lfToggle(); }
+            if(id==='pm-sfill'||id==='pm-bfill') fillToggle();
             segPaint(); draw(); }; }); }); }
     // ---- the colour blocks; blank means the style chooses ----
     function swPaint(){ var st=g('pm-style').value, amber=st==='amber', light=st==='light';
@@ -1509,7 +1526,7 @@ g.PromoStage={ W:W, H:H, SIDE_W:SW, BOTTOM_H:BH, BOTTOM_W:BW, VIDEO_H:VH, DEF:DE
           api('fleet.promo_upload',{ slot:slot, name:nm, mime:mime||'image/png', data:b64 }).then(function(j){
             if(j&&j.ok&&j.url){ g(inputId).value=j.url;
               var id=(slot==='bottom')?{z:'pm-zoom2',x:'pm-ax2',y:'pm-ay2'}:{z:'pm-zoom',x:'pm-ax',y:'pm-ay'};
-              if(slot!=='logo'){ g(id.z).value=100; g(id.x).value=0; g(id.y).value=0; pvSel(slot==='bottom'?'2':'1'); }
+              if(slot==='side'||slot==='bottom'){ g(id.z).value=100; g(id.x).value=0; g(id.y).value=0; pvSel(slot==='bottom'?'2':'1'); }
               upShow(slot,inputId,nm,blob.size); upNote(''); draw(); }
             else { upShow(slot,inputId); upNote((j&&j.error)||'Could not upload that picture.',1); } }); };
         r.onerror=function(){ upShow(slot,inputId); upNote('Could not read that file.',1); };
@@ -1523,7 +1540,11 @@ g.PromoStage={ W:W, H:H, SIDE_W:SW, BOTTOM_H:BH, BOTTOM_W:BW, VIDEO_H:VH, DEF:DE
       tile.addEventListener('dragleave',function(){ tile.classList.remove('over'); });
       tile.addEventListener('drop',function(e){ e.preventDefault(); tile.classList.remove('over');
         var d=e.dataTransfer; if(d&&d.files&&d.files[0]) upSend(slot,inputId,d.files[0]); }); }
-    function lfToggle(){ var on=g('pm-layout').value==='l_frame'; [].forEach.call(document.querySelectorAll('#pm-drw .pm-lf'),function(x){ x.style.display=on?'':'none'; }); }
+    function lfToggle(){ var on=g('pm-layout').value==='l_frame'; [].forEach.call(document.querySelectorAll('#pm-drw .pm-lf'),function(x){ x.style.display=on?'':'none'; }); fillToggle(); }
+    // The box for an arm's own picture is only of use while that arm is set to Picture.
+    function fillToggle(){ var lf=g('pm-layout').value==='l_frame';
+      g('upt-sidefill').style.display=(lf&&g('pm-sfill').value==='picture')?'':'none';
+      g('upt-bottomfill').style.display=(lf&&g('pm-bfill').value==='picture')?'':'none'; }
     g('pm-open').onclick=function(){ try{ window.__staleCheck(); }catch(_e){} g('pm-msg').textContent='Loading...'; g('pm-drw').classList.add('on'); g('pm-bg').classList.add('on');
       api('fleet.promo_get',{}).then(function(r){ if(r&&r.ok){ fill(r.promo); g('pm-msg').textContent=''; } else g('pm-msg').textContent=(r&&r.error)||'Could not load. Has the database update for the promo banner been run?'; }); };
     g('pm-x').onclick=shut; g('pm-cancel').onclick=shut; g('pm-bg').onclick=shut;
@@ -1543,9 +1564,11 @@ g.PromoStage={ W:W, H:H, SIDE_W:SW, BOTTOM_H:BH, BOTTOM_W:BW, VIDEO_H:VH, DEF:DE
     function stageCfg(p){ return { headline:p.headline, line:p.line, label:p.label, phone:p.phone, email:p.email, footer_note:p.foot,
         style:p.style, accent:p.accent, secondary:p.sec, backdrop:p.bak, text_theme:p.txt, text_colour:p.txc, size:p.size,
         side_colour:hex6(g('pm-sidec').value), side_fill:g('pm-sfill').value, bottom_fill:g('pm-bfill').value,
+        side_fill_image:g('pm-sfimg').value.trim(), bottom_fill_image:g('pm-bfimg').value.trim(),
         logo_url:p.logo, highlights:p.hi, badge_text:p.badge, badge_style:p.bstyle, content_layout:p.clay,
         qr_enabled:p.qr, qr_url:g('pm-qrurl').value.trim(), qr_label:p.qrlab,
         side_image:p.simg, bottom_image:p.bimg, image_mode:p.imode, art_scrim:p.scrim,
+        image_fit:p.ifit, art_pos:p.apos,
         art_zoom:p.zoom, art_x:p.ax, art_y:p.ay, art_zoom2:p.zoom2, art_x2:p.ax2, art_y2:p.ay2,
         text_x:p.tx, text_y:p.ty, text_x2:p.tx2, text_y2:p.ty2, text_pos:g('pm-tpos').value, text_sizes:tsFromInputs() }; }
     function tpAttr(k,m,extra){ var v=m[k], t=v?('transform:translate('+v[0]+'%,'+v[1]+'%);'):'';
@@ -1678,6 +1701,7 @@ g.PromoStage={ W:W, H:H, SIDE_W:SW, BOTTOM_H:BH, BOTTOM_W:BW, VIDEO_H:VH, DEF:DE
     g('pm-treset').onclick=function(){ g('pm-tpos').value='v:2,0'; ['pm-tx','pm-ty','pm-tx2','pm-ty2'].forEach(function(i){ g(i).value=0; }); draw(); };
     segWire(); segPaint(); swPaint();
     window.addEventListener('resize',function(){ try{ pvFit(); }catch(_e){} }); pvSel('1'); upWire('logo','pm-logo'); upWire('side','pm-simg'); upWire('bottom','pm-bimg');
+    upWire('sidefill','pm-sfimg'); upWire('bottomfill','pm-bfimg');
     g('pm-qrwa').onclick=function(){ var d=g('pm-phone').value.replace(/\D/g,''); if(!d){ g('pm-msg').textContent='Fill in the phone number first.'; return; }
       if(d.charAt(0)==='0') d='254'+d.slice(1); else if(d.indexOf('254')!==0&&d.length<=10) d='254'+d;
       g('pm-qrurl').value='https://wa.me/'+d; g('pm-qr').value='1'; g('pm-msg').textContent=''; try{ segPaint(); }catch(_e){} draw(); };
@@ -1698,6 +1722,7 @@ g.PromoStage={ W:W, H:H, SIDE_W:SW, BOTTOM_H:BH, BOTTOM_W:BW, VIDEO_H:VH, DEF:DE
         art_zoom2:num('pm-zoom2',100), art_x2:num('pm-ax2',0), art_y2:num('pm-ay2',0),
         text_x:num('pm-tx',0), text_y:num('pm-ty',0), text_x2:num('pm-tx2',0), text_y2:num('pm-ty2',0),
         side_colour:hex6(g('pm-sidec').value), side_fill:g('pm-sfill').value, bottom_fill:g('pm-bfill').value,
+        side_fill_image:g('pm-sfimg').value.trim(), bottom_fill_image:g('pm-bfimg').value.trim(),
         text_colour:hex6(g('pm-txtc').value), text_pos:String(g('pm-tpos').value||'').slice(0,200),
         text_sizes:tsFromInputs() };
       if(!body.headline){ g('pm-msg').textContent='Write a headline first.'; return; }
