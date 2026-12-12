@@ -1,6 +1,6 @@
 {
-  "versionCode": 328,
-  "versionName": "3.37.144",
+  "versionCode": 329,
+  "versionName": "3.37.145",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Nothing paints over a promo picture any more, and the QR shows again."
+  "notes": "Saving the promo banner reaches the TVs without a restart, each line of writing has its own size, and the console preview matches the TV."
 }
