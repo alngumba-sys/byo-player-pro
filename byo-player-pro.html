@@ -6124,7 +6124,8 @@ var Pin=(function(){
         var cnt={}; (list||[]).forEach(function(x){ regionsOf(x).forEach(function(n){ cnt[n]=(cnt[n]||0)+1; }); });
         Object.keys(cnt).forEach(function(n){ _regSeen[n]=1; });
         var extra=[]; GENRE_REGIONS.forEach(function(r){ if(cnt[r.n] && !have[r.n.toLowerCase()]) extra.push(r.n); });
-        return extra.length?base.concat(extra):base; }
+        var all=extra.length?base.concat(extra):base;
+        return all.filter(langOkName); }
     // "Channel" = the streaming provider/source the title belongs to — Netflix, HBO Max, Hulu, Peacock…
     // Real playlists put this in the group-title ("Netflix") OR as a prefix on the name ("Netflix | …",
     // "US| Hulu: …"). providerOf() recognises it from either, mapping to a canonical brand name so chips
@@ -6142,7 +6143,7 @@ var Pin=(function(){
         x._prov = (g && !NON_GENRE.test(g)) ? g : (g||'Other'); return x._prov; }
     function channelsOf(list){ var counts={},canon={}; list.forEach(function(x){ var ch=providerOf(x); if(ch){ var k=ch.toLowerCase(); counts[k]=(counts[k]||0)+1; canon[k]=ch; } });
         var keys=Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a] || a.localeCompare(b); });
-        return ['All'].concat(keys.map(function(k){ return canon[k]; })); }
+        return ['All'].concat(keys.map(function(k){ return canon[k]; }).filter(langOkName)); }
     // ---- Language preference (g): channels whose name/group signals the app's language come first ----
     // IPTV names commonly flag language/country as a prefix or tag: "EN | …", "US| …", "UK:", "|FR",
     // "[AR]", "ES -". We match the app language's own codes/country hints against the channel's name
@@ -6179,12 +6180,34 @@ var Pin=(function(){
     // (_laLang/_la) so filtering a huge playlist stays fast on the TV.
     function langAllowed(item, lang){ if(!lang||!LANG_HINTS[lang]) return true;
         if(item._laLang===lang) return item._la;
-        var hay=((item.name||'')+' '+(item.genre||'')); var allow=true;
+        var hay=((item.name||'')+' '+(item.title||'')+' '+(item.genre||'')); var allow=true;
+        if(langForeignScript((item.name||'')+' '+(item.title||''),lang)){ allow=false; item._laLang=lang; item._la=allow; return allow; } // its own name is in another alphabet
         if(langMatches(hay,lang)){ allow=true; }                // tagged as my language → keep
         else { allow=true; for(var L in LANG_HINTS){ if(L===lang) continue; if(langMatches(hay,L)){ allow=false; break; } } } // other language → hide; untagged → keep
         item._laLang=lang; item._la=allow; return allow;
     }
     function langFilterOn(){ return !!(Store.settings&&Store.settings.langOnly); }
+    /* A name written in another alphabet needs no tag to give itself away. We only call a script
+       foreign when it is not the script of the app's own language, so Arabic stays for an Arabic
+       user. Latin text is ambiguous, so it still goes through the tag hints above. */
+    var LANG_SCRIPTS={ arabic:/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/,
+        cjk:/[\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/, cyrillic:/[\u0400-\u04FF]/,
+        hebrew:/[\u0590-\u05FF]/, thai:/[\u0E00-\u0E7F]/, devanagari:/[\u0900-\u097F]/,
+        ethiopic:/[\u1200-\u137F]/, greek:/[\u0370-\u03FF]/ };
+    var LANG_OWN_SCRIPT={ ar:'arabic', zh:'cjk', am:'ethiopic', hi:'devanagari' };
+    function langForeignScript(hay, lang){ var mine=LANG_OWN_SCRIPT[lang]||'';
+        for(var k in LANG_SCRIPTS){ if(k===mine) continue; if(LANG_SCRIPTS[k].test(hay)) return true; }
+        return false; }
+    /* Is this category name in my language? A category called "|AR| NETFLIX" has no place in the
+       list when the filter is on, even when English titles happen to sit inside it. Those titles
+       are still reachable under All. */
+    function langOkName(n){ if(!langFilterOn()) return true;
+        var lang=appLangCode(); if(!LANG_HINTS[lang]) return true;
+        var hay=String(n||''); if(!hay||hay==='All') return true;
+        if(langForeignScript(hay,lang)) return false;
+        if(langMatches(hay,lang)) return true;
+        for(var L in LANG_HINTS){ if(L===lang) continue; if(langMatches(hay,L)) return false; }
+        return true; }
     // Known streaming-provider brand colours for the channel chips' logo badge. Everything falls back to
     // a neutral monogram chip, so unknown providers still look consistent.
     var PROVIDER_BRAND={
@@ -9646,7 +9669,13 @@ var Pin=(function(){
             b.addEventListener('click',function(){ if(isM){ S.moviesGroupBy='genre'; S.moviesGenre=val; renderCatBar('movies'); renderMovies(); } else { S.seriesGroupBy='genre'; S.seriesGenre=val; renderCatBar('series'); renderSeries(); }
                 setTimeout(function(){ var on=side.querySelector('.uc-g.on'); if(on) Nav.setFocus(on); },40); });
             side.appendChild(b); });
-        try{ var vc2=v.querySelector('.uc-vc'), n0=profFilter(lib||[]).length; if(vc2) vc2.textContent=String(n0).replace(/\B(?=(\d{3})+(?!\d))/g,',')+' title'+(n0===1?'':'s'); }catch(_c){}
+        // Count what the grid is actually showing, not the whole library: the genre or channel you
+        // picked, and any search. renderMovies/renderSeries worked it out a moment ago, so read that.
+        try{ var vc2=v.querySelector('.uc-vc');
+            var src=$(isM?'movies-count':'series-count');
+            var n0=parseInt(String((src&&src.textContent)||'').replace(/[^0-9]/g,''),10);
+            if(isNaN(n0)) n0=profFilter(lib||[]).length;
+            if(vc2) vc2.textContent=String(n0).replace(/\B(?=(\d{3})+(?!\d))/g,',')+' title'+(n0===1?'':'s'); }catch(_c){}
         uicVodInfo(kind, grid.querySelector('.poster-card.focused')||grid.querySelector('.poster-card')); }
     var _uicRM=renderMovies; renderMovies=function(){ var r=_uicRM.apply(this,arguments); if(uiC()){ try{ uicVod('movies'); }catch(_u){} } return r; };
     var _uicRS=renderSeries; renderSeries=function(){ var r=_uicRS.apply(this,arguments); if(uiC()){ try{ uicVod('series'); }catch(_u){} } return r; };
@@ -11578,14 +11607,17 @@ var Pin=(function(){
         return a; }
     // Does item x belong to the selected genre? Matches against its TMDB genre and its split group-title,
     // so a chip like "Action" also catches a "Action & Adventure" group-title.
-    function matchGenre(x,sel){ if(sel==='All') return true; var s=sel.toLowerCase();
+    function matchGenre(x,sel){ if(sel==='All') return true;
+        // The filter can hide the category you had picked. Fall back to All rather than an empty grid.
+        if(!langOkName(sel)) return true;
+        var s=sel.toLowerCase();
         var src=(x&&x.tmdbGenre)?x.tmdbGenre:(x?x.genre:''); var parts=splitGenres(src);
         for(var i=0;i<parts.length;i++){ if(isRealGenre(parts[i]) && canonGenre(parts[i]).toLowerCase()===s) return true; }
         if(isRegionGenre(sel)){ var rg=regionsOf(x); for(var j=0;j<rg.length;j++) if(rg[j].toLowerCase()===s) return true; }
         // Fallback mode: the selected value is a raw provider category — match the raw group-title directly.
         if(x && x.genre && String(x.genre).trim().toLowerCase()===s) return true;
         return false; }
-    function matchChannel(x,sel){ if(sel==='All') return true; return providerOf(x).toLowerCase()===sel.toLowerCase(); }
+    function matchChannel(x,sel){ if(sel==='All'||!langOkName(sel)) return true; return providerOf(x).toLowerCase()===sel.toLowerCase(); }
     // Favourites (movies / series): matched by id, or by title when a reload gave the title a new id.
     function favSet(kind){ var f=(Store.favs&&Store.favs[kind])||{}, ids={}, titles={}; Object.keys(f).forEach(function(k){ ids[k]=1; var o=f[k]; if(o&&o.title) titles[String(o.title).toLowerCase().trim()]=1; }); return { n:Object.keys(f).length, has:function(x){ return !!(x&&(ids[x.id]||titles[String(x.title||'').toLowerCase().trim()])); } }; }
     function favItems(kind, max){ var fs=favSet(kind); if(!fs.n) return []; var list=kind==='movies'?S.movies:S.series; var out=[];

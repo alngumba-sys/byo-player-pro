@@ -1,6 +1,6 @@
 {
-  "versionCode": 329,
-  "versionName": "3.37.145",
+  "versionCode": 330,
+  "versionName": "3.37.146",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Saving the promo banner reaches the TVs without a restart, each line of writing has its own size, and the console preview matches the TV."
+  "notes": "Show only my language now hides categories named in other languages, and spots other alphabets without needing a tag. The Series and Movies count follows the genre you are in."
 }
