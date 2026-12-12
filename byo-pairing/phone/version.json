@@ -1,6 +1,6 @@
 {
-  "versionCode": 331,
-  "versionName": "3.37.147",
+  "versionCode": 332,
+  "versionName": "3.37.148",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Promo pictures sit on top again, the bottom strip wording is back in the strip, and the console preview is now a true model of the TV."
+  "notes": "Moving a piece of writing now shifts it by the same amount on the TV as in the console preview."
 }

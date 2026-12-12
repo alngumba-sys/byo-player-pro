@@ -9377,8 +9377,24 @@ var Pin=(function(){
                 return '<div class="lf-artwrap '+cls+'"><img class="lf-art" alt="" src="'+esc(u)+'" onerror="this.style.display=\'none\'" style="left:calc(50% + '+ax+'%);top:calc(50% + '+ay+'%);transform:translate(-50%,-50%) scale('+(z/100)+');filter:brightness('+br+')"/></div>'; }
             // "h:12,-4;l:0,8" says where each piece of writing sits, as a share of its panel
             var _pp={}; String(c.text_pos||'').split(';').forEach(function(t){ var m=/^([a-z]+):(-?\d+),(-?\d+)$/i.exec(t.trim()); if(m) _pp[m[1]]=[+m[2],+m[3]]; });
-            function pp(k,extra){ var v=_pp[k], t=v?('transform:translate('+v[0]+'%,'+v[1]+'%);'):'';
-                return ' data-p="'+k+'" style="'+t+(extra||'')+'"'; }
+            function pp(k,extra){ return ' data-p="'+k+'" style="'+(extra||'')+'"'; }
+            /* The saved numbers are a share of the panel, which is how the TV player reads them.
+               A CSS percentage in translate() is a share of the element itself, so a small piece
+               like the QR would move a fraction of what the TV moves it. Work it out in pixels. */
+            function pxPlace(root){ try{
+                var side=root.querySelector('.lf-side'), bot=root.querySelector('.lf-bot');
+                var sw=side?side.offsetWidth:0, sh=side?side.offsetHeight:0;
+                var bw=bot?bot.offsetWidth:0, bh=bot?bot.offsetHeight:0;
+                if(!sw||!sh) return false;
+                [].forEach.call(root.querySelectorAll('[data-p]'),function(el){
+                    var v=_pp[el.getAttribute('data-p')]; if(!v) return;
+                    var inBot=!!(el.closest&&el.closest('.lf-tx2')), W=inBot?bw:sw, H=inBot?bh:sh;
+                    el.style.transform='translate('+(v[0]*W/100)+'px,'+(v[1]*H/100)+'px)'; });
+                var t1=root.querySelector('.lf-tx:not(.lf-tx2)'), t2=root.querySelector('.lf-tx2');
+                if(t1&&(c.text_x||c.text_y)) t1.style.transform='translate('+(c.text_x*sw/100)+'px,'+(c.text_y*sh/100)+'px)';
+                if(t2&&(c.text_x2||c.text_y2)) t2.style.transform='translate('+(c.text_x2*bw/100)+'px,'+(c.text_y2*bh/100)+'px)';
+                return true;
+            }catch(_e){ return false; } }
             // Panel colour, then words, then pictures on top so nothing paints over a picture.
             w.innerHTML='<div class="lf-side" style="background:'+S.side+'"></div>'+
                 '<div class="lf-bot" style="background:'+S.bot+'"></div>'+
@@ -9387,7 +9403,8 @@ var Pin=(function(){
                 '<div class="lf-tx" style="left:0;top:0;bottom:0;width:26%;color:'+sideTx+';'+(c.text_x||c.text_y?'transform:translate('+c.text_x+'%,'+c.text_y+'%);':'')+'">'+
                     ((only&&c.side_image)?'':(
                     (c.logo_url?'<img class="lf-logo" alt=""'+pp('g')+' src="'+esc(c.logo_url)+'" onerror="this.style.display=\'none\'"/>':'')+
-                    (function(){ var bg=_pmBadge(c,S.side); return bg?('<div class="lf-bw"'+pp('b','font-size:'+pts('b')+'px')+'>'+bg+'</div>'):''; })()+
+                    (function(){ var bg=_pmBadge(c,S.side); return bg?('<div class="lf-bw"'+pp('b','font-size:'+pts('b')+'px')+'>'+bg+'</div>'):'';
+            pxPlace(w); })()+
                     '<div class="lf-h"'+pp('h','font-size:'+pts('h')+'px')+'>'+esc(c.headline||'')+'</div>'+
                     (c.line?'<div class="lf-l"'+pp('l','font-size:'+pts('l')+'px')+'>'+esc(c.line)+'</div>':'')+
                     (hi?'<div class="lf-hi'+(c.content_layout==='two_col'?' two':'')+'"'+pp('u')+'>'+hi+'</div>':'')))+
@@ -9396,7 +9413,7 @@ var Pin=(function(){
                     ((only&&c.bottom_image)?'':(
                     '<div class="lf-ph"'+pp('p')+'>'+(c.label?'<small style="color:'+A+';font-size:'+pts('n')+'px">'+esc(c.label)+'</small>':'')+'<b style="color:'+A+';font-size:'+pts('p')+'px">'+esc(c.phone||'')+'</b></div>'+
                     '<div class="lf-rt"'+pp('e','font-size:'+pts('e')+'px')+'>'+esc(c.email||'')+(c.footer_note?'<br><span style="font-size:'+pts('f')+'px">'+esc(c.footer_note)+'</span>':'')+'</div>'))+'</div>'; }
-        function lfShow(){ lfPaint(); var vp=$('view-player'); if(!vp||!lf) return; vp.classList.add('pm-lf-on'); lf.classList.add('pm-on');
+        function lfShow(){ lfPaint(); try{ if(lf) pxPlace(lf); }catch(_p){} var vp=$('view-player'); if(!vp||!lf) return; vp.classList.add('pm-lf-on'); lf.classList.add('pm-on');
             try{ var bk=_pmSurf(cfg).back, v=$('html5-player'); if(v) v.style.background=bk; vp.style.background=bk; }catch(_e){} }
         function lfHide(){ var vp=$('view-player'); if(vp) vp.classList.remove('pm-lf-on'); if(lf) lf.classList.remove('pm-on'); }
         function isLf(){ return (cfg&&cfg.layout_mode==='l_frame'); }
