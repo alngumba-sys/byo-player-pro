@@ -16,6 +16,8 @@ var DISP="'BYO Stage Display',"+SANS;
 var FONT_CSS="/*@@FONTS@@*/";
 
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+// the same, but a line break typed in the console breaks the line here too
+function escL(s){ return esc(s).replace(/\r\n|\r|\n/g,'<br>'); }
 function hex(v){ v=String(v==null?'':v); return /^#[0-9a-f]{6}$/i.test(v)?v:''; }
 function lum(a){ return (0.2126*parseInt(a.substr(1,2),16)+0.7152*parseInt(a.substr(3,2),16)+0.0722*parseInt(a.substr(5,2),16))/255; }
 function ink(a){ return lum(a)>0.55?'#1d1300':'#f5f5f3'; }
@@ -85,6 +87,9 @@ function norm(c){ c=c||{}; var o={}, i;
     // "h:44;p:60" sets a line's size in TV points
     o.ts={}; a=String(c.text_sizes||'').split(';');
     for(i=0;i<a.length;i++){ m=/^([a-z]+):(\d+)$/i.exec(a[i].replace(/\s/g,'')); if(m&&+m[2]>=8&&+m[2]<=120) o.ts[m[1]]=+m[2]; }
+    // "h:#ffffff;p:#ffb020" gives a line a colour of its own; without one it follows the words tone
+    o.tcol={}; a=String(c.text_colours||'').split(';');
+    for(i=0;i<a.length;i++){ m=/^([a-z]+):(#[0-9a-f]{6})$/i.exec(a[i].replace(/\s/g,'')); if(m) o.tcol[m[1]]=m[2].toLowerCase(); }
     var qon=(c.qr_enabled===true||c.qr_enabled===1||c.qr_enabled==='1'||c.qr_enabled==='true');
     o.qr=qon?qrOf(c):''; o.qlabel=String(c.qr_label||'Scan to download');
     return o; }
@@ -152,6 +157,8 @@ function edge(o,pan){ return r2(Math.max(0,(pan===2?48:40)*o.k-8)); }
 function build(o,opts){
     var k=o.k, A=o.accent, i;
     function pt(key){ var v=o.ts[key]; return Math.max(8,Math.round((v!=null?v:DEF[key])*k)); }
+    // nothing is written unless that line was given a colour, so the words tone still decides the rest
+    function cs(key){ return o.tcol[key]?('color:'+o.tcol[key]+';'):''; }
     function mv(x,y,w,h){ if(!x&&!y) return ''; var t='translate('+r2(x*w/100)+'px,'+r2(y*h/100)+'px)'; return '-webkit-transform:'+t+';transform:'+t+';'; }
     // An old-style nudge is a share of the piece itself. It may not push the piece off the left edge of the screen
     // (browsers too old to work that limit out simply skip it).
@@ -173,20 +180,20 @@ function build(o,opts){
             // on a panel already in the accent colour the badge would vanish, so it flips to the ink colour
             var same=(o.sideUnder.toLowerCase()===A.toLowerCase()), M=same?ink(A):A;
             var bs=(o.bstyle==='bordered')?('color:'+M+';border:2px solid '+M+';background:transparent'):('background:'+M+';color:'+(same?A:ink(A)));
-            side+='<div class="ps-bw"'+at('b',1)+'><span class="ps-badge ps-b-'+o.bstyle+'" style="'+bs+';font-size:'+pt('b')+'px">'+esc(o.badge)+'</span></div>'; }
-        side+='<div class="ps-h"'+at('h',1,'font-size:'+pt('h')+'px;')+'>'+esc(o.headline)+'</div>';
-        if(o.line) side+='<div class="ps-l"'+at('l',1,'font-size:'+pt('l')+'px;')+'>'+esc(o.line)+'</div>';
+            side+='<div class="ps-bw"'+at('b',1)+'><span class="ps-badge ps-b-'+o.bstyle+'" style="'+bs+';font-size:'+pt('b')+'px;'+cs('b')+'">'+esc(o.badge)+'</span></div>'; }
+        side+='<div class="ps-h"'+at('h',1,'font-size:'+pt('h')+'px;'+cs('h'))+'>'+escL(o.headline)+'</div>';
+        if(o.line) side+='<div class="ps-l"'+at('l',1,'font-size:'+pt('l')+'px;'+cs('l'))+'>'+escL(o.line)+'</div>';
         if(o.layout!=='headline'&&o.hi.length){
             side+='<div class="ps-hi'+(o.layout==='two_col'?' ps-two':'')+'"'+at('u',1)+'>';
-            for(i=0;i<o.hi.length;i++) side+='<div class="ps-hr" style="font-size:'+pt('u')+'px"><span class="ps-dot" style="background:'+o.dot+'"></span><span class="ps-ht">'+esc(o.hi[i])+'</span></div>';
+            for(i=0;i<o.hi.length;i++) side+='<div class="ps-hr" style="font-size:'+pt('u')+'px;'+cs('u')+'"><span class="ps-dot" style="background:'+o.dot+'"></span><span class="ps-ht">'+esc(o.hi[i])+'</span></div>';
             side+='</div>'; }
     }
-    if(o.qr){ var sv=qrSvg(o.qr); if(sv) side+='<div class="ps-qr"'+at('q',1)+'><div class="ps-qrbox">'+sv+'</div>'+(o.qlabel?'<span class="ps-ql" style="font-size:'+pt('q')+'px">'+esc(o.qlabel)+'</span>':'')+'</div>'; }
+    if(o.qr){ var sv=qrSvg(o.qr); if(sv) side+='<div class="ps-qr"'+at('q',1)+'><div class="ps-qrbox">'+sv+'</div>'+(o.qlabel?'<span class="ps-ql" style="font-size:'+pt('q')+'px;'+cs('q')+'">'+esc(o.qlabel)+'</span>':'')+'</div>'; }
     var bot='';
     if(!(o.only&&o.bimg)){
-        bot+='<div class="ps-ph"'+at('p',2)+'>'+(o.label?'<span class="ps-lab" style="color:'+A+';font-size:'+pt('n')+'px">'+esc(o.label)+'</span>':'')+
-            '<span class="ps-num" style="color:'+A+';font-size:'+pt('p')+'px">'+esc(o.phone)+'</span></div>';
-        bot+='<div class="ps-rt"'+at('e',2,'font-size:'+pt('e')+'px;')+'>'+esc(o.email)+(o.foot?'<br><span class="ps-fn" style="font-size:'+pt('f')+'px">'+esc(o.foot)+'</span>':'')+'</div>';
+        bot+='<div class="ps-ph"'+at('p',2)+'>'+(o.label?'<span class="ps-lab" style="color:'+(o.tcol.n||A)+';font-size:'+pt('n')+'px">'+esc(o.label)+'</span>':'')+
+            '<span class="ps-num" style="color:'+(o.tcol.p||A)+';font-size:'+pt('p')+'px">'+escL(o.phone)+'</span></div>';
+        bot+='<div class="ps-rt"'+at('e',2,'font-size:'+pt('e')+'px;'+cs('e'))+'>'+escL(o.email)+(o.foot?'<br><span class="ps-fn" style="font-size:'+pt('f')+'px;'+cs('f')+'">'+escL(o.foot)+'</span>':'')+'</div>';
     }
     // what fills an arm when it is set to a picture rather than a colour
     function fill(u,cls){ if(!u) return '';
