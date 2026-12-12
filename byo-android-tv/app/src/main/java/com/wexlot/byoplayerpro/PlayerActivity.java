@@ -1418,6 +1418,9 @@ public class PlayerActivity extends Activity {
         b.setOnClickListener(v -> { cArm(); try { l.onClick(v); } catch (Exception ignored) {} cTick.run(); });
         b.setOnFocusChangeListener((v, has) -> { b.setBackground(cBg(has ? C_AMB : rest, 6)); b.setTextColor(has ? C_DARK : C_TXT); });
         return b; }
+    /** Margins already in real pixels, for the L-frame, which works in the stylesheet's own units. */
+    private LinearLayout.LayoutParams cLpPx(int w, int hgt, float weight, int ml, int mt, int mr, int mb) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, hgt, weight); lp.setMargins(ml, mt, mr, mb); return lp; }
     private LinearLayout.LayoutParams cLp(int w, int hgt, float weight, int ml, int mt, int mr, int mb) { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, hgt, weight); lp.setMargins(dp(ml), dp(mt), dp(mr), dp(mb)); return lp; }
     /** The time line: a thin track with an amber played part and a knob; Left and Right move 10 s when it has focus. */
     private class CSeek extends View {
@@ -1735,7 +1738,7 @@ public class PlayerActivity extends Activity {
             words.setTranslationX(W * px / 100f); words.setTranslationY(H * py / 100f);
         } catch (Exception ignored) {}
     }
-    private TextView pmText(String t, float sp, int color, boolean bold) { TextView v = new TextView(this); v.setText(t == null ? "" : t); v.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); v.setTextColor(color); v.setSingleLine(true); v.setEllipsize(android.text.TextUtils.TruncateAt.END); v.setIncludeFontPadding(false); if (bold) v.setTypeface(Typeface.DEFAULT_BOLD); return v; }
+    private TextView pmText(String t, float px, int color, boolean bold) { TextView v = new TextView(this); v.setText(t == null ? "" : t); v.setTextSize(TypedValue.COMPLEX_UNIT_PX, px); v.setTextColor(color); v.setSingleLine(true); v.setEllipsize(android.text.TextUtils.TruncateAt.END); v.setIncludeFontPadding(false); if (bold) v.setTypeface(Typeface.DEFAULT_BOLD); return v; }
     private void pmLog(String m) { try { getSharedPreferences("byo_ui", MODE_PRIVATE).edit().putString("promo_log", m).apply(); } catch (Exception ignored) {} }
     private void promoTeardown() {
         try {
@@ -1954,8 +1957,12 @@ public class PlayerActivity extends Activity {
         String clay = c.optString("content_layout", "bullets");
         // Same Small/Medium/Large scale as the overlay and the console preview.
         final float sk = "s".equals(c.optString("size", "m")) ? 0.84f : ("l".equals(c.optString("size", "m")) ? 1.18f : 1f);
-        // Design points match the HTML L-frame; Android uses ~0.58 of that as sp.
-        final float u = 0.58f;
+        /* The stylesheet lays the L-frame out on a 1920 by 1080 stage, and the console preview is
+           that same stage scaled down. Work in those design pixels here too, scaled to this screen,
+           rather than in sp, which follows the TV's density and the viewer's font scale and so can
+           never line up with the preview. */
+        android.util.DisplayMetrics dm0 = getResources().getDisplayMetrics();
+        final float u = Math.max(0.2f, Math.max(640, dm0.widthPixels) / 1920f);
         pmLf = new FrameLayout(this); pmLf.setFocusable(false); pmLf.setVisibility(View.GONE);
         pmLf.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
 
@@ -1965,14 +1972,14 @@ public class PlayerActivity extends Activity {
         final FrameLayout sideWrap = new FrameLayout(this); sideWrap.setBackgroundColor(sideBg);
         pmSideWrap = sideWrap;
         final LinearLayout side = new LinearLayout(this); side.setOrientation(LinearLayout.VERTICAL);
-        side.setPadding(Math.round(dp(22) * sk), Math.round(dp(24) * sk), Math.round(dp(22) * sk), Math.round(dp(22) * sk));
+        side.setPadding(Math.round(40 * sk * u), Math.round(96 * sk * u), Math.round(40 * sk * u), Math.round(40 * sk * u));
         boolean sideText = !(artOnly && !sImg.isEmpty());
         TextView lfb = null, hd = null, ln = null; LinearLayout bulletBox = null;
         if (sideText) {
         lfb = pmBadge(c, AMB, pmSz(c, "b", 19f, sk) * u, sideBg);
-        if (lfb != null) { LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(-2, -2); lp2.bottomMargin = Math.round(dp(9) * sk); side.addView(lfb, lp2); }
-        hd = pmText(c.optString("headline"), pmSz(c, "h", 40f, sk) * u, sideTx, true); hd.setSingleLine(false); hd.setMaxLines(4); side.addView(hd, cLp(-1, -2, 0, 0, 0, 0, Math.round(8 * sk)));
-        if (!c.optString("line").isEmpty()) { ln = pmText(c.optString("line"), pmSz(c, "l", 22f, sk) * u, sideTx, false); ln.setSingleLine(false); ln.setMaxLines(4); side.addView(ln, cLp(-1, -2, 0, 0, 0, 0, Math.round(12 * sk))); }
+        if (lfb != null) { LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(-2, -2); lp2.bottomMargin = Math.round(14 * sk * u); side.addView(lfb, lp2); }
+        hd = pmText(c.optString("headline"), pmSz(c, "h", 40f, sk) * u, sideTx, true); hd.setSingleLine(false); hd.setMaxLines(4); side.addView(hd, cLpPx(-1, -2, 0, 0, 0, 0, Math.round(12 * sk * u)));
+        if (!c.optString("line").isEmpty()) { ln = pmText(c.optString("line"), pmSz(c, "l", 22f, sk) * u, sideTx, false); ln.setSingleLine(false); ln.setMaxLines(4); side.addView(ln, cLpPx(-1, -2, 0, 0, 0, 0, Math.round(12 * sk * u))); }
         bulletBox = new LinearLayout(this); bulletBox.setOrientation(LinearLayout.VERTICAL); side.addView(bulletBox, cLp(-1, -2, 0, 0, 0, 0, 0));
         final LinearLayout bb = bulletBox;
         try { JSONArray hi = "headline".equals(clay) ? null : c.optJSONArray("highlights");
@@ -1981,21 +1988,21 @@ public class PlayerActivity extends Activity {
             for (int i = 0; hi != null && i < hi.length() && i < 4; i++) {
                 LinearLayout r = new LinearLayout(this); r.setOrientation(LinearLayout.HORIZONTAL); r.setGravity(Gravity.CENTER_VERTICAL);
                 View dot = new View(this); android.graphics.drawable.GradientDrawable dg = new android.graphics.drawable.GradientDrawable();
-                dg.setColor(amber && !secSet ? ink : AMB); dg.setCornerRadius(dp(3)); dot.setBackground(dg);
-                r.addView(dot, new LinearLayout.LayoutParams(dp(6), dp(6)));
-                TextView t = pmText(hi.optString(i), two ? uSp * 0.86f : uSp, sideTx, true); r.addView(t, cLp(-2, -2, 0, 7, 0, 0, 0));
-                if (two) { if (i % 2 == 0) { pair = new LinearLayout(this); pair.setOrientation(LinearLayout.HORIZONTAL); bb.addView(pair, cLp(-1, -2, 0, 0, 0, 0, Math.round(7 * sk))); }
+                dg.setColor(amber && !secSet ? ink : AMB); dg.setCornerRadius(5 * sk * u); dot.setBackground(dg);
+                r.addView(dot, new LinearLayout.LayoutParams(Math.round(10 * sk * u), Math.round(10 * sk * u)));
+                TextView t = pmText(hi.optString(i), two ? uSp * 0.86f : uSp, sideTx, true); r.addView(t, cLpPx(-2, -2, 0, Math.round(12 * sk * u), 0, 0, 0));
+                if (two) { if (i % 2 == 0) { pair = new LinearLayout(this); pair.setOrientation(LinearLayout.HORIZONTAL); bb.addView(pair, cLpPx(-1, -2, 0, 0, 0, 0, Math.round(12 * sk * u))); }
                     pair.addView(r, new LinearLayout.LayoutParams(0, -2, 1f)); }
-                else bb.addView(r, cLp(-1, -2, 0, 0, 0, 0, Math.round(7 * sk))); } } catch (Exception ignored) {}
+                else bb.addView(r, cLpPx(-1, -2, 0, 0, 0, 0, Math.round(12 * sk * u))); } } catch (Exception ignored) {}
         }
         View spacer = new View(this); side.addView(spacer, cLp(-1, 0, 1f, 0, 0, 0, 0));
         LinearLayout qrBox = new LinearLayout(this); qrBox.setOrientation(LinearLayout.VERTICAL); side.addView(qrBox, cLp(-2, -2, 0, 0, 0, 0, 0));
         if (pmQrBm != null) {
             android.widget.ImageView qi = new android.widget.ImageView(this); qi.setImageBitmap(pmQrBm);
-            android.graphics.drawable.GradientDrawable qb = new android.graphics.drawable.GradientDrawable(); qb.setColor(0xFFFFFFFF); qb.setCornerRadius(dp(7));
-            qi.setBackground(qb); qi.setPadding(dp(5), dp(5), dp(5), dp(5));
-            int qs = Math.round(dp(84) * sk);
-            qrBox.addView(qi, cLp(qs, qs, 0, 0, 0, 0, Math.round(6 * sk)));
+            android.graphics.drawable.GradientDrawable qb = new android.graphics.drawable.GradientDrawable(); qb.setColor(0xFFFFFFFF); qb.setCornerRadius(14 * sk * u);
+            qi.setBackground(qb); int qp = Math.round(12 * sk * u); qi.setPadding(qp, qp, qp, qp);
+            int qs = Math.round((168 + 24) * sk * u);
+            qrBox.addView(qi, cLpPx(qs, qs, 0, 0, 0, 0, Math.round(10 * sk * u)));
             if (!c.optString("qr_label").isEmpty()) qrBox.addView(pmText(c.optString("qr_label"), pmSz(c, "q", 19f, sk) * u, sideTx, true), cLp(-2, -2, 0, 0, 0, 0, 0));
         }
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
@@ -2006,7 +2013,7 @@ public class PlayerActivity extends Activity {
 
         final FrameLayout botWrap = new FrameLayout(this); botWrap.setBackgroundColor(botBg);
         LinearLayout bot = new LinearLayout(this); bot.setOrientation(LinearLayout.HORIZONTAL); bot.setGravity(Gravity.CENTER_VERTICAL);
-        bot.setPadding(Math.round(dp(24) * sk), 0, Math.round(dp(24) * sk), 0);
+        bot.setPadding(Math.round(48 * sk * u), 0, Math.round(48 * sk * u), 0);
         boolean botText = !(artOnly && !bImg.isEmpty());
         LinearLayout ph = null, rt = null;
         if (botText) {

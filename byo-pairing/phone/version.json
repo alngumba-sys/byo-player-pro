@@ -1,6 +1,6 @@
 {
-  "versionCode": 332,
-  "versionName": "3.37.148",
+  "versionCode": 333,
+  "versionName": "3.37.149",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Moving a piece of writing now shifts it by the same amount on the TV as in the console preview."
+  "notes": "The TV now draws the promo banner at the same sizes as the console preview, and phones get the overlay banner instead of the L-frame."
 }

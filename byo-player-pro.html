@@ -9416,7 +9416,12 @@ var Pin=(function(){
         function lfShow(){ lfPaint(); try{ if(lf) pxPlace(lf); }catch(_p){} var vp=$('view-player'); if(!vp||!lf) return; vp.classList.add('pm-lf-on'); lf.classList.add('pm-on');
             try{ var bk=_pmSurf(cfg).back, v=$('html5-player'); if(v) v.style.background=bk; vp.style.background=bk; }catch(_e){} }
         function lfHide(){ var vp=$('view-player'); if(vp) vp.classList.remove('pm-lf-on'); if(lf) lf.classList.remove('pm-on'); }
-        function isLf(){ return (cfg&&cfg.layout_mode==='l_frame'); }
+        /* The L-frame gives the picture a 26 per cent column and a 22 per cent strip, which only
+           works on a landscape screen. On a phone held upright that column is a finger wide and the
+           words come out one letter per line, so the banner falls back to the overlay there. */
+        function lfFits(){ try{ var w=window.innerWidth||0, h=window.innerHeight||1;
+            return w>=900 && (w/h)>=1.2; }catch(_e){ return true; } }
+        function isLf(){ return (cfg&&cfg.layout_mode==='l_frame'&&lfFits()); }
         function hide(){ on=false; if(el) el.classList.remove('pm-on'); lfHide(); nextAt=played+cfg.every_min*60; }
         function show(){ if(isLf()){ lfShow(); } else { paint(); el.classList.add('pm-on'); } on=true; hideAt=played+cfg.show_sec; capCount(true); uicNote('promo banner shown'); }
         function reset(){ played=0; on=false; if(el) el.classList.remove('pm-on'); lfHide(); nextAt=(cfg&&cfg.first_min>0?cfg.first_min:(cfg?cfg.every_min:20))*60; }
