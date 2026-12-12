@@ -1,6 +1,6 @@
 {
-  "versionCode": 330,
-  "versionName": "3.37.146",
+  "versionCode": 331,
+  "versionName": "3.37.147",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Show only my language now hides categories named in other languages, and spots other alphabets without needing a tag. The Series and Movies count follows the genre you are in."
+  "notes": "Promo pictures sit on top again, the bottom strip wording is back in the strip, and the console preview is now a true model of the TV."
 }

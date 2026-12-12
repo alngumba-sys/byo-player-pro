@@ -2022,7 +2022,12 @@ public class PlayerActivity extends Activity {
         }
         FrameLayout.LayoutParams bLp = new FrameLayout.LayoutParams(-1, Math.round(scH * 0.22f), Gravity.BOTTOM);
         bLp.leftMargin = Math.round(scW * 0.26f); pmLf.addView(botWrap, bLp);
-        // Pictures sit above the panel colour and may run past the panel edge.
+        // Words next, over the panel colour.
+        pmSideTx = side; pmBotTx = bot;
+        pmLf.addView(side, new FrameLayout.LayoutParams(Math.round(scW * 0.26f), -1, Gravity.START));
+        FrameLayout.LayoutParams botTxLp = new FrameLayout.LayoutParams(-1, Math.round(scH * 0.22f), Gravity.BOTTOM);
+        botTxLp.leftMargin = Math.round(scW * 0.26f); pmLf.addView(bot, botTxLp);
+        // Pictures last, so nothing paints over a picture. They may run past the panel edge.
         float dim = pmDim(c);
         if (!sImg.isEmpty()) {
             FrameLayout.LayoutParams ra = new FrameLayout.LayoutParams(Math.round(scW * 0.26f), -1, Gravity.START | Gravity.TOP);
@@ -2031,11 +2036,6 @@ public class PlayerActivity extends Activity {
             FrameLayout.LayoutParams rb = new FrameLayout.LayoutParams(-1, Math.round(scH * 0.22f), Gravity.BOTTOM);
             rb.leftMargin = Math.round(scW * 0.26f);
             pmArtB = pmArtAdd(false, rb, bImg, dim, c.optInt("art_zoom2", 100), c.optInt("art_x2", 0), c.optInt("art_y2", 0)); }
-        // Words last — above the pictures, matching the console preview and “Text on top”.
-        pmSideTx = side; pmBotTx = bot;
-        pmLf.addView(side, new FrameLayout.LayoutParams(Math.round(scW * 0.26f), -1, Gravity.START));
-        FrameLayout.LayoutParams botTxLp = new FrameLayout.LayoutParams(-1, Math.round(scH * 0.22f), Gravity.BOTTOM);
-        botTxLp.leftMargin = Math.round(scW * 0.26f); pmLf.addView(bot, botTxLp);
         pmWordShift(side, c.optInt("text_x", 0), c.optInt("text_y", 0), Math.round(scW * 0.26f), scH);
         pmWordShift(bot, c.optInt("text_x2", 0), c.optInt("text_y2", 0), scW - Math.round(scW * 0.26f), Math.round(scH * 0.22f));
         // each piece of writing where it was put

@@ -2435,10 +2435,11 @@ body { margin:0; background:var(--page-bg); color:var(--chrome-fg); font-family:
 #promo-bar .pm-qr span { font-size:15px; font-weight:700; letter-spacing:.04em; white-space:nowrap; }
 /* L-frame: the picture shrinks into the top right, panels fill the left and bottom. Nothing covers the video. */
 #promo-lf { --lf-k:1; position:absolute; inset:0; z-index:30; opacity:0; visibility:hidden; transition:opacity .3s ease; pointer-events:none; background:transparent; }
-#promo-lf .lf-artwrap { position:absolute; z-index:5; pointer-events:none; }
+#promo-lf .lf-artwrap { position:absolute; z-index:7; pointer-events:none; }
 #promo-lf .lf-arta { left:0; top:0; width:26%; height:100%; }
 #promo-lf .lf-artb { left:26%; right:0; bottom:0; height:22%; }
-/* Words above pictures so a large photo never hides the headline. Pictures still sit above the panel colour. */
+/* Pictures above everything in their panel, as asked: nothing paints over a picture. Move the words
+   out from under one with the Words switch in the console if a large photo covers them. */
 #promo-lf .lf-tx { position:absolute; inset:0; z-index:6; display:flex; flex-direction:column; gap:calc(12px * var(--lf-k)); box-sizing:border-box; padding:calc(96px * var(--lf-k)) calc(40px * var(--lf-k)) calc(40px * var(--lf-k)); }
 #promo-lf .lf-bw { display:flex; }
 #promo-lf .lf-hi { margin-top:calc(8px * var(--lf-k)); }
@@ -9378,7 +9379,7 @@ var Pin=(function(){
             var _pp={}; String(c.text_pos||'').split(';').forEach(function(t){ var m=/^([a-z]+):(-?\d+),(-?\d+)$/i.exec(t.trim()); if(m) _pp[m[1]]=[+m[2],+m[3]]; });
             function pp(k,extra){ var v=_pp[k], t=v?('transform:translate('+v[0]+'%,'+v[1]+'%);'):'';
                 return ' data-p="'+k+'" style="'+t+(extra||'')+'"'; }
-            // Panel colour, then pictures (may overflow), then words on top so they stay readable.
+            // Panel colour, then words, then pictures on top so nothing paints over a picture.
             w.innerHTML='<div class="lf-side" style="background:'+S.side+'"></div>'+
                 '<div class="lf-bot" style="background:'+S.bot+'"></div>'+
                 art(c.side_image,c.art_zoom,c.art_x,c.art_y,'lf-arta')+
@@ -9391,7 +9392,7 @@ var Pin=(function(){
                     (c.line?'<div class="lf-l"'+pp('l','font-size:'+pts('l')+'px')+'>'+esc(c.line)+'</div>':'')+
                     (hi?'<div class="lf-hi'+(c.content_layout==='two_col'?' two':'')+'"'+pp('u')+'>'+hi+'</div>':'')))+
                     (qr?qr.replace('<div class="lf-qr">','<div class="lf-qr"'+pp('q')+'>'):'')+'</div>'+
-                '<div class="lf-tx lf-tx2" style="left:26%;right:0;bottom:0;height:22%;color:'+botTx+';flex-direction:row;align-items:center;justify-content:space-between;gap:calc(36px * var(--lf-k));padding:0 calc(48px * var(--lf-k));'+(c.text_x2||c.text_y2?'transform:translate('+c.text_x2+'%,'+c.text_y2+'%);':'')+'">'+
+                '<div class="lf-tx lf-tx2" style="left:26%;right:0;top:auto;bottom:0;height:22%;color:'+botTx+';flex-direction:row;align-items:center;justify-content:space-between;gap:calc(36px * var(--lf-k));padding:0 calc(48px * var(--lf-k));'+(c.text_x2||c.text_y2?'transform:translate('+c.text_x2+'%,'+c.text_y2+'%);':'')+'">'+
                     ((only&&c.bottom_image)?'':(
                     '<div class="lf-ph"'+pp('p')+'>'+(c.label?'<small style="color:'+A+';font-size:'+pts('n')+'px">'+esc(c.label)+'</small>':'')+'<b style="color:'+A+';font-size:'+pts('p')+'px">'+esc(c.phone||'')+'</b></div>'+
                     '<div class="lf-rt"'+pp('e','font-size:'+pts('e')+'px')+'>'+esc(c.email||'')+(c.footer_note?'<br><span style="font-size:'+pts('f')+'px">'+esc(c.footer_note)+'</span>':'')+'</div>'))+'</div>'; }
