@@ -1,6 +1,6 @@
 {
-  "versionCode": 340,
-  "versionName": "3.37.156",
+  "versionCode": 341,
+  "versionName": "3.37.157",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "The large QR card no longer opens over the picture. The banner itself carries the QR code."
+  "notes": "The promo L-frame now shows during movies and series as well as live TV, and the large QR card no longer opens."
 }

@@ -1860,7 +1860,8 @@ public class PlayerActivity extends Activity {
             final int AMB = pmHex(c.optString("accent"), 0xFFFFB020);
             final int INK = pmLight(AMB) ? 0xFF1D1300 : 0xFFF5F5F3, GRAPH = 0xFF17191D;
             String style = c.optString("style", "amber"); boolean onLight = "light".equals(style), plain = !"amber".equals(style);
-            pmIsLf = "l_frame".equals(c.optString("layout_mode", "overlay")) && live;
+            // The same look on live TV, movies and series (asked for on 2026-12-13; it used to be live only).
+            pmIsLf = "l_frame".equals(c.optString("layout_mode", "overlay"));
             final int TXT = onLight ? 0xFF17191D : 0xFFF5F5F3;
             float sc = "s".equals(c.optString("size", "m")) ? 0.84f : ("l".equals(c.optString("size", "m")) ? 1.18f : 1f);
             float rad = dp(Math.max(0, Math.min(40, c.optInt("radius", 18)))) / 2f;
