@@ -1387,7 +1387,7 @@ public class PlayerActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 31 && pipSupported() && !pip) { try { setPictureInPictureParams(pipParams()); } catch (Exception ignored) {} } }
     @Override protected void onResume() { super.onResume(); currentRef = new java.lang.ref.WeakReference<>(this); hideSystemUi(); if (player != null && everPlayed) player.play();
         if (Build.VERSION.SDK_INT >= 31 && pipSupported()) h.postDelayed(() -> { try { if (!finishing) setPictureInPictureParams(pipParams()); } catch (Exception ignored) {} }, 4000); }
-    @Override protected void onDestroy() { pmCloseBig(); if (current() == this) currentRef = null; h.removeCallbacksAndMessages(null); StreamTuning.saveBandwidth(this, meter); unwatchNetwork(); if (player != null) { player.release(); player = null; } super.onDestroy(); }
+    @Override protected void onDestroy() { pmCloseBig(); pmWebDrop(); if (current() == this) currentRef = null; h.removeCallbacksAndMessages(null); StreamTuning.saveBandwidth(this, meter); unwatchNetwork(); if (player != null) { player.release(); player = null; } super.onDestroy(); }
 
     private void hideSystemUi() {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
@@ -1644,6 +1644,11 @@ public class PlayerActivity extends Activity {
     private FrameLayout pmLf; private boolean pmIsLf = false, pmHeld = false; private android.graphics.Bitmap pmQrBm;
     private FrameLayout.LayoutParams pmVideoFull; private long pmPlayed = 0, pmNextAt = 0, pmHideAt = 0; private boolean pmOn = false;
     private String pmBuiltFrom = "";
+    // The L-frame is the shared stage (assets/promo-stage.html, written from promo-stage.js) in a see-through
+    // WebView over the picture: the very drawing the support console previews and the web app shows, so the three
+    // cannot differ. The Java panels further down are kept only for a TV whose WebView will not start.
+    private android.webkit.WebView pmWeb; private boolean pmWebReady = false, pmWebWaiting = false; private int pmWebTries = 0;
+    private int pmAmb = 0xFFFFB020; private boolean pmOnLight = false;
     /** WebView saved new promo settings: rebuild before the next show (no TV restart). */
     public static void requestPromoReload() {
         final PlayerActivity a = current();
@@ -1742,7 +1747,7 @@ public class PlayerActivity extends Activity {
     private void pmLog(String m) { try { getSharedPreferences("byo_ui", MODE_PRIVATE).edit().putString("promo_log", m).apply(); } catch (Exception ignored) {} }
     private void promoTeardown() {
         try {
-            pmCloseBig(); pmOn = false; pmHeld = false;
+            pmCloseBig(); pmOn = false; pmHeld = false; pmWebDrop();
             if (pmLf != null && pmLf.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) pmLf.getParent()).removeView(pmLf);
             if (pmView != null && pmView.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) pmView.getParent()).removeView(pmView);
         } catch (Exception ignored) {}
@@ -1750,6 +1755,48 @@ public class PlayerActivity extends Activity {
         pmSideWrap = null; pmSideTx = null; pmBotTx = null; pmIsLf = false; pmBuiltFrom = "";
         try { h.removeCallbacks(pmTick); } catch (Exception ignored) {}
     }
+    /** The shared L-frame drawing in a see-through layer over the picture. It never takes focus, keys or touches. */
+    private void pmWebBuild(JSONObject c) {
+        pmWebDrop();
+        try {
+            final android.webkit.WebView w = new android.webkit.WebView(this) {
+                @Override public boolean onTouchEvent(MotionEvent e) { return false; }
+                @Override public boolean dispatchTouchEvent(MotionEvent e) { return false; }
+                @Override public boolean dispatchGenericMotionEvent(MotionEvent e) { return false; }
+                @Override public boolean dispatchKeyEvent(KeyEvent e) { return false; }
+            };
+            w.setBackgroundColor(Color.TRANSPARENT);
+            w.setFocusable(false); w.setFocusableInTouchMode(false); w.setClickable(false); w.setLongClickable(false);
+            w.setVerticalScrollBarEnabled(false); w.setHorizontalScrollBarEnabled(false); w.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            w.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            android.webkit.WebSettings st = w.getSettings();
+            st.setJavaScriptEnabled(true); st.setTextZoom(100); st.setSupportZoom(false); st.setBuiltInZoomControls(false);
+            // the settings are plain JSON; the two line-separator characters are legal in JSON but not in a script
+            final String js = "(function(){try{return PromoStageHost.set(" + c.toString().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029") + ");}catch(e){return 'err:'+e;}})()";
+            w.setWebViewClient(new android.webkit.WebViewClient() {
+                @Override public void onPageFinished(final android.webkit.WebView v, String url) {
+                    try { v.evaluateJavascript(js, new android.webkit.ValueCallback<String>() { @Override public void onReceiveValue(String r) {
+                        if (v != pmWeb) return; pmWebReady = r != null && r.contains("ok");
+                        if (!pmWebReady) pmLog("the shared L-frame page answered " + r); } }); } catch (Throwable t) { pmLog("the shared L-frame page could not be filled: " + t); }
+                }
+                @Override public boolean onRenderProcessGone(android.webkit.WebView v, android.webkit.RenderProcessGoneDetail d) {
+                    h.post(new Runnable() { @Override public void run() { if (pmOn && pmIsLf) { try { promoHide(); } catch (Exception ignored) {} } pmWebDrop(); } }); return true; }
+            });
+            // invisible, not gone: it is laid out at full size, so the page knows its size and has its pictures ready
+            w.setAlpha(0f); w.setVisibility(View.INVISIBLE);
+            addContentView(w, new FrameLayout.LayoutParams(-1, -1));
+            pmWeb = w;
+            w.loadUrl("file:///android_asset/promo-stage.html");
+        } catch (Throwable t) { pmWebDrop(); pmLog("shared L-frame view unavailable, using the built-in panels: " + t); }
+    }
+    private void pmWebDrop() {
+        final android.webkit.WebView w = pmWeb; pmWeb = null; pmWebReady = false; pmWebWaiting = false; pmWebTries = 0;
+        if (w == null) return;
+        try { w.animate().cancel(); if (w.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) w.getParent()).removeView(w); } catch (Throwable ignored) {}
+        try { w.stopLoading(); w.setWebViewClient(new android.webkit.WebViewClient()); w.destroy(); } catch (Throwable ignored) {}
+    }
+    /** Whichever layer draws the L-frame on this TV: the shared drawing, or the built-in panels if that could not start. */
+    private View pmLfLayer() { return pmWeb != null ? pmWeb : pmLf; }
     /** If support saved a new look, rebuild from prefs while the banner is not on screen. Keeps the play timer. */
     private void promoEnsureLatest() {
         try {
@@ -1811,7 +1858,7 @@ public class PlayerActivity extends Activity {
                 if ("left".equals(c.optString("qr_position", "right"))) pmView.addView(qw, 0, new LinearLayout.LayoutParams(-2, -1)); else pmView.addView(qw, new LinearLayout.LayoutParams(-2, -1)); }
             pmView.setVisibility(View.GONE);
             pmQrBm = c.optBoolean("qr_enabled", false) ? pmQr(c.optString("qr_m", ""), dp(190)) : null;
-            if (pmIsLf) { pmCfg = c; pmBuildLf(c, AMB, onLight); pmNextAfter(c); return; }
+            if (pmIsLf) { pmCfg = c; pmAmb = AMB; pmOnLight = onLight; pmWebBuild(c); if (pmWeb == null) pmBuildLf(c, AMB, onLight); pmNextAfter(c); return; }
             boolean atTop = "top".equals(c.optString("position", "bottom")); pmTop = atTop;
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, Math.round(dp(68) * sc), atTop ? Gravity.TOP : Gravity.BOTTOM);
             lp.setMargins(dp(48), atTop ? dp(27) : 0, dp(48), atTop ? 0 : dp(27));
@@ -2046,7 +2093,7 @@ public class PlayerActivity extends Activity {
         pmWordShift(side, c.optInt("text_x", 0), c.optInt("text_y", 0), Math.round(scW * 0.26f), scH);
         pmWordShift(bot, c.optInt("text_x2", 0), c.optInt("text_y2", 0), scW - Math.round(scW * 0.26f), Math.round(scH * 0.22f));
         // each piece of writing where it was put
-        String tp = c.optString("text_pos", "");
+        String tp = c.optString("text_pos", ""); if (!(";" + tp).contains(";v:2,")) tp = "";   // nudges saved the old way are not a share of the panel
         int sw = Math.round(scW * 0.26f), bw = scW - sw, bh = Math.round(scH * 0.22f);
         pmPiece(lfb, "b", tp, sw, scH); pmPiece(hd, "h", tp, sw, scH); pmPiece(ln, "l", tp, sw, scH);
         pmPiece(bulletBox, "u", tp, sw, scH); pmPiece(qrBox, "q", tp, sw, scH);
@@ -2100,8 +2147,13 @@ public class PlayerActivity extends Activity {
             final View parent = (View) view.getParent(); if (parent == null) return;
             final int W = parent.getWidth(), H = parent.getHeight(); if (W <= 0 || H <= 0) return;
             FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, -1);
-            if (small) { p = new FrameLayout.LayoutParams(Math.round(W * 0.74f), Math.round(H * 0.78f));
+            if (small && pmWeb == null) { p = new FrameLayout.LayoutParams(Math.round(W * 0.74f), Math.round(H * 0.78f));
                 p.leftMargin = Math.round(W * 0.26f); p.topMargin = 0; }
+            else if (small) {
+                // the stage is 1920 by 1080, kept in shape and centred; its picture window starts 499 across and is 842 tall
+                float sc = Math.min(W / 1920f, H / 1080f); int ox = Math.round((W - 1920f * sc) / 2f), oy = Math.round((H - 1080f * sc) / 2f);
+                int l = (int) Math.floor(ox + 499f * sc), t = oy, r = Math.min(W, (int) Math.ceil(ox + 1920f * sc)), b = Math.min(H, (int) Math.ceil(oy + 842f * sc));
+                p = new FrameLayout.LayoutParams(Math.max(1, r - l), Math.max(1, b - t)); p.leftMargin = l; p.topMargin = t; }
             p.gravity = Gravity.TOP | Gravity.START;
             view.setLayoutParams(p);
         } catch (Exception ignored) {}
@@ -2131,17 +2183,32 @@ public class PlayerActivity extends Activity {
     private boolean pmBusy() { return (lookC && cShown()) || (!lookC && view != null && view.isControllerFullyVisible()) || epPanelShowing() || upNextShowing() || unavailableShown || inPip; }
     private int pmShown = 0;
     private void promoShow() {
-        if (pmIsLf ? pmLf == null : pmView == null) return;
+        if (pmIsLf) {
+            // The shared drawing is loaded when the player opens, minutes before it is needed. If it is somehow not
+            // ready yet, wait up to three seconds, then give up on it and draw the built-in panels instead.
+            if (pmWeb != null && !pmWebReady) {
+                if (pmWebTries < 15) { pmWebTries++;
+                    if (!pmWebWaiting) { pmWebWaiting = true; h.postDelayed(new Runnable() { @Override public void run() { pmWebWaiting = false; if (!pmOn && pmIsLf && pmCfg != null) promoShow(); } }, 200); }
+                    return; }
+                pmLog("the shared L-frame page did not come up, using the built-in panels"); pmWebDrop();
+            }
+            if (pmWeb == null && pmLf == null && pmCfg != null) pmBuildLf(pmCfg, pmAmb, pmOnLight);
+            if (pmLfLayer() == null) return;
+        } else if (pmView == null) return;
         pmOn = true; pmShown++; pmCapAdd();
-        pmLog("shown " + pmShown + (pmShown == 1 ? " time" : " times") + ", last after " + pmPlayed + " s of playing" + (pmIsLf ? " (L-frame)" : ""));
+        pmLog("shown " + pmShown + (pmShown == 1 ? " time" : " times") + ", last after " + pmPlayed + " s of playing" + (pmIsLf ? (pmWeb != null ? " (L-frame, shared drawing)" : " (L-frame, built-in panels)") : ""));
         pmHideAt = pmPlayed + Math.max(5, pmCfg.optInt("show_sec", 12));
-        if (pmIsLf) { pmLfFit(); pmBackdrop(pmBack(pmCfg)); pmLf.setAlpha(0f); pmLf.setVisibility(View.VISIBLE); pmLf.animate().alpha(1f).setDuration(300).start();
-            h.postDelayed(new Runnable() { @Override public void run() { pmVideo(true); } }, 60); return; }
+        if (pmIsLf) { final View lay = pmLfLayer(); if (lay == pmLf) pmLfFit(); pmBackdrop(pmBack(pmCfg));
+            // make sure the drawing is fitted to the screen as it is right now
+            if (pmWeb != null) { try { pmWeb.evaluateJavascript("try{PromoStageHost.redraw()}catch(e){}", null); } catch (Throwable ignored) {} }
+            lay.animate().cancel(); lay.setAlpha(0f); lay.setVisibility(View.VISIBLE); lay.animate().alpha(1f).setDuration(300).start();
+            h.postDelayed(new Runnable() { @Override public void run() { if (pmOn) pmVideo(true); } }, 60); return; }
         pmView.setAlpha(0f); pmView.setTranslationY(pmTop ? -dp(40) : dp(40)); pmView.setVisibility(View.VISIBLE); pmView.animate().alpha(1f).translationY(0).setDuration(450).start();
         try { if (view != null && view.getSubtitleView() != null) view.getSubtitleView().setBottomPaddingFraction(0.2f); } catch (Exception ignored) {} }
     private void promoHide() {
         if (pmIsLf) { pmOn = false; pmHeld = false; pmNextAt = pmPlayed + Math.max(1, pmCfg.optInt("every_min", 20)) * 60L;
-            if (pmLf != null) pmLf.animate().alpha(0f).setDuration(260).withEndAction(new Runnable() { @Override public void run() { if (!pmOn && pmLf != null) pmLf.setVisibility(View.GONE); } }).start();
+            final View lay = pmLfLayer();
+            if (lay != null) lay.animate().alpha(0f).setDuration(260).withEndAction(new Runnable() { @Override public void run() { if (!pmOn) lay.setVisibility(lay instanceof android.webkit.WebView ? View.INVISIBLE : View.GONE); } }).start();
             pmVideo(false); h.postDelayed(new Runnable() { @Override public void run() { if (!pmOn) pmBackdrop(0xFF000000); } }, 320); return; }
         if (pmView == null) return; pmOn = false; pmHeld = false; pmNextAt = pmPlayed + Math.max(1, pmCfg.optInt("every_min", 20)) * 60L;
         pmView.animate().alpha(0f).translationY(pmTop ? -dp(40) : dp(40)).setDuration(350).withEndAction(() -> { if (!pmOn && pmView != null) pmView.setVisibility(View.GONE); }).start();
