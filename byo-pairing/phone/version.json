@@ -1,6 +1,6 @@
 {
-  "versionCode": 334,
-  "versionName": "3.37.150",
+  "versionCode": 335,
+  "versionName": "3.37.151",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "The promo L-frame is now one drawing shared by the TV, the phone and the support console preview, so what you arrange in the console is what shows on screen."
+  "notes": "A Save in the support console now reaches a TV that is playing live within about 20 seconds, and Show on that TV works while the full-screen player is up."
 }

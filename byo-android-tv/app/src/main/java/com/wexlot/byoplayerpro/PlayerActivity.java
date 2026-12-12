@@ -887,6 +887,8 @@ public class PlayerActivity extends Activity {
     //      OK on the remote switches to the match channel; BACK or a few seconds hides it.
     private static java.lang.ref.WeakReference<PlayerActivity> currentRef;
     public static PlayerActivity current() { return currentRef == null ? null : currentRef.get(); }
+    /** True while this player is the screen in front. */
+    public static boolean isOpen() { return current() != null; }
     private FrameLayout rootLayout;
     private LinearLayout alertBox;
     private String alertUrl, alertTitle;
@@ -1649,6 +1651,17 @@ public class PlayerActivity extends Activity {
     // cannot differ. The Java panels further down are kept only for a TV whose WebView will not start.
     private android.webkit.WebView pmWeb; private boolean pmWebReady = false, pmWebWaiting = false; private int pmWebTries = 0;
     private int pmAmb = 0xFFFFB020; private boolean pmOnLight = false;
+    /** Support pressed "Show on that TV": take the newest settings and put the banner up now, today's limit aside. */
+    public static void requestPromoShow() {
+        final PlayerActivity a = current();
+        if (a == null) return;
+        a.h.post(new Runnable() { @Override public void run() { try {
+            a.promoEnsureLatest();
+            if (a.pmCfg == null || a.pmOn || a.pmHeld) return;
+            a.pmForce = true; a.pmNextAt = a.pmPlayed;     // due now: the next tick puts it up, as long as the picture is playing
+        } catch (Exception ignored) {} } });
+    }
+    private boolean pmForce = false; private int pmPoke = 0;
     /** WebView saved new promo settings: rebuild before the next show (no TV restart). */
     public static void requestPromoReload() {
         final PlayerActivity a = current();
@@ -1771,8 +1784,7 @@ public class PlayerActivity extends Activity {
             w.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
             android.webkit.WebSettings st = w.getSettings();
             st.setJavaScriptEnabled(true); st.setTextZoom(100); st.setSupportZoom(false); st.setBuiltInZoomControls(false);
-            // the settings are plain JSON; the two line-separator characters are legal in JSON but not in a script
-            final String js = "(function(){try{return PromoStageHost.set(" + c.toString().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029") + ");}catch(e){return 'err:'+e;}})()";
+            final String js = pmSetJs(c);
             w.setWebViewClient(new android.webkit.WebViewClient() {
                 @Override public void onPageFinished(final android.webkit.WebView v, String url) {
                     try { v.evaluateJavascript(js, new android.webkit.ValueCallback<String>() { @Override public void onReceiveValue(String r) {
@@ -1789,6 +1801,25 @@ public class PlayerActivity extends Activity {
             w.loadUrl("file:///android_asset/promo-stage.html");
         } catch (Throwable t) { pmWebDrop(); pmLog("shared L-frame view unavailable, using the built-in panels: " + t); }
     }
+    /** The script line that hands the settings to the shared drawing. They are plain JSON; the two line-separator
+        characters are legal in JSON but not in a script, so they are written out. */
+    private static String pmSetJs(JSONObject c) {
+        return "(function(){try{return PromoStageHost.set(" + c.toString().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029") + ");}catch(e){return 'err:'+e;}})()";
+    }
+    /** New settings arrived while the L-frame is on screen: redraw it where it stands instead of waiting for the next
+        showing. Only when it is still an L-frame for this TV; anything else is picked up once the banner has gone. */
+    private boolean pmLiveSwap(String js) {
+        try {
+            if (!pmOn || pmHeld || !pmIsLf || pmWeb == null || !pmWebReady || js == null || js.isEmpty()) return false;
+            JSONObject c = new JSONObject(js);
+            if (!c.optBoolean("show", false) || c.optString("headline").isEmpty() || !"l_frame".equals(c.optString("layout_mode", "overlay"))) return false;
+            pmWeb.evaluateJavascript(pmSetJs(c), null);
+            pmCfg = c; pmBuiltFrom = js; pmBackdrop(pmBack(c));
+            pmQrBm = c.optBoolean("qr_enabled", false) ? pmQr(c.optString("qr_m", ""), dp(190)) : null;
+            pmLog("new look from support drawn straight away");
+            return true;
+        } catch (Exception e) { return false; }
+    }
     private void pmWebDrop() {
         final android.webkit.WebView w = pmWeb; pmWeb = null; pmWebReady = false; pmWebWaiting = false; pmWebTries = 0;
         if (w == null) return;
@@ -1800,9 +1831,10 @@ public class PlayerActivity extends Activity {
     /** If support saved a new look, rebuild from prefs while the banner is not on screen. Keeps the play timer. */
     private void promoEnsureLatest() {
         try {
-            if (pmOn || pmHeld) return;
             String js = getSharedPreferences("byo_ui", MODE_PRIVATE).getString("promo", ""); if (js == null) js = "";
             if (js.equals(pmBuiltFrom)) return;
+            // the banner is on screen right now: redraw it in place if that is possible, otherwise wait until it has gone
+            if (pmOn || pmHeld) { pmLiveSwap(js); return; }
             long keptPlayed = pmPlayed, keptNext = pmNextAt, keptShown = pmShown;
             promoTeardown();
             promoInit();
@@ -2216,6 +2248,9 @@ public class PlayerActivity extends Activity {
     private final Runnable pmTick = new Runnable() { @Override public void run() {
         if (finishing) return; h.postDelayed(this, 1000);
         try {
+            // Every 20 seconds of live TV, have the app page behind this player check in with support, so a Save or
+            // "Show on that TV" in the console gets here even if Android is slowing the hidden page's own timer.
+            if (live && (++pmPoke % 20) == 0) MainActivity.pagePoke("try{window.__byoQuick&&window.__byoQuick()}catch(e){}");
             if (!pmOn && !pmHeld) promoEnsureLatest();
             if (pmCfg == null) return;
             boolean playing = player != null && player.isPlaying(), busy = pmBusy();
@@ -2223,7 +2258,7 @@ public class PlayerActivity extends Activity {
             if (!playing) return; pmPlayed++;
             if (pmPlayed == pmNextAt && busy) pmLog("due at " + pmPlayed + " s but the on-screen panels were open");
             if (pmPlayed == pmNextAt && pmCapHit()) pmLog("due at " + pmPlayed + " s but today's limit was reached");
-            if (pmPlayed >= pmNextAt && !busy && !pmCapHit()) promoShow();
+            if (pmPlayed >= pmNextAt && !busy && (pmForce || !pmCapHit())) { pmForce = false; promoShow(); }
         } catch (Exception ignored) {} } };
 
     private int dp(int v) { return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics())); }

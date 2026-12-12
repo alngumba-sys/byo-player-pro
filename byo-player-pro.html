@@ -9512,7 +9512,10 @@ var Pin=(function(){
         function capReached(){ var c=cfg; return !!(c&&c.max_per_day>0&&capCount(false)>=c.max_per_day); }
         // The Android player needs the settings too, and whether this TV should show it at all. Its L-frame is the same PromoStage drawing (promo-stage.html); only its overlay bar is drawn natively.
         function push(){ cfg=read(); try{ if(cfg.layout_mode==='l_frame'&&window.PromoStage) PromoStage.warm(document); }catch(_w){} try{ if(window.ByoAndroid&&ByoAndroid.setPromo){ var o={}, k; for(k in cfg) o[k]=cfg[k]; o.show=allowed(cfg); o.brand=(Store.theme&&Store.theme.appName)||'BYO Player'; o.qr_m=(cfg.qr_enabled&&cfg.qr_url)?qrMatrix(cfg.qr_url):''; ByoAndroid.setPromo(JSON.stringify(o)); } }catch(_e){} }
-        function fetchNow(){ try{ if(!Supa||!Supa.configured()) return; Supa.rpc('byo_promo_config',{},function(err,res){ if(err||!res||typeof res!=='object'||!res.headline) return; try{ localStorage.setItem('byo_promo',JSON.stringify(res)); }catch(_e){} push(); }); }catch(_e){} }
+        function fetchNow(done){ var fin=function(){ if(typeof done==='function'){ var d=done; done=null; try{ d(); }catch(_d){} } };
+            try{ if(!Supa||!Supa.configured()){ fin(); return; }
+                Supa.rpc('byo_promo_config',{},function(err,res){ if(!(err||!res||typeof res!=='object'||!res.headline)){ try{ localStorage.setItem('byo_promo',JSON.stringify(res)); }catch(_e){} push(); } fin(); });
+            }catch(_e){ fin(); } }
         function ensure(){ if(el&&el.parentNode) return el; var vp=$('view-player'); if(!vp) return null; el=document.createElement('div'); el.id='promo-bar'; el.setAttribute('aria-hidden','true'); vp.appendChild(el); return el; }
         // The look set in the support console: style, accent, corners, border, position and size.
         // QR as a matrix the TV player can draw too: "size:rowbits|rowbits|..."
@@ -9600,13 +9603,14 @@ var Pin=(function(){
                 if(played>=nextAt&&!busy&&!capReached()){ show(); }
             }catch(_e){} }
         // Flags are read every ~20 s. promo_rev changes when support Saves; promo_preview is "Show on that TV".
-        var seenPrev=0, seenRev='';
+        var seenPrev=-1, seenRev='';
         function fromFlags(f){ try{
                 var rev=String((f&&f.promo_rev)||'');
                 if(rev&&rev!==seenRev){ var first=!seenRev; seenRev=rev; if(!first) fetchNow(); }
-                var t=+(f&&f.promo_preview)||0; if(!t) return;
-                if(!seenPrev){ seenPrev=t; return; }
-                if(t>seenPrev){ seenPrev=t; fetchNow(); setTimeout(preview,900); }
+                var t=+(f&&f.promo_preview)||0;
+                if(seenPrev<0){ seenPrev=t; return; }   // the first reading after start-up only notes where things stand, so an old press is not replayed
+                if(t>seenPrev){ seenPrev=t; var fired=false, go=function(){ if(fired) return; fired=true; preview(); };
+                    fetchNow(go); setTimeout(go,3000); }   // show it once the newest look is in, or after three seconds whatever happens
             }catch(_e){} }
         // Back closes it at once; OK holds it open with a bigger QR card until Back.
         function big(){ try{ var st=$('stage')||document.body; var o=document.createElement('div'); o.id='promo-big';
@@ -9625,6 +9629,8 @@ var Pin=(function(){
             try{ document.addEventListener('keydown',function(ev){ if(onKey(ev)){ ev.preventDefault(); ev.stopPropagation(); } },true); }catch(_e){} }
         // Settings > About > Promo banner > Show it now: the same bar, over whatever is on screen, for its set seconds.
         function preview(){ try{ cfg=read();
+                // On Android the full-screen player is a screen of its own in front of this page: ask it to put the banner up.
+                try{ if(window.ByoAndroid&&ByoAndroid.promoShowNow&&ByoAndroid.playerOpen&&ByoAndroid.playerOpen()){ ByoAndroid.promoShowNow(); return; } }catch(_n){}
                 prev=true;
                 if(isLf()&&$('view-player')&&$('view-player').classList.contains('active-view')){ if(lfShow()){ setTimeout(function(){ lfHide(); prev=false; }, Math.max(3,cfg.show_sec)*1000); return; } }
                 var st=$('stage')||document.body; var old=document.getElementById('promo-bar'); if(old&&old.parentNode) old.parentNode.removeChild(old);

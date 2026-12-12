@@ -84,9 +84,14 @@
                 onFlags(res); }); }
         var checkT=null;
         // Quick access check (enable / disable from the console shows within ~20 s)
-        function quick(){ var k=devKey(); if(!k||typeof Supa==='undefined'||document.hidden) return;
+        function quick(){ var k=devKey(); if(!k||typeof Supa==='undefined') return;
+            // asked for by this page's timer and, on Android, by the player as well: once per 15 seconds is enough
+            var now=Date.now(); if(quick._t&&now-quick._t<15000) return; quick._t=now;
+            // A hidden page stops asking, except while the Android full-screen player is in front of it: that is exactly
+            // when a Save or "Show on that TV" from the support console has to get through.
+            if(document.hidden){ var nat=false; try{ nat=!!(window.ByoAndroid&&ByoAndroid.playerOpen&&ByoAndroid.playerOpen()); }catch(_n){} if(!nat) return; }
             Supa.rpc('byo_device_flags',{ p_device_key:k },function(err,res){ if(!err) onFlags(res); }); }
-        var quickT=null;
+        var quickT=null; try{ window.__byoQuick=quick; }catch(_q){}   // the Android player also asks for this check itself, in case the hidden page's own timer is being slowed down
         function bootFlags(){ applyFlags(flags()); checkin(); if(!checkT) checkT=setInterval(checkin, 15*60000); if(!quickT) quickT=setInterval(quick, 20000);
             document.addEventListener('visibilitychange',function(){ if(!document.hidden) checkin(); }); }
 

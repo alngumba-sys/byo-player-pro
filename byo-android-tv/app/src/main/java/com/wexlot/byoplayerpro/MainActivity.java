@@ -48,6 +48,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        selfRef = new java.lang.ref.WeakReference<>(this);
 
         // Keep the screen on while the app (a media player) is in the foreground.
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -175,6 +176,16 @@ public class MainActivity extends Activity {
             } catch (Throwable ignored) {}
             if (prev != null) prev.uncaughtException(t, e);
         }
+    }
+    private static java.lang.ref.WeakReference<MainActivity> selfRef;
+    /** Run one line of script in the app page from another screen (the full-screen player). The page's own timers can
+        be slowed down by Android while it is hidden; this is how the player makes sure it still checks in with support.
+        Does nothing while the page is deliberately frozen for a movie. */
+    static void pagePoke(final String js) {
+        try { final MainActivity m = selfRef == null ? null : selfRef.get(); if (m == null) return;
+            m.runOnUiThread(new Runnable() { @Override public void run() {
+                try { if (m.webView != null && !m.timersPaused && !m.rebuildPending) m.webView.evaluateJavascript(js, null); } catch (Throwable ignored) {} } });
+        } catch (Throwable ignored) {}
     }
     static void noteIssue(android.content.Context c, String msg) {
         try {
@@ -361,6 +372,10 @@ public class MainActivity extends Activity {
                 try { getSharedPreferences("byo_ui", MODE_PRIVATE).edit().putString("promo", v == null ? "" : v).apply(); } catch (Exception ignored) {}
                 try { PlayerActivity.requestPromoReload(); } catch (Exception ignored) {}
             }
+            /** True while the full-screen player is in front. This page is hidden then, but it must keep hearing from the support console. */
+            @android.webkit.JavascriptInterface public boolean playerOpen() { try { return PlayerActivity.isOpen(); } catch (Exception e) { return false; } }
+            /** "Show on that TV" from the support console, while the full-screen player is in front. */
+            @android.webkit.JavascriptInterface public void promoShowNow() { try { PlayerActivity.requestPromoShow(); } catch (Exception ignored) {} }
             @android.webkit.JavascriptInterface public void setLook(String v) { try { getSharedPreferences("byo_ui", MODE_PRIVATE).edit().putString("look", v == null ? "" : v).apply(); } catch (Exception ignored) {} }
             @android.webkit.JavascriptInterface public void hotelSetTvKey(String tvKey) {
                 try { String k = tvKey == null ? "" : tvKey.replaceAll("[^A-Za-z0-9]", "");
