@@ -1,6 +1,6 @@
 {
-  "versionCode": 339,
-  "versionName": "3.37.155",
+  "versionCode": 340,
+  "versionName": "3.37.156",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Fixes the strip pictures, the column colour and the line colours not reaching the TV."
+  "notes": "The large QR card no longer opens over the picture. The banner itself carries the QR code."
 }

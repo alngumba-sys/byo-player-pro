@@ -2030,8 +2030,8 @@ public class PlayerActivity extends Activity {
         if (!pmOn && !pmHeld) return false;
         int kc = e.getKeyCode(); boolean up = e.getAction() == KeyEvent.ACTION_UP;
         if (kc == KeyEvent.KEYCODE_BACK || kc == KeyEvent.KEYCODE_ESCAPE) { if (up) { pmCloseBig(); promoHide(); } return true; }
-        if ((kc == KeyEvent.KEYCODE_DPAD_CENTER || kc == KeyEvent.KEYCODE_ENTER) && pmQrBm != null) {
-            if (up) { if (pmHeld) { pmCloseBig(); promoHide(); } else pmOpenBig(); } return true; }
+        // OK is left to the player. The bigger QR card it used to open is never shown any more (asked for on
+        // 2026-12-12): the banner itself carries the QR code.
         return false;
     }
     /** L-frame: a column on the left and a strip along the bottom; the picture shrinks into the top right. */

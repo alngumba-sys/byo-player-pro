@@ -9642,7 +9642,8 @@ var Pin=(function(){
                 if(t>seenPrev){ seenPrev=t; var fired=false, go=function(){ if(fired) return; fired=true; preview(); };
                     fetchNow(go); setTimeout(go,3000); }   // show it once the newest look is in, or after three seconds whatever happens
             }catch(_e){} }
-        // Back closes it at once; OK holds it open with a bigger QR card until Back.
+        // Back closes it at once. The bigger QR card that OK used to open is never shown any more (asked for on
+        // 2026-12-12): the banner itself carries the QR code. big() stays only so nothing else has to change.
         function big(){ try{ var st=$('stage')||document.body; var o=document.createElement('div'); o.id='promo-big';
                 var sv=(cfg.qr_enabled&&cfg.qr_url)?qrSvg(cfg.qr_url,300):'';
                 o.innerHTML='<div class="pb-card"><div class="pb-h">'+esc(cfg.headline||'')+'</div>'+(cfg.line?'<div class="pb-l">'+esc(cfg.line)+'</div>':'')+
@@ -9653,7 +9654,6 @@ var Pin=(function(){
         function onKey(ev){ try{ if(!on&&!held&&!prev) return false; var k=ev.keyCode;
                 var _vp=$('view-player'), inPlayer=!!(_vp&&_vp.classList.contains('active-view'));
                 if(k===27||k===8||k===461||k===10009){ if(held) closeBig(); if(prev){ prev=false; lfHide(); var pb=document.getElementById('promo-bar'); if(pb&&pb.classList.contains('pm-prev')&&pb.parentNode) pb.parentNode.removeChild(pb); el=null; } if(on) hide(); return true; }
-                if((k===13||k===32)&&!held&&inPlayer&&(cfg.qr_enabled&&cfg.qr_url)){ big(); return true; }
             }catch(_e){} return false; }
         function start(){ push(); reset(); setInterval(tick,1000); setTimeout(fetchNow,6000); setInterval(fetchNow,90e3);
             try{ document.addEventListener('keydown',function(ev){ if(onKey(ev)){ ev.preventDefault(); ev.stopPropagation(); } },true); }catch(_e){} }
