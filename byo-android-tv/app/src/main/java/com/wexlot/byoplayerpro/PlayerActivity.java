@@ -2027,11 +2027,15 @@ public class PlayerActivity extends Activity {
     private void pmBuildLf(JSONObject c, int AMB, boolean onLight) {
         int ink = pmLight(AMB) ? 0xFF1D1300 : 0xFFF5F5F3;
         boolean amber = "amber".equals(c.optString("style", "amber"));
-        int sideBg = onLight ? 0xFFF5F5F3 : (amber ? AMB : 0xFF101215);
-        int sideTx;
+        int sideBg = pmHex(c.optString("side_colour", ""), onLight ? 0xFFF5F5F3 : (amber ? AMB : 0xFF101215));
         int botBg = pmSec(c, onLight);
-        sideTx = pmTx(c, sideBg);
-        int botTx = pmTx(c, botBg);
+        // An arm set to "picture" is not painted, so its words sit on the backdrop and an automatic
+        // text colour has to be read from that instead.
+        boolean sidePic = "picture".equals(c.optString("side_fill", "colour"));
+        boolean botPic = "picture".equals(c.optString("bottom_fill", "colour"));
+        int sideUnder = sidePic ? pmBack(c) : sideBg, botUnder = botPic ? pmBack(c) : botBg;
+        int sideTx = pmTx(c, sideUnder);
+        int botTx = pmTx(c, botUnder);
         boolean secSet = c.optString("secondary", "").matches("#[0-9a-fA-F]{6}");
         String clay = c.optString("content_layout", "bullets");
         // Same Small/Medium/Large scale as the overlay and the console preview.
@@ -2048,14 +2052,14 @@ public class PlayerActivity extends Activity {
         boolean artOnly = "only".equals(c.optString("image_mode", "background"));
         boolean contain = "contain".equals(c.optString("image_fit", "cover"));
         String sImg = c.optString("side_image", ""), bImg = c.optString("bottom_image", "");
-        final FrameLayout sideWrap = new FrameLayout(this); sideWrap.setBackgroundColor(sideBg);
+        final FrameLayout sideWrap = new FrameLayout(this); sideWrap.setBackgroundColor(sidePic ? 0x00000000 : sideBg);
         pmSideWrap = sideWrap;
         final LinearLayout side = new LinearLayout(this); side.setOrientation(LinearLayout.VERTICAL);
         side.setPadding(Math.round(40 * sk * u), Math.round(96 * sk * u), Math.round(40 * sk * u), Math.round(40 * sk * u));
         boolean sideText = !(artOnly && !sImg.isEmpty());
         TextView lfb = null, hd = null, ln = null; LinearLayout bulletBox = null;
         if (sideText) {
-        lfb = pmBadge(c, AMB, pmSz(c, "b", 19f, sk) * u, sideBg);
+        lfb = pmBadge(c, AMB, pmSz(c, "b", 19f, sk) * u, sideUnder);
         if (lfb != null) { LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(-2, -2); lp2.bottomMargin = Math.round(14 * sk * u); side.addView(lfb, lp2); }
         hd = pmText(c.optString("headline"), pmSz(c, "h", 40f, sk) * u, sideTx, true); hd.setSingleLine(false); hd.setMaxLines(4); side.addView(hd, cLpPx(-1, -2, 0, 0, 0, 0, Math.round(12 * sk * u)));
         if (!c.optString("line").isEmpty()) { ln = pmText(c.optString("line"), pmSz(c, "l", 22f, sk) * u, sideTx, false); ln.setSingleLine(false); ln.setMaxLines(4); side.addView(ln, cLpPx(-1, -2, 0, 0, 0, 0, Math.round(12 * sk * u))); }
@@ -2090,7 +2094,7 @@ public class PlayerActivity extends Activity {
         // Panel colour only — words are added after the pictures so they stay on top.
         pmLf.addView(sideWrap, new FrameLayout.LayoutParams(Math.round(scW * 0.26f), -1, Gravity.START));
 
-        final FrameLayout botWrap = new FrameLayout(this); botWrap.setBackgroundColor(botBg);
+        final FrameLayout botWrap = new FrameLayout(this); botWrap.setBackgroundColor(botPic ? 0x00000000 : botBg);
         LinearLayout bot = new LinearLayout(this); bot.setOrientation(LinearLayout.HORIZONTAL); bot.setGravity(Gravity.CENTER_VERTICAL);
         bot.setPadding(Math.round(48 * sk * u), 0, Math.round(48 * sk * u), 0);
         boolean botText = !(artOnly && !bImg.isEmpty());
@@ -2108,12 +2112,7 @@ public class PlayerActivity extends Activity {
         }
         FrameLayout.LayoutParams bLp = new FrameLayout.LayoutParams(-1, Math.round(scH * 0.22f), Gravity.BOTTOM);
         bLp.leftMargin = Math.round(scW * 0.26f); pmLf.addView(botWrap, bLp);
-        // Words next, over the panel colour.
-        pmSideTx = side; pmBotTx = bot;
-        pmLf.addView(side, new FrameLayout.LayoutParams(Math.round(scW * 0.26f), -1, Gravity.START));
-        FrameLayout.LayoutParams botTxLp = new FrameLayout.LayoutParams(-1, Math.round(scH * 0.22f), Gravity.BOTTOM);
-        botTxLp.leftMargin = Math.round(scW * 0.26f); pmLf.addView(bot, botTxLp);
-        // Pictures last, so nothing paints over a picture. They may run past the panel edge.
+        // Pictures next, over the panel colour. They may run past the panel edge.
         float dim = pmDim(c);
         if (!sImg.isEmpty()) {
             FrameLayout.LayoutParams ra = new FrameLayout.LayoutParams(Math.round(scW * 0.26f), -1, Gravity.START | Gravity.TOP);
@@ -2122,6 +2121,11 @@ public class PlayerActivity extends Activity {
             FrameLayout.LayoutParams rb = new FrameLayout.LayoutParams(-1, Math.round(scH * 0.22f), Gravity.BOTTOM);
             rb.leftMargin = Math.round(scW * 0.26f);
             pmArtB = pmArtAdd(false, rb, bImg, dim, c.optInt("art_zoom2", 100), c.optInt("art_x2", 0), c.optInt("art_y2", 0)); }
+        // Words and the QR code last of all, so a picture never covers them.
+        pmSideTx = side; pmBotTx = bot;
+        pmLf.addView(side, new FrameLayout.LayoutParams(Math.round(scW * 0.26f), -1, Gravity.START));
+        FrameLayout.LayoutParams botTxLp = new FrameLayout.LayoutParams(-1, Math.round(scH * 0.22f), Gravity.BOTTOM);
+        botTxLp.leftMargin = Math.round(scW * 0.26f); pmLf.addView(bot, botTxLp);
         pmWordShift(side, c.optInt("text_x", 0), c.optInt("text_y", 0), Math.round(scW * 0.26f), scH);
         pmWordShift(bot, c.optInt("text_x2", 0), c.optInt("text_y2", 0), scW - Math.round(scW * 0.26f), Math.round(scH * 0.22f));
         // each piece of writing where it was put

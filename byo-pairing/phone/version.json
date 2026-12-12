@@ -1,6 +1,6 @@
 {
-  "versionCode": 335,
-  "versionName": "3.37.151",
+  "versionCode": 336,
+  "versionName": "3.37.152",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "A Save in the support console now reaches a TV that is playing live within about 20 seconds, and Show on that TV works while the full-screen player is up."
+  "notes": "Each arm of the promo L-frame can be a colour of its own or left to its picture, and the words and QR code now sit above the pictures."
 }

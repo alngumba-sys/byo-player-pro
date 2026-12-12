@@ -382,7 +382,7 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
 .swt{ flex:1; display:flex; flex-direction:column; gap:5px; align-items:stretch; padding:7px; border-radius:10px; background:var(--row); border:1px solid var(--line); min-width:0; }
 .swbx{ display:block; position:relative; height:30px; border-radius:7px; border:1px solid var(--inl); overflow:hidden; cursor:pointer; }
 .swbx input[type=color]{ position:absolute; inset:0; width:100%; height:100%; border:0; padding:0; opacity:0; cursor:pointer; }
-.swlb{ font-size:10px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; }
+.swlb{ font-size:10px; color:var(--muted); line-height:1.3; text-align:center; }
 .pmt2 .pmh-on{ min-width:0 !important; width:86px !important; height:26px; }
 .pmod .dfoot{ justify-content:flex-end; }
 .pmod .dfoot .msg{ flex:1 1 auto; margin-right:auto; }
@@ -397,7 +397,7 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
 #stale{ position:fixed; left:50%; top:10px; transform:translateX(-50%); z-index:100000; display:none; align-items:center; gap:12px; max-width:min(760px,94vw); padding:9px 10px 9px 16px; border-radius:12px; background:#ffb020; color:#1d1300; font-weight:700; font-size:13px; line-height:1.35; box-shadow:0 10px 40px rgba(0,0,0,.55); }
 #stale.on{ display:flex; }
 #stale button{ flex:0 0 auto; border:0; border-radius:8px; padding:7px 14px; background:#1d1300; color:#ffb020; font:inherit; font-weight:800; cursor:pointer; }
-.swa{ border:0; background:transparent; color:var(--acc); font-size:10px; cursor:pointer; padding:0; text-decoration:underline; }
+.swa{ display:block; width:100%; margin:1px 0 0; border:0; background:transparent; color:var(--acc); font-size:10px; cursor:pointer; padding:0; text-decoration:underline; }
 .upt{ display:flex; align-items:center; gap:9px; padding:8px; border-radius:10px; background:var(--row); border:1px solid var(--line); }
 .upt.empty{ background:#0a1322; border-style:dashed; border-color:var(--inl); }
 .upt.over{ border-color:var(--acc); }
@@ -793,10 +793,20 @@ table.rec th{ color:var(--faint); font-weight:700; font-size:11px; text-transfor
       <div class="lbl">Colours</div>
       <div class="pmr">
         <div class="swt"><label class="swbx" id="sw-acc"><input type="color" id="pm-accent" value="#ffb020"></label><span class="swlb">Accent</span></div>
+        <div class="swt pm-lf"><label class="swbx" id="sw-side"><input type="color" id="pm-sidep"></label><span class="swlb">Column <button type="button" class="swa" data-auto="pm-sidec">auto</button></span><input class="inp hidden" id="pm-sidec" maxlength="7"></div>
         <div class="swt"><label class="swbx" id="sw-sec"><input type="color" id="pm-secp"></label><span class="swlb">Strip <button type="button" class="swa" data-auto="pm-sec">auto</button></span><input class="inp hidden" id="pm-sec" maxlength="7"></div>
         <div class="swt pm-lf"><label class="swbx" id="sw-back"><input type="color" id="pm-backp"></label><span class="swlb">Backdrop <button type="button" class="swa" data-auto="pm-back">auto</button></span><input class="inp hidden" id="pm-back" maxlength="7"></div>
-        <div class="swt"><label class="swbx" id="sw-txt"><input type="color" id="pm-txtp"></label><span class="swlb">Text colour <button type="button" class="swa" data-auto="pm-txtc">auto</button></span><input class="inp hidden" id="pm-txtc" maxlength="7"></div>
+        <div class="swt"><label class="swbx" id="sw-txt"><input type="color" id="pm-txtp"></label><span class="swlb">Text <button type="button" class="swa" data-auto="pm-txtc">auto</button></span><input class="inp hidden" id="pm-txtc" maxlength="7"></div>
       </div>
+      <div class="pmr pm-lf">
+        <div class="fgi" style="flex:1"><label class="lbl">Left column is</label>
+          <div class="seg sm" data-seg="pm-sfill"><button type="button" class="segb" data-v="colour">Colour</button><button type="button" class="segb" data-v="picture">Picture</button></div>
+          <select class="inp sel hidden" id="pm-sfill"><option value="colour">Colour</option><option value="picture">Picture</option></select></div>
+        <div class="fgi" style="flex:1"><label class="lbl">Bottom strip is</label>
+          <div class="seg sm" data-seg="pm-bfill"><button type="button" class="segb" data-v="colour">Colour</button><button type="button" class="segb" data-v="picture">Picture</button></div>
+          <select class="inp sel hidden" id="pm-bfill"><option value="colour">Colour</option><option value="picture">Picture</option></select></div>
+      </div>
+      <small class="pm-lf" style="color:var(--faint);font-size:10.5px;margin-top:-6px">Picture leaves that arm of the L unpainted, so only its uploaded picture shows. The words and QR code always sit on top.</small>
       <div class="fgi pm-lf"><label class="lbl" for="pm-clay">Bullet points sit</label><select class="inp sel" id="pm-clay"><option value="bullets">One column</option><option value="two_col">Two columns</option><option value="headline">Headline and line only</option></select></div>
       <div class="pmr">
         <div class="fgi" style="flex:1"><label class="lbl" for="pm-pos">Position</label><select class="inp sel" id="pm-pos"><option value="bottom">Bottom</option><option value="top">Top</option></select></div>
@@ -920,10 +930,16 @@ function norm(c){ c=c||{}; var o={}, i;
     o.k=(c.size==='s'?0.84:(c.size==='l'?1.18:1));
     o.secondary=hex(c.secondary); o.backdrop=hex(c.backdrop)||'#0a0c0e';
     var light=(o.style==='light'), amber=(o.style==='amber'), tc=hex(c.text_colour), th=c.text_theme;
-    o.side=light?'#f5f5f3':(amber?o.accent:'#101215');
+    o.side=hex(c.side_colour)||(light?'#f5f5f3':(amber?o.accent:'#101215'));
     o.bot=o.secondary||(light?'#e7e7e4':(amber?'#1d1300':'#17191d'));
+    // Each arm of the L is filled with its colour, or left unpainted so only its picture shows.
+    o.sideFill=(c.side_fill==='picture')?'picture':'colour';
+    o.botFill=(c.bottom_fill==='picture')?'picture':'colour';
+    // what the words actually sit on, which is what an automatic text colour has to read
+    o.sideUnder=(o.sideFill==='picture')?o.backdrop:o.side;
+    o.botUnder=(o.botFill==='picture')?o.backdrop:o.bot;
     function tx(bg){ return tc||(th==='light'?'#f5f5f3':(th==='dark'?'#17191d':ink(bg))); }
-    o.sideTx=tx(o.side); o.botTx=tx(o.bot);
+    o.sideTx=tx(o.sideUnder); o.botTx=tx(o.botUnder);
     o.dot=(amber&&!o.secondary)?ink(o.accent):o.accent;
     o.headline=String(c.headline||''); o.line=String(c.line||''); o.label=String(c.label||'');
     o.phone=String(c.phone||''); o.email=String(c.email||''); o.foot=String(c.footer_note||'');
@@ -993,8 +1009,8 @@ function css(k){
     s+' .ps-lab{display:block;font-weight:700;letter-spacing:.16em;text-transform:uppercase;line-height:1.25;white-space:nowrap}',
     s+' .ps-num{display:block;font-family:'+DISP+';font-weight:700;letter-spacing:-.02em;line-height:1.05;white-space:nowrap}',
     s+' .ps-rt{text-align:right;font-weight:600;line-height:1.4;overflow:hidden;word-wrap:break-word;overflow-wrap:break-word}',
-    /* pictures are the top layer: nothing is painted over a picture, and a picture may run past its panel */
-    s+' .ps-artwrap{position:absolute;z-index:7}',
+    /* a picture sits above its panel colour and may run past the panel edge, with the words and QR above it */
+    s+' .ps-artwrap{position:absolute;z-index:5}',
     s+' .ps-arta{left:0;top:0;width:'+SW+'px;height:'+H+'px}',
     s+' .ps-artb{left:'+SW+'px;top:'+VH+'px;width:'+BW+'px;height:'+BH+'px}',
     s+' .ps-art{position:absolute;display:block;width:auto;height:auto;max-width:100% !important;max-height:100% !important;-webkit-transform-origin:center center;transform-origin:center center;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}',
@@ -1029,7 +1045,7 @@ function build(o,opts){
         if(o.logo) side+='<img class="ps-logo" alt=""'+at('g',1)+' src="'+esc(o.logo)+'" onerror="this.style.display=\'none\'">';
         if(o.badge&&o.bstyle!=='none'){
             // on a panel already in the accent colour the badge would vanish, so it flips to the ink colour
-            var same=(o.side.toLowerCase()===A.toLowerCase()), M=same?ink(A):A;
+            var same=(o.sideUnder.toLowerCase()===A.toLowerCase()), M=same?ink(A):A;
             var bs=(o.bstyle==='bordered')?('color:'+M+';border:2px solid '+M+';background:transparent'):('background:'+M+';color:'+(same?A:ink(A)));
             side+='<div class="ps-bw"'+at('b',1)+'><span class="ps-badge ps-b-'+o.bstyle+'" style="'+bs+';font-size:'+pt('b')+'px">'+esc(o.badge)+'</span></div>'; }
         side+='<div class="ps-h"'+at('h',1,'font-size:'+pt('h')+'px;')+'>'+esc(o.headline)+'</div>';
@@ -1046,14 +1062,14 @@ function build(o,opts){
             '<span class="ps-num" style="color:'+A+';font-size:'+pt('p')+'px">'+esc(o.phone)+'</span></div>';
         bot+='<div class="ps-rt"'+at('e',2,'font-size:'+pt('e')+'px;')+'>'+esc(o.email)+(o.foot?'<br><span class="ps-fn" style="font-size:'+pt('f')+'px">'+esc(o.foot)+'</span>':'')+'</div>';
     }
-    // panel colour, then the words, then the pictures on top
+    // panel colour, then the pictures, then the words and QR on top of both
     return ((opts&&opts.preview)?'<div class="ps-video">picture</div>':'')+
-        '<div class="ps-side" style="background:'+o.side+'"></div>'+
-        '<div class="ps-bot" style="background:'+o.bot+'"></div>'+
-        '<div class="ps-tx ps-tx1" style="color:'+o.sideTx+';'+mv(o.tx1,o.ty1,SW,H)+'">'+side+'</div>'+
-        '<div class="ps-tx ps-tx2" style="color:'+o.botTx+';'+mv(o.tx2,o.ty2,BW,BH)+'">'+bot+'</div>'+
+        (o.sideFill==='colour'?'<div class="ps-side" style="background:'+o.side+'"></div>':'')+
+        (o.botFill==='colour'?'<div class="ps-bot" style="background:'+o.bot+'"></div>':'')+
         pic(o.simg,o.z1,o.ax1,o.ay1,'1','ps-arta')+
-        pic(o.bimg,o.z2,o.ax2,o.ay2,'2','ps-artb'); }
+        pic(o.bimg,o.z2,o.ax2,o.ay2,'2','ps-artb')+
+        '<div class="ps-tx ps-tx1" style="color:'+o.sideTx+';'+mv(o.tx1,o.ty1,SW,H)+'">'+side+'</div>'+
+        '<div class="ps-tx ps-tx2" style="color:'+o.botTx+';'+mv(o.tx2,o.ty2,BW,BH)+'">'+bot+'</div>'; }
 
 /* The typefaces ride inside this file, so every device draws the same letters and breaks lines in the same place. */
 function warm(doc){ doc=doc||g.document; try{ if(!doc||doc.getElementById('ps-fonts')) return;
@@ -1396,6 +1412,8 @@ g.PromoStage={ W:W, H:H, SIDE_W:SW, BOTTOM_H:BH, BOTTOM_W:BW, VIDEO_H:VH, DEF:DE
       g('pm-zoom2').value=(p.art_zoom2==null?100:p.art_zoom2); g('pm-ax2').value=(p.art_x2==null?0:p.art_x2); g('pm-ay2').value=(p.art_y2==null?0:p.art_y2);
       g('pm-tx').value=(p.text_x==null?0:p.text_x); g('pm-ty').value=(p.text_y==null?0:p.text_y);
       g('pm-tx2').value=(p.text_x2==null?0:p.text_x2); g('pm-ty2').value=(p.text_y2==null?0:p.text_y2);
+      g('pm-sidec').value=p.side_colour||''; g('pm-sfill').value=(p.side_fill==='picture')?'picture':'colour';
+      g('pm-bfill').value=(p.bottom_fill==='picture')?'picture':'colour';
       g('pm-txtc').value=p.text_colour||''; g('pm-tpos').value=p.text_pos||'';
       g('pm-tsizes').value=p.text_sizes||''; tsFill(p.text_sizes||'');
       pvSel('1');
@@ -1424,12 +1442,17 @@ g.PromoStage={ W:W, H:H, SIDE_W:SW, BOTTOM_H:BH, BOTTOM_W:BW, VIDEO_H:VH, DEF:DE
       g('pm-backp').value=/^#[0-9a-fA-F]{6}$/.test(bak)?bak:'#0a0c0e';
       // Show the colour the left column actually paints, so Auto is not a misleading dark swatch on a red panel.
       var tc=g('pm-txtc').value, theme=g('pm-txt').value, st2=g('sw-txt');
-      var sideBg=light?'#f5f5f3':(amber?A:'#101215');
-      var resolved=/^#[0-9a-fA-F]{6}$/.test(tc)?tc:(theme==='light'?'#f5f5f3':(theme==='dark'?'#17191d':(lumOf(sideBg)>0.55?'#1d1300':'#f5f5f3')));
+      var sdc=g('pm-sidec').value;
+      g('pm-sidep').value=/^#[0-9a-fA-F]{6}$/.test(sdc)?sdc:(light?'#f5f5f3':(amber?A:'#101215'));
+      var sideBg=g('pm-sidep').value;
+      // with the column left unpainted the words sit on the backdrop, so that is what Auto has to read
+      var under=(g('pm-sfill').value==='picture')?g('pm-backp').value:sideBg;
+      var resolved=/^#[0-9a-fA-F]{6}$/.test(tc)?tc:(theme==='light'?'#f5f5f3':(theme==='dark'?'#17191d':(lumOf(under)>0.55?'#1d1300':'#f5f5f3')));
       g('pm-txtp').value=resolved;
       if(st2){ st2.style.background=resolved; st2.style.opacity=tc?'1':'.6'; }
-      var sw=g('sw-sec'), sb=g('sw-back'), sa=g('sw-acc');
+      var sw=g('sw-sec'), sb=g('sw-back'), sa=g('sw-acc'), ss=g('sw-side');
       if(sa) sa.style.background=A;
+      if(ss){ ss.style.background=g('pm-sidep').value; ss.style.opacity=sdc?'1':'.6'; }
       if(sw){ sw.style.background=g('pm-secp').value; sw.style.opacity=sec?'1':'.6'; }
       if(sb){ sb.style.background=g('pm-backp').value; sb.style.opacity=bak?'1':'.6'; } }
     // ---- uploaded pictures ----
@@ -1519,6 +1542,7 @@ g.PromoStage={ W:W, H:H, SIDE_W:SW, BOTTOM_H:BH, BOTTOM_W:BW, VIDEO_H:VH, DEF:DE
     // The settings in the pop-up, in the shape the TVs receive them.
     function stageCfg(p){ return { headline:p.headline, line:p.line, label:p.label, phone:p.phone, email:p.email, footer_note:p.foot,
         style:p.style, accent:p.accent, secondary:p.sec, backdrop:p.bak, text_theme:p.txt, text_colour:p.txc, size:p.size,
+        side_colour:hex6(g('pm-sidec').value), side_fill:g('pm-sfill').value, bottom_fill:g('pm-bfill').value,
         logo_url:p.logo, highlights:p.hi, badge_text:p.badge, badge_style:p.bstyle, content_layout:p.clay,
         qr_enabled:p.qr, qr_url:g('pm-qrurl').value.trim(), qr_label:p.qrlab,
         side_image:p.simg, bottom_image:p.bimg, image_mode:p.imode, art_scrim:p.scrim,
@@ -1586,6 +1610,7 @@ g.PromoStage={ W:W, H:H, SIDE_W:SW, BOTTOM_H:BH, BOTTOM_W:BW, VIDEO_H:VH, DEF:DE
     g('pm-style').addEventListener('change',swPaint);
     g('pm-txt').addEventListener('change',swPaint);
     g('pm-accent').addEventListener('input',swPaint);
+    g('pm-sidep').oninput=function(){ g('pm-sidec').value=g('pm-sidep').value; swPaint(); draw(); };
     g('pm-secp').oninput=function(){ g('pm-sec').value=g('pm-secp').value; swPaint(); draw(); };
     g('pm-backp').oninput=function(){ g('pm-back').value=g('pm-backp').value; swPaint(); draw(); };
     g('pm-txtp').oninput=function(){ g('pm-txtc').value=g('pm-txtp').value; swPaint(); draw(); };
@@ -1672,6 +1697,7 @@ g.PromoStage={ W:W, H:H, SIDE_W:SW, BOTTOM_H:BH, BOTTOM_W:BW, VIDEO_H:VH, DEF:DE
         art_zoom:num('pm-zoom',100), art_x:num('pm-ax',0), art_y:num('pm-ay',0),
         art_zoom2:num('pm-zoom2',100), art_x2:num('pm-ax2',0), art_y2:num('pm-ay2',0),
         text_x:num('pm-tx',0), text_y:num('pm-ty',0), text_x2:num('pm-tx2',0), text_y2:num('pm-ty2',0),
+        side_colour:hex6(g('pm-sidec').value), side_fill:g('pm-sfill').value, bottom_fill:g('pm-bfill').value,
         text_colour:hex6(g('pm-txtc').value), text_pos:String(g('pm-tpos').value||'').slice(0,200),
         text_sizes:tsFromInputs() };
       if(!body.headline){ g('pm-msg').textContent='Write a headline first.'; return; }
