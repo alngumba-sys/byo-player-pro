@@ -9491,7 +9491,9 @@ var Pin=(function(){
         art_zoom:100, art_x:0, art_y:0, art_zoom2:100, art_x2:0, art_y2:0,
         text_x:0, text_y:0, text_x2:0, text_y2:0, text_colour:'', text_pos:'', text_sizes:'',
         qr_enabled:false, qr_url:'', qr_label:'Scan to download', qr_position:'right',
-        side_image:'', bottom_image:'', image_mode:'background', image_fit:'cover' };
+        side_image:'', bottom_image:'', image_mode:'background', image_fit:'cover',
+        // read() keeps only the settings listed here, so every setting the console can save must appear
+        side_fill:'colour', bottom_fill:'colour', side_colour:'', side_fill_image:'', bottom_fill_image:'', text_colours:'' };
     var Promo=(function(){
         var cfg=null, played=0, nextAt=0, hideAt=0, on=false, el=null, held=false, prev=false;
         function read(){ var o={}, k; for(k in PROMO_DEFAULTS) o[k]=PROMO_DEFAULTS[k]; try{ var sv=JSON.parse(localStorage.getItem('byo_promo')||'null'); if(sv&&typeof sv==='object'){ for(k in PROMO_DEFAULTS){ if(sv[k]!=null) o[k]=sv[k]; } } }catch(_e){}
@@ -9521,6 +9523,9 @@ var Pin=(function(){
             if(!/^#[0-9a-f]{6}$/i.test(String(o.text_colour||''))) o.text_colour='';
             if(!/^[a-z0-9:,;\-]*$/i.test(String(o.text_pos||''))) o.text_pos='';
             if(!/^[a-z0-9:;]*$/i.test(String(o.text_sizes||''))) o.text_sizes='';
+            if(!/^[a-z0-9:;#]*$/i.test(String(o.text_colours||''))) o.text_colours='';
+            o.side_fill=(o.side_fill==='picture')?'picture':'colour'; o.bottom_fill=(o.bottom_fill==='picture')?'picture':'colour';
+            if(!/^#[0-9a-f]{6}$/i.test(String(o.side_colour||''))) o.side_colour='';
             return o; }
         function allowed(c){ if(!c||c.enabled===false||!c.headline) return false;
             var a=c.audience||'all'; if(a==='all') return true;
