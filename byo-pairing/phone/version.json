@@ -1,6 +1,6 @@
 {
-  "versionCode": 341,
-  "versionName": "3.37.157",
+  "versionCode": 342,
+  "versionName": "3.37.158",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "The promo L-frame now shows during movies and series as well as live TV, and the large QR card no longer opens."
+  "notes": "Show only my language now also applies to search results, Continue watching, Recently watched and Ask."
 }
