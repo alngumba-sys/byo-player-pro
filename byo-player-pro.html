@@ -6419,6 +6419,11 @@ var Pin=(function(){
         item._laLang=lang; item._la=allow; return allow;
     }
     function langFilterOn(){ return !!(Store.settings&&Store.settings.langOnly); }
+    // The same rule for a saved record (resume, history) that only carries a title.
+    function langKeepRec(r){ if(!langFilterOn()) return true; var lang=appLangCode(); if(!LANG_HINTS[lang]) return true;
+        return langAllowed({ name:'', title:(r&&r.title)||'', genre:'' }, lang); }
+    function langKeepList(list){ if(!langFilterOn()) return list; var lang=appLangCode(); if(!LANG_HINTS[lang]) return list;
+        return list.filter(function(x){ return langAllowed(x._ref||x, lang); }); }
     /* A name written in another alphabet needs no tag to give itself away. We only call a script
        foreign when it is not the script of the app's own language, so Arabic stays for an Arabic
        user. Latin text is ambiguous, so it still goes through the tag hints above. */
@@ -8487,6 +8492,8 @@ var Pin=(function(){
             // Personal (My TV) matches ride above the catalogue results in their own section (spec §24).
             var personal=personalMatches(q); personal.forEach(function(it){ it._score=1500; });
             scored=personal.concat(scored);
+            // "Show only my language" is strict: it holds for search results as well (asked for on 2026-12-17).
+            scored=langKeepList(scored);
             // duplicate grouping (spec §29/§30): same normalized title + type → keep best, stash variants
             var seen={}, deduped=[];
             scored.forEach(function(it){ var rf=it._ref||{}; var key=it.type+'|'+it._sq+((it.type==='movie'||it.type==='series')?'|'+(rf.tmdb||rf.tmdbId||rf.imdb||String(rf.year||it.year||'')):'');   /* remakes (same title, different year/ID) stay separate */ if(seen[key]){ seen[key]._variants=(seen[key]._variants||[]); seen[key]._variants.push(it); return; } seen[key]=it; deduped.push(it); });
@@ -10900,7 +10907,7 @@ var Pin=(function(){
         var S0={}; var out={};
         // CONTINUE WATCHING — unfinished content only.
         (function(){ var items=Object.keys(Store.resume||{}).map(function(k){ var r=Store.resume[k]; r._key=k; return r; })
-            .filter(function(r){ return r&&r.pos&&r.dur&&r.pos<r.dur*0.95; }).sort(function(a,b){ return (b.ts||0)-(a.ts||0); }).slice(0,14);
+            .filter(function(r){ return r&&r.pos&&r.dur&&r.pos<r.dur*0.95; }).filter(langKeepRec).sort(function(a,b){ return (b.ts||0)-(a.ts||0); }).slice(0,14);
           var car=document.createElement('div'); car.className='carousel'; items.forEach(function(r){ var pct=Math.round((r.pos/r.dur)*100); var remain=Math.max(0,Math.round((r.dur-r.pos)/60));
               var card=document.createElement('div'); card.className='poster-card'; card.setAttribute('data-focusable','true'); card.tabIndex=0;
               card.innerHTML='<div class="poster" style="background:'+(r.poster||g(1))+'">'+esc(r.title)+'<div class="resume"><i style="width:'+pct+'%"></i></div></div><div class="meta"><div class="p-title">'+esc(r.title)+'</div><div class="p-sub">'+esc(r.sub||'')+' · '+pct+'% · '+remain+' min left</div></div>';
@@ -10961,7 +10968,7 @@ var Pin=(function(){
         })();
 
         // RECENTLY WATCHED — completed / recently viewed (distinct from Continue Watching).
-        (function(){ var h=(Store.history||[]).slice(0,14); var car=document.createElement('div'); car.className='carousel'; var n=0;
+        (function(){ var h=(Store.history||[]).filter(langKeepRec).slice(0,14); var car=document.createElement('div'); car.className='carousel'; var n=0;
           h.forEach(function(e){ var card=document.createElement('div'); card.className='poster-card'; card.setAttribute('data-focusable','true'); card.tabIndex=0;
               var tIcon=e.type==='live'?'i-live':(e.type==='replay'?'i-replay':(e.type==='episode'?'i-series':'i-movies'));
               card.innerHTML='<div class="poster" style="background:'+(e.poster||g(2))+'">'+icon(tIcon)+'</div><div class="meta"><div class="p-title">'+esc(e.title)+'</div><div class="p-sub">'+esc(e.sub||e.type)+'</div></div>';
@@ -13559,7 +13566,7 @@ var Pin=(function(){
         // --- intent: continue watching ---
         if(/continue|carry on|where i left|resume/.test(q)){
             var res=Object.keys(Store.resume).map(function(k){ var r=Store.resume[k]; r._key=k; return r; }).sort(function(a,b){ return b.ts-a.ts; });
-            groups.push({ label:'Continue watching', entries:res.slice(0,10).map(function(r){ return { kind:'resume', data:r, title:r.title, sub:r.sub, reason:Math.round((r.pct||0)*100)+'% watched' }; }) });
+            groups.push({ label:'Continue watching', entries:res.filter(langKeepRec).slice(0,10).map(function(r){ return { kind:'resume', data:r, title:r.title, sub:r.sub, reason:Math.round((r.pct||0)*100)+'% watched' }; }) });
             return { title:title, groups:groups };
         }
         // --- intent: personalised recommendations (spec #48/#49) ---
