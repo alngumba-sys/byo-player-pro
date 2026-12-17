@@ -9335,7 +9335,7 @@ var Pin=(function(){
         else tile('Live TV', 'All channels', 'Start watching', function(){ goTo('live'); });
         // Where you stopped: the Android player keeps only the position, so the title comes from the watch history.
         function left(r){ var m=Math.max(1,Math.round((r.dur-r.pos)/60)); return m>=60?(Math.floor(m/60)+' h '+(m%60)+' min left'):(m+' min left'); }
-        function part(kind){ var H=Store.history||[], first=null; for(var i=0;i<H.length;i++){ var e=H[i]; if(!e||!e.url) continue; var isEp=e.type==='episode'; if(e.type==='live'||e.type==='replay'||(kind==='ep')!==isEp) continue;
+        function part(kind){ var H=Store.history||[], first=null; for(var i=0;i<H.length;i++){ var e=H[i]; if(!e||!e.url) continue; var isEp=e.type==='episode'; if(e.type==='live'||e.type==='replay'||(kind==='ep')!==isEp) continue; if(!langKeepRec(e)) continue;
                 var r=null; try{ r=e.key?Store.getResume(e.key):null; }catch(_r){} if(r&&r.dur>0&&r.pos>0&&r.pos<r.dur*0.95) return { e:e, r:r }; if(!first) first={ e:e, r:null }; } return first; }
         function go(x){ return function(){ var e=x.e; playContent(e.url,e.title,e.sub,{type:e.type,key:e.key,poster:e.poster,startAt:x.r?x.r.pos:0,from:'home'}); }; }
         var ep=part('ep'), mv=part('mv');
@@ -9346,7 +9346,7 @@ var Pin=(function(){
         var R=document.createElement('div'); R.className='uc-hr';
         function head(t,sub){ var h=document.createElement('div'); h.className='uc-hh'; h.innerHTML=esc(t)+'<span>'+esc(sub)+'</span>'; R.appendChild(h); }
         try{ var cnt={}, order=[]; (Store.history||[]).forEach(function(e){ if(e&&e.type==='live'&&e.channelId){ if(!cnt[e.channelId]){ cnt[e.channelId]=0; order.push(e.channelId); } cnt[e.channelId]++; } });
-            order.sort(function(a,b){ return cnt[b]-cnt[a]; }); var chans=[]; order.forEach(function(id){ var c=null; try{ c=chanById(id); }catch(_c){} if(c&&chans.length<4) chans.push(c); });
+            order.sort(function(a,b){ return cnt[b]-cnt[a]; }); var chans=[]; order.forEach(function(id){ var c=null; try{ c=chanById(id); }catch(_c){} if(c&&chans.length<4&&langKeepList([c]).length) chans.push(c); });
             var fromHist=chans.length>0; if(chans.length<4){ var pl=profFilter(S.live||[]); for(var i=0;i<pl.length&&chans.length<4;i++){ if(chans.indexOf(pl[i])<0) chans.push(pl[i]); } }
             if(chans.length){ head('On now', fromHist?'Your most watched channels':'From your channels'); var g=document.createElement('div'); g.className='uc-on'; var nowT=Date.now();
                 chans.forEach(function(c){ var cp={cur:null}; try{ cp=currentProgramme(c)||cp; }catch(_p){} var cur=cp.cur, pct=cur&&(+cur.end>+cur.start)?Math.max(0,Math.min(100,Math.round((nowT-(+cur.start))/((+cur.end)-(+cur.start))*100))):0;
@@ -9360,7 +9360,7 @@ var Pin=(function(){
                     el.innerHTML='<div class="uc-tc-t">'+esc(isL?(e.minute||'Live'):(m?m[0]:ft))+'</div><div class="uc-tc-m">'+((e.home&&e.away)?('<div>'+teamAvatarHTML(e.home,e.homeT,'sp-av uc-tc-av')+'<span>'+esc(e.home)+'</span></div><div>'+teamAvatarHTML(e.away,e.awayT,'sp-av uc-tc-av')+'<span>'+esc(e.away)+'</span></div>'):('<div><span>'+esc(e.title||'')+'</span></div>'))+'</div>'+
                         '<div class="uc-tc-r">'+(function(){ var cp=String(e.competition||e.sport||''), tt=String(e.title||'').toLowerCase(); if(cp&&!(e.home&&e.away)&&tt.indexOf(cp.toLowerCase().split(/\s+/).slice(0,3).join(' '))===0) cp=''; var cn=ch?uicChan(ch.name).name:''; return esc(cp)+(cp&&cn?'<br>':'')+esc(cn); })()+'</div>';
                     el.addEventListener('click',function(){ openSportEvent(e); }); g2.appendChild(el); }); R.appendChild(g2); } }catch(_t){}
-        try{ var nm=(S.movies||[]).slice(0,7); if(nm.length){ head('New in your library','Newest titles first'); var g3=document.createElement('div'); g3.className='uc-nl'; nm.forEach(function(m){ g3.appendChild(moviePoster(m)); }); R.appendChild(g3); } }catch(_n){}
+        try{ var nm=profFilter(S.movies||[]).slice(0,7); if(nm.length){ head('New in your library','Newest titles first'); var g3=document.createElement('div'); g3.className='uc-nl'; nm.forEach(function(m){ g3.appendChild(moviePoster(m)); }); R.appendChild(g3); } }catch(_n){}
         // Nothing for the right side yet (the library is still coming in): the logo pulses in grey with "Loading..." under it.
         if(!R.children.length){ var others=0; Array.prototype.forEach.call(body.children,function(c){ if(c!==qs&&!c.classList.contains('uc-load')&&c.offsetHeight>0) others++; });
             if(!others){ var w=document.createElement('div'); w.className='uc-wait'; var bm=document.querySelector('.topbar .brand .brand-mark'); w.innerHTML=(bm&&bm.getAttribute('src')?'<img alt="" src="'+esc(bm.getAttribute('src'))+'"/>':'<svg><use href="#i-brand"/></svg>')+'<span>Loading...</span>'; R.appendChild(w); } }
@@ -10840,7 +10840,7 @@ var Pin=(function(){
         // 4) Channels-only library (an M3U / Xtream with no movies or series): show the channels here,
         //    otherwise Home looks empty even though Live TV is full.
         if(!picks.length&&!top.length&&(S.live||[]).length){
-            var chs=(S.live||[]).slice(0,24), ls=document.createElement('section'); ls.className='h2-sec h2-live';
+            var chs=profFilter(S.live||[]).slice(0,24), ls=document.createElement('section'); ls.className='h2-sec h2-live';
             ls.appendChild(h2Head('Your channels',(S.live.length)+' channels ready to watch',''));
             var lr=document.createElement('div'); lr.className='h2-rail';
             chs.forEach(function(c,i){ var card=document.createElement('div'); card.className='h2-card'; card.setAttribute('data-focusable','true'); card.tabIndex=0;

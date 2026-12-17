@@ -1,6 +1,6 @@
 {
-  "versionCode": 342,
-  "versionName": "3.37.158",
+  "versionCode": 343,
+  "versionName": "3.37.159",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Show only my language now also applies to search results, Continue watching, Recently watched and Ask."
+  "notes": "Show only my language now also covers New in your library, the most watched channels and the Continue and Finish tiles on Home."
 }
