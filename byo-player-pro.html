@@ -6380,71 +6380,71 @@ var Pin=(function(){
     // IPTV names commonly flag language/country as a prefix or tag: "EN | …", "US| …", "UK:", "|FR",
     // "[AR]", "ES -". We match the app language's own codes/country hints against the channel's name
     // and group-title so, with English selected, English channels lead the listings.
-    var LANG_HINTS={
-        en:/\b(en|eng|english|uk|gb|us|usa|ca|au|nz|ie)\b|🇬🇧|🇺🇸/i,
-        fr:/\b(fr|fra|fre|french|france|be|ca|qc)\b|🇫🇷/i,
-        es:/\b(es|esp|spa|spanish|espanol|español|mx|ar|cl|co|latino|latin)\b|🇪🇸|🇲🇽/i,
-        pt:/\b(pt|por|portuguese|portugues|português|br|brasil|brazil)\b|🇵🇹|🇧🇷/i,
-        de:/\b(de|ger|deu|german|deutsch|at|ch)\b|🇩🇪/i,
-        it:/\b(it|ita|italian|italiano|italia)\b|🇮🇹/i,
-        nl:/\b(nl|dut|nld|dutch|nederlands|be)\b|🇳🇱/i,
-        tr:/\b(tr|tur|turkish|türk|turkiye|türkiye)\b|🇹🇷/i,
-        hi:/\b(hi|hin|hindi|in|india|desi)\b|🇮🇳/i,
-        sw:/\b(sw|swa|swahili|kiswahili|ke|tz|kenya|tanzania)\b|🇰🇪|🇹🇿/i,
-        zh:/\b(zh|chi|zho|chinese|mandarin|cn|hk|tw)\b|🇨🇳/i,
-        ar:/\b(ar|ara|arabic|عربي|عربية)\b|🇸🇦|🇦🇪/i };
-    function appLangCode(){ try{ return (window.L18N&&L18N.current&&L18N.current())||(Store.settings&&Store.settings.lang)||'en'; }catch(e){ return 'en'; } }
-    // 0 = matches the app language (sorted first), 1 = everything else. Cached per-channel per-language.
-    function langRank(c, lang){ if(!c) return 1; var re=LANG_HINTS[lang]; if(!re) return 1;
-        if(c._lrLang!==lang){ var hay=((c.name||'')+' '+(c.genre||'')); c._lrLang=lang; c._lr=re.test(hay)?0:1; } return c._lr; }
-
-    /* ---- Language filtering (opt-in) ----------------------------------------
-       When the user turns on "Show only my language", we HIDE items whose name is
-       clearly tagged as a DIFFERENT language, while KEEPING:
-         • items tagged as the app language, and
-         • untagged items (no language hint at all) — because most providers leave
-           English/native content untagged, so hiding untagged would wrongly remove
-           real content. This is deliberately conservative: we only hide what we can
-           positively identify as another language.
-       ------------------------------------------------------------------------ */
-    function langMatches(hay, lang){ var re=LANG_HINTS[lang]; return re?re.test(hay):false; }
-    // true → this item is allowed to show for the given app language. Cached per item per language
-    // (_laLang/_la) so filtering a huge playlist stays fast on the TV.
-    function langAllowed(item, lang){ if(!lang||!LANG_HINTS[lang]) return true;
-        if(item._laLang===lang) return item._la;
-        var hay=((item.name||'')+' '+(item.title||'')+' '+(item.genre||'')); var allow=true;
-        if(langForeignScript((item.name||'')+' '+(item.title||''),lang)){ allow=false; item._laLang=lang; item._la=allow; return allow; } // its own name is in another alphabet
-        if(langMatches(hay,lang)){ allow=true; }                // tagged as my language → keep
-        else { allow=true; for(var L in LANG_HINTS){ if(L===lang) continue; if(langMatches(hay,L)){ allow=false; break; } } } // other language → hide; untagged → keep
-        item._laLang=lang; item._la=allow; return allow;
-    }
-    function langFilterOn(){ return !!(Store.settings&&Store.settings.langOnly); }
-    // The same rule for a saved record (resume, history) that only carries a title.
-    function langKeepRec(r){ if(!langFilterOn()) return true; var lang=appLangCode(); if(!LANG_HINTS[lang]) return true;
-        return langAllowed({ name:'', title:(r&&r.title)||'', genre:'' }, lang); }
-    function langKeepList(list){ if(!langFilterOn()) return list; var lang=appLangCode(); if(!LANG_HINTS[lang]) return list;
-        return list.filter(function(x){ return langAllowed(x._ref||x, lang); }); }
-    /* A name written in another alphabet needs no tag to give itself away. We only call a script
-       foreign when it is not the script of the app's own language, so Arabic stays for an Arabic
-       user. Latin text is ambiguous, so it still goes through the tag hints above. */
+    var LANG_HINTS=null; // set below: a map of the languages the filter knows, kept under this name for older call sites
+    /* ---- Language detection ------------------------------------------------
+       A title's language is decided in this order:
+         1. an explicit tag: |AR| Title, [EN] Title, (FR) Title, AR: Title, AR - Title, or a tag
+            like that anywhere in its category name. Tags we do not know (|4K|, |HD|, |AL|) are skipped.
+         2. the alphabet its name or category is written in, when that is not the alphabet of
+            the app language (Arabic script for an English user, for instance).
+         3. a full language name or flag in the title or category: "French", "Arabic", "Latino".
+       Plain words inside a title never count: "|AR| The Rest of Us" is Arabic, not English,
+       and "|AR| English Dogs in Bangkok" is Arabic too. Untagged Latin titles have no language
+       and are always kept, because most providers leave native content untagged.
+       ---------------------------------------------------------------------- */
+    var LANG_CODES={ en:'en eng english uk gb us usa au nz ie', fr:'fr fra fre french francais français',
+        es:'es esp spa spanish espanol español mx latino', pt:'pt por portuguese portugues português br bra brazil brasil',
+        de:'de ger deu german deutsch', it:'it ita italian italiano', nl:'nl dut nld dutch nederlands',
+        tr:'tr tur turkish türk turkce türkçe', hi:'hi hin hindi in ind india desi', sw:'sw swa swahili kiswahili ke tz',
+        zh:'zh chi zho chinese mandarin cn hk tw', ar:'ar ara arabic عربي عربية', am:'am amh amharic አማርኛ' };
+    var LANG_BY_CODE={}; (function(){ for(var k in LANG_CODES){ LANG_CODES[k].split(' ').forEach(function(t){ if(!LANG_BY_CODE[t]) LANG_BY_CODE[t]=k; }); } })();
+    LANG_HINTS=LANG_CODES;
+    var LANG_FLAGS={ '🇬🇧':'en','🇺🇸':'en','🇫🇷':'fr','🇪🇸':'es','🇲🇽':'es','🇵🇹':'pt','🇧🇷':'pt','🇩🇪':'de','🇮🇹':'it','🇳🇱':'nl','🇹🇷':'tr','🇮🇳':'hi','🇰🇪':'sw','🇹🇿':'sw','🇨🇳':'zh','🇸🇦':'ar','🇦🇪':'ar','🇪🇹':'am' };
+    var LANG_TAG_WRAP=/[|\[\(]\s*([A-Za-z\u00C0-\u024F]{2,10})\s*[|\]\)]/g, LANG_TAG_LEAD=/^\s*([A-Za-z]{2,3})\s*[:\-\u2013|](?=\s|$)/;
+    var LANG_WORDS=/\b(english|french|francais|français|spanish|espanol|español|latino|portuguese|portugues|português|german|deutsch|italian|italiano|dutch|nederlands|turkish|türkçe|hindi|desi|swahili|kiswahili|chinese|mandarin|arabic|amharic)\b|عربي|عربية|አማርኛ|🇬🇧|🇺🇸|🇫🇷|🇪🇸|🇲🇽|🇵🇹|🇧🇷|🇩🇪|🇮🇹|🇳🇱|🇹🇷|🇮🇳|🇰🇪|🇹🇿|🇨🇳|🇸🇦|🇦🇪|🇪🇹/i;
     var LANG_SCRIPTS={ arabic:/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/,
         cjk:/[\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/, cyrillic:/[\u0400-\u04FF]/,
         hebrew:/[\u0590-\u05FF]/, thai:/[\u0E00-\u0E7F]/, devanagari:/[\u0900-\u097F]/,
         ethiopic:/[\u1200-\u137F]/, greek:/[\u0370-\u03FF]/ };
     var LANG_OWN_SCRIPT={ ar:'arabic', zh:'cjk', am:'ethiopic', hi:'devanagari' };
-    function langForeignScript(hay, lang){ var mine=LANG_OWN_SCRIPT[lang]||'';
-        for(var k in LANG_SCRIPTS){ if(k===mine) continue; if(LANG_SCRIPTS[k].test(hay)) return true; }
-        return false; }
+    var LANG_SCRIPT_LANG={ arabic:'ar', cjk:'zh', ethiopic:'am', devanagari:'hi' };
+    function appLangCode(){ try{ return (window.L18N&&L18N.current&&L18N.current())||(Store.settings&&Store.settings.lang)||'en'; }catch(e){ return 'en'; } }
+    // The language an explicit tag gives a string, or null.
+    function langTagOf(s){ s=String(s||''); if(!s) return null; var m, L; LANG_TAG_WRAP.lastIndex=0;
+        while((m=LANG_TAG_WRAP.exec(s))){ L=LANG_BY_CODE[m[1].toLowerCase()]; if(L) return L; }
+        m=LANG_TAG_LEAD.exec(s); if(m){ L=LANG_BY_CODE[m[1].toLowerCase()]; if(L) return L; }
+        return null; }
+    function langScriptOf(hay){ for(var k in LANG_SCRIPTS){ if(LANG_SCRIPTS[k].test(hay)) return k; } return null; }
+    function langWordOf(s){ var m=LANG_WORDS.exec(String(s||'')); if(!m) return null; return LANG_BY_CODE[(m[1]||m[0]).toLowerCase()]||LANG_FLAGS[m[0]]||null; }
+    // The language of one title, channel or saved record: 'en', 'ar', 'other' for an alphabet we
+    // have no language for, or null when nothing says.
+    function langOf(item){ var name=(item.name||'')+' '+(item.title||''), genre=item.genre||'';
+        var L=langTagOf(name)||langTagOf(genre); if(L) return L;
+        var sc=langScriptOf(name)||langScriptOf(genre); if(sc) return LANG_SCRIPT_LANG[sc]||'other';
+        return langWordOf(name)||langWordOf(genre)||null; }
+    function langMatches(hay, lang){ return langOf({ name:hay })===lang; }
+    function langForeignScript(hay, lang){ var mine=LANG_OWN_SCRIPT[lang]||''; var sc=langScriptOf(hay); return !!(sc&&sc!==mine); }
+    // 0 = matches the app language (sorted first), 1 = everything else. Cached per-channel per-language.
+    function langRank(c, lang){ if(!c||!LANG_CODES[lang]) return 1;
+        if(c._lrLang!==lang){ c._lrLang=lang; c._lr=langOf(c)===lang?0:1; } return c._lr; }
+    // true → this item may show for the given app language: its language is mine, or it has none.
+    // Cached per item per language (_laLang/_la) so filtering a huge playlist stays fast on the TV.
+    function langAllowed(item, lang){ if(!lang||!LANG_CODES[lang]) return true;
+        if(item._laLang===lang) return item._la;
+        var L=langOf(item); item._laLang=lang; item._la=(!L||L===lang); return item._la;
+    }
+    function langFilterOn(){ return !!(Store.settings&&Store.settings.langOnly); }
+    // The same rule for a saved record (resume, history) that only carries a title.
+    function langKeepRec(r){ if(!langFilterOn()) return true; var lang=appLangCode(); if(!LANG_CODES[lang]) return true;
+        return langAllowed({ name:'', title:(r&&r.title)||'', genre:'' }, lang); }
+    function langKeepList(list){ if(!langFilterOn()) return list; var lang=appLangCode(); if(!LANG_CODES[lang]) return list;
+        return list.filter(function(x){ return langAllowed(x._ref||x, lang); }); }
     /* Is this category name in my language? A category called "|AR| NETFLIX" has no place in the
-       list when the filter is on, even when English titles happen to sit inside it. Those titles
-       are still reachable under All. */
+       list when the filter is on, even when English titles happen to sit inside it. */
     function langOkName(n){ if(!langFilterOn()) return true;
-        var lang=appLangCode(); if(!LANG_HINTS[lang]) return true;
+        var lang=appLangCode(); if(!LANG_CODES[lang]) return true;
         var hay=String(n||''); if(!hay||hay==='All') return true;
-        if(langForeignScript(hay,lang)) return false;
-        if(langMatches(hay,lang)) return true;
-        for(var L in LANG_HINTS){ if(L===lang) continue; if(langMatches(hay,L)) return false; }
-        return true; }
+        var L=langOf({ name:hay }); return !L||L===lang; }
     // Known streaming-provider brand colours for the channel chips' logo badge. Everything falls back to
     // a neutral monogram chip, so unknown providers still look consistent.
     var PROVIDER_BRAND={

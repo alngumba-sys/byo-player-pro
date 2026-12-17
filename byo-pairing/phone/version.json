@@ -1,6 +1,6 @@
 {
-  "versionCode": 343,
-  "versionName": "3.37.159",
+  "versionCode": 344,
+  "versionName": "3.37.160",
   "apk": "https://byoplayer-pair.netlify.app/tv3247.apk",
-  "notes": "Show only my language now also covers New in your library, the most watched channels and the Continue and Finish tiles on Home."
+  "notes": "Show only my language now goes by the |AR| style tag first. Words like Us, English or en inside a title no longer make an Arabic-tagged film count as English."
 }
